@@ -3,7 +3,8 @@
  * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
  * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
- * Mở form thêm/sửa và hộp thoại Craft; consu mới trùng hiệu ứng với consu đã có thì báo và không thêm.
+ * Mở form thêm/sửa và hộp thoại Craft; consu mới (hoặc consu chuyển category) trùng hiệu ứng với consu cùng category
+ * thì báo đã có ở category nào và không lưu; giống hiệu ứng ở category khác thì vẫn lưu, kèm thông báo.
  * Mọi câu hỏi xác nhận dùng hộp thoại của web.
  */
 import { useMemo, useState } from 'react'
@@ -16,12 +17,12 @@ import { LinkDialog } from './components/LinkDialog'
 import { ProfSections } from './components/ProfSections'
 import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
-import { autoProfKind, CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
+import { autoProfKind, categoryOf, CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
 import { useAppData } from './hooks/useAppData'
 import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
-import { findDuplicate } from './lib/duplicate'
+import { findDuplicate, otherCategories } from './lib/duplicate'
 import { downloadFile, slug } from './lib/format'
 import { parseImport } from './lib/storage'
 import type { CategoryId, Consu, ConsuType } from './types'
@@ -104,19 +105,23 @@ export default function App() {
   }
 
   const save = async (c: ConsuInput) => {
-    const dup = c.id ? undefined : findDuplicate(c, profile.consumables)
+    const old = profile.consumables.find((x) => x.id === c.id)
+    const check = !old || old.category !== c.category
+    const dup = check ? findDuplicate(c, profile.consumables) : undefined
     if (dup) {
       await dialog.confirm({
         title: t('dup.title'),
-        message: t('dup.msg', { name: dup.name, type: TYPES[dup.type].label }),
+        message: t('dup.msg', { name: dup.name, type: TYPES[dup.type].label, cat: categoryOf(dup.category).name }),
         icon: '⚠️',
         noCancel: true,
       })
       return
     }
+    const others = check ? otherCategories(c, profile.consumables) : ''
     app.saveConsu(c)
     setEditor(null)
-    toast(t('toast.saved', { name: c.name }))
+    if (others) toast(t('toast.savedAlso', { name: c.name, cats: others }), { ms: 4000 })
+    else toast(t('toast.saved', { name: c.name }))
   }
 
   const copyHash = async (hash: string) => {

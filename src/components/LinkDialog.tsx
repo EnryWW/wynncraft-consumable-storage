@@ -1,13 +1,14 @@
 /*
  * Hộp thoại thêm consu từ link Crafter của WynnBuilder: dán 1 hoặc nhiều link (cách nhau bằng dấu ; hoặc xuống dòng),
  * đọc ra danh sách để đặt tên, chọn category (tự chọn Prof khi Gathering đạt ngưỡng), rồi lưu tất cả một lần.
- * Consu trùng hiệu ứng với consu đã có (hoặc với link phía trên) bị khoá, không thêm.
+ * Consu trùng hiệu ứng với consu đã có trong cùng category (hoặc với link phía trên cùng category) bị khoá, không thêm;
+ * đổi category thì kiểm tra lại ngay. Giống hiệu ứng nhưng ở category khác thì vẫn thêm, kèm dòng báo đã có ở category nào.
  * Chỉ có 1 link, đọc được và không trùng thì mở thẳng form chi tiết như khi thêm bằng ảnh.
  */
 import { useState } from 'react'
-import { autoProfKind, CATEGORIES, guessProfKind, TYPES, UNCATEGORIZED } from '../config'
+import { autoProfKind, categoryOf, CATEGORIES, guessProfKind, TYPES, UNCATEGORIZED } from '../config'
 import { useI18n, type Msg } from '../i18n/i18nContext'
-import { findDuplicate } from '../lib/duplicate'
+import { findDuplicate, otherCategories } from '../lib/duplicate'
 import { fmtDuration } from '../lib/format'
 import { readLinks, type LinkDraft } from '../lib/wynnbuilder'
 import type { CategoryId, Consu } from '../types'
@@ -25,7 +26,8 @@ interface Props {
 
 type Row =
   | { input: string; error: Msg }
-  | { input: string; draft: LinkDraft; name: string; category: CategoryId | ''; checked: boolean; dup?: string; dupOf?: number }
+  | { input: string; draft: LinkDraft; name: string; category: CategoryId | ''; checked: boolean }
+type Status = { dup?: Consu; dupOf?: number; others: string; include: boolean } | null
 
 export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, onOpenOne, onClose }: Props) {
   const { t } = useI18n()
@@ -40,19 +42,15 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
     try {
       const results = await readLinks(text)
       if (!results.length) return setMessage(t('link.empty'))
+      const autoCategory = (d: LinkDraft): CategoryId | '' => (autoProfKind(d.effects) ? 'prof' : (defaultCategory ?? ''))
       const first = results[0]
-      if (results.length === 1 && 'draft' in first && !findDuplicate(first.draft, existing)) return onOpenOne(first.draft)
+      if (results.length === 1 && 'draft' in first && !findDuplicate({ ...first.draft, category: autoCategory(first.draft) || null }, existing)) {
+        return onOpenOne(first.draft)
+      }
       setRows(
-        results.map((r, i) => {
-          if (!('draft' in r)) return r
-          const draft = r.draft
-          const dup = findDuplicate(draft, existing)?.name
-          const earlier = results.slice(0, i).map((x) => ('draft' in x ? x.draft : null))
-          const twin = dup ? -1 : earlier.findIndex((x) => x && findDuplicate(draft, [x]))
-          const dupOf = twin >= 0 ? twin : undefined
-          const category = autoProfKind(draft.effects) ? 'prof' : (defaultCategory ?? '')
-          return { input: r.input, draft, name: draft.name, category, checked: !dup && dupOf === undefined, dup, dupOf }
-        }),
+        results.map((r) =>
+          'draft' in r ? { input: r.input, draft: r.draft, name: r.draft.name, category: autoCategory(r.draft), checked: true } : r,
+        ),
       )
     } catch (e) {
       console.error(e)
@@ -65,7 +63,19 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
   const update = (i: number, patch: Partial<Extract<Row, { draft: LinkDraft }>>) =>
     setRows((list) => list!.map((r, k) => (k === i && 'draft' in r ? { ...r, ...patch } : r)))
 
-  const picked = (rows ?? []).filter((r): r is Extract<Row, { draft: LinkDraft }> => 'draft' in r && r.checked)
+  const statuses: Status[] = []
+  for (const [i, r] of (rows ?? []).entries()) {
+    if (!('draft' in r)) {
+      statuses.push(null)
+      continue
+    }
+    const me = { ...r.draft, category: r.category || null }
+    const dup = findDuplicate(me, existing)
+    const earlier = (rows ?? []).map((x, k) => (k < i && 'draft' in x && statuses[k]?.include ? { ...x.draft, category: x.category || null, k } : null))
+    const twin = dup ? undefined : findDuplicate(me, earlier.filter((x) => !!x))?.k
+    statuses.push({ dup, dupOf: twin, others: otherCategories(me, existing), include: r.checked && !dup && twin === undefined })
+  }
+  const picked = (rows ?? []).filter((r, i): r is Extract<Row, { draft: LinkDraft }> => 'draft' in r && !!statuses[i]?.include)
   const saveAll = () =>
     onSaveAll(
       picked.map(({ draft, name, category }) => ({
@@ -104,13 +114,25 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
         <>
           <p className="muted link-hint">{t('link.reviewHint')}</p>
           <ul className="link-list">
-            {rows.map((r, i) =>
-              'draft' in r ? (
-                <li key={i} className={`link-row t-${r.draft.type} ${r.checked ? '' : 'off'}`}>
+            {rows.map((r, i) => {
+              if (!('draft' in r)) {
+                return (
+                  <li key={i} className="link-row err">
+                    <span>❌</span>
+                    <div className="link-main">
+                      <code>{r.input.length > 60 ? r.input.slice(0, 57) + '…' : r.input}</code>
+                      <div>{t(r.error.key, r.error.params)}</div>
+                    </div>
+                  </li>
+                )
+              }
+              const st = statuses[i]!
+              return (
+                <li key={i} className={`link-row t-${r.draft.type} ${st.include ? '' : 'off'}`}>
                   <input
                     type="checkbox"
-                    checked={r.checked}
-                    disabled={!!r.dup || r.dupOf !== undefined}
+                    checked={st.include}
+                    disabled={!!st.dup || st.dupOf !== undefined}
                     onChange={(e) => update(i, { checked: e.target.checked })}
                     title={t('link.include')}
                   />
@@ -134,22 +156,19 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
                       <span>🔋 {r.draft.charges}</span>
                       <span>⏱ {fmtDuration(r.draft.duration)}</span>
                     </div>
-                    {r.dup && <div className="link-dup">⚠️ {t('link.dup', { name: r.dup })}</div>}
-                    {r.dupOf !== undefined && (
-                      <div className="link-dup">⚠️ {t('link.dupBatch', { name: (rows[r.dupOf] as { name?: string }).name ?? '' })}</div>
+                    {st.dup && (
+                      <div className="link-dup">⚠️ {t('link.dup', { name: st.dup.name, cat: categoryOf(st.dup.category).name })}</div>
                     )}
+                    {st.dupOf !== undefined && (
+                      <div className="link-dup">
+                        ⚠️ {t('link.dupBatch', { name: (rows[st.dupOf] as { name?: string }).name ?? '', cat: categoryOf(r.category || null).name })}
+                      </div>
+                    )}
+                    {!st.dup && st.others && <div className="link-also">ℹ️ {t('link.also', { cats: st.others })}</div>}
                   </div>
                 </li>
-              ) : (
-                <li key={i} className="link-row err">
-                  <span>❌</span>
-                  <div className="link-main">
-                    <code>{r.input.length > 60 ? r.input.slice(0, 57) + '…' : r.input}</code>
-                    <div>{t(r.error.key, r.error.params)}</div>
-                  </div>
-                </li>
-              ),
-            )}
+              )
+            })}
           </ul>
           <menu>
             <button type="button" className="btn" onClick={() => setRows(null)}>{t('link.back')}</button>

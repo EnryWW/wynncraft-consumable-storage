@@ -418,6 +418,7 @@ menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 1
 .link-line.effs b { color: var(--green); font-weight: 600; }
 .link-line.effs b.neg { color: var(--red); }
 .link-dup { font-size: .82rem; color: var(--gold); }
+.link-also { font-size: .82rem; color: var(--cyan); }
 
 .confirm-dialog { width: min(420px, 92vw); padding: 26px 24px 20px; text-align: center; border-radius: 18px; }
 .confirm-dialog[open] { animation: pop .18s ease-out; }

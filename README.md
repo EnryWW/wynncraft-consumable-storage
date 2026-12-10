@@ -186,7 +186,8 @@ Web tự xử lý:
 | Trường hợp | Web làm gì |
 |---|---|
 | Gathering XP ≥ 12% hoặc Gathering Speed ≥ 14% (theo min) | Chọn sẵn ⛏️ **Prof Consumables** và đúng mục ([xem ngưỡng](#category)) |
-| Consu trùng hiệu ứng với consu đã có, hoặc với link phía trên | Hiện ⚠️ và **khoá**, không thêm ([xem kiểm tra trùng](#kiem-tra-trung)) |
+| Consu trùng hiệu ứng với consu đã có **trong cùng category**, hoặc với link phía trên cùng category | Hiện ⚠️ đã có ở category nào và **khoá**, không thêm. Đổi category của dòng đó là mở khoá ngay ([xem kiểm tra trùng](#kiem-tra-trung)) |
+| Giống hiệu ứng nhưng ở category khác | Vẫn thêm, kèm dòng ℹ️ “Consu giống vậy đã có ở …” |
 | Link sai, không phải Food / Potion / Scroll | Hiện ❌ và bỏ qua dòng đó |
 | Ingredient quá mới, chưa có trong dữ liệu | Hiện ❌ “cần cập nhật dữ liệu” (xem [mục 9](#9-dành-cho-người-sửa-code)) |
 
@@ -208,12 +209,20 @@ và **tier của material** (ảnh hưởng duration).
 Mọi thay đổi được **tự lưu** vào trình duyệt ngay lập tức.
 
 <a id="kiem-tra-trung"></a>
-**Kiểm tra trùng:** khi thêm consu mới (bằng tay, bằng ảnh hay bằng link), nếu đã có consu **cùng loại** và
-**trùng toàn bộ hiệu ứng** (tên stat, min, max; không xét thứ tự, không phân biệt hoa thường) trong profile,
-web báo **Consu bị trùng** và **không thêm**. Form vẫn mở để bạn sửa lại.
+**Kiểm tra trùng:** khi thêm consu mới (bằng tay, bằng ảnh hay bằng link), nếu trong profile đã có consu
+**cùng loại**, **cùng category** và **trùng toàn bộ hiệu ứng** (tên stat, min, max; không xét thứ tự, không phân biệt hoa thường),
+web báo **Consu bị trùng**, ghi rõ đã có ở category nào, và **không thêm**. Form vẫn mở để bạn đổi category hoặc sửa lại.
+
+| Ví dụ: Def/Agi đã có ở 💀 Raid Consumables | Kết quả |
+|---|---|
+| Thêm Def/Agi y hệt vào 💀 Raid Consumables | ❌ Báo trùng, đã có ở “Raid Consumables”, không thêm |
+| Thêm Def/Agi y hệt vào ⛏️ Prof Consumables | ✅ Thêm, kèm thông báo “consu giống vậy đã có ở Raid Consumables” |
+
+- 📂 Uncategorized cũng tính là 1 category.
 - Food, Potion, Scroll có hiệu ứng giống nhau **không** tính là trùng (trong game dùng cùng lúc được).
 - Chỉ khác 1 hiệu ứng, hoặc khác min / max, là không trùng.
-- **Sửa** consu đã có thì không kiểm tra trùng. Consu chưa có hiệu ứng nào cũng không bị kiểm tra.
+- **Sửa** consu: chỉ kiểm tra khi bạn **đổi category** (chuyển vào category đã có consu giống hệt thì bị chặn).
+  Sửa mà giữ nguyên category thì lưu bình thường. Consu chưa có hiệu ứng nào không bị kiểm tra.
 
 ---
 
@@ -396,7 +405,7 @@ src/
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
     craft.ts             Tính tổng nguyên liệu, tạo bản chữ để copy
     ingredients.ts       Tra cứu nơi drop theo tên ingredient
-    duplicate.ts         Kiểm tra consu trùng (cùng loại + trùng toàn bộ hiệu ứng)
+    duplicate.ts         Kiểm tra consu trùng (cùng loại + cùng category + trùng toàn bộ hiệu ứng)
     ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ
     wynnbuilder.ts       Giải mã link / hash Crafter, tính hiệu ứng, charges, duration
   hooks/
