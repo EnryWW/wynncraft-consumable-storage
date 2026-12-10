@@ -514,10 +514,12 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
 
 .craft-dialog { width: min(1100px, 96vw); padding: 0; }
 .craft-head {
-  display: flex; align-items: center; gap: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   padding: 16px 22px; border-bottom: 1px solid var(--line);
 }
 .craft-head h2 { margin: 0; flex: 1; }
+.craft-head .craft-sort { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: .9rem; }
+.craft-head .craft-sort select { width: auto; padding: 7px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; cursor: pointer; max-width: 210px; }
 .craft-body {
   display: grid; grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.3fr);
   gap: 20px; padding: 18px 22px; max-height: calc(90vh - 140px); overflow: auto;
@@ -684,6 +686,10 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
 @keyframes shine { to { background-position: -200% 0; } }
 .img-progress small { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+@media (max-width: 600px) {
+  .craft-head .craft-sort { order: 3; width: 100%; }
+  .craft-head .craft-sort select { flex: 1; max-width: none; }
+}
 @media (max-width: 600px) {
   .topbar, main, .tabs, .cats { padding-left: 14px; padding-right: 14px; }
   .cat-chip { padding: 7px 12px; font-size: .88rem; flex: none; }

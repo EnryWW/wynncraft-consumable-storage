@@ -4,10 +4,11 @@
  * cột phải là danh sách đã chọn với nút −/+ và số charges nhận được,
  * tổng materials (có nút Speed) và ingredients tính theo stack 64, copy danh sách, xoá hết.
  * Nút ↩ Lần craft trước nạp lại danh sách đã lưu khi Copy / Xoá hết (đang có consu thì hỏi trước khi thay).
+ * Ô Sắp xếp (mặc định Scroll → Potion → Food) áp dụng cho cả 2 cột và bản copy, web nhớ lựa chọn cho lần sau.
  */
 import { useMemo, useState } from 'react'
 import { CATEGORIES, categoryOf, CONFIG, materialsOf, PROF_KIND_OPTIONS, TYPES, UNCATEGORIZED } from '../config'
-import { craftText, craftTotals } from '../lib/craft'
+import { CRAFT_SORTS, craftText, craftTotals, sortConsu, type CraftSort } from '../lib/craft'
 import { fmtDuration, matPerCraft } from '../lib/format'
 import { useI18n } from '../i18n/i18nContext'
 import type { CategoryId, Consu, CraftRow, LastCraft } from '../types'
@@ -39,8 +40,27 @@ export function CraftDialog(props: Props) {
   const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState<CategoryId | 'none' | 'all'>('all')
+  const [sort, setSort] = useState<CraftSort>(() => {
+    try {
+      const v = localStorage.getItem(CONFIG.craftSortKey)
+      return CRAFT_SORTS.find((k) => k === v) ?? 'type'
+    } catch {
+      return 'type'
+    }
+  })
+  const changeSort = (v: CraftSort) => {
+    setSort(v)
+    try {
+      localStorage.setItem(CONFIG.craftSortKey, v)
+    } catch {
+      return
+    }
+  }
 
-  const totals = useMemo(() => craftTotals(craft, consumables, speed), [craft, consumables, speed])
+  const totals = useMemo(() => {
+    const all = craftTotals(craft, consumables, speed)
+    return { ...all, rows: sortConsu(all.rows, sort, (r) => r.consu) }
+  }, [craft, consumables, speed, sort])
   const catKey = (c: Consu) => c.category ?? 'none'
   const chips = [
     { key: 'all' as const, icon: '🗂️', name: t('craft.catAll'), full: t('cat.all'), count: consumables.length },
@@ -56,11 +76,15 @@ export function CraftDialog(props: Props) {
     setCat('all')
     onClose()
   }
-  const options = consumables.filter(
-    (c) =>
-      (cat === 'all' || catKey(c) === cat) &&
-      (!query ||
-        [c.name, c.type, categoryOf(c.category).name, ...c.ingredients.map((i) => i.name)].join(' ').toLowerCase().includes(query.toLowerCase())),
+  const options = sortConsu(
+    consumables.filter(
+      (c) =>
+        (cat === 'all' || catKey(c) === cat) &&
+        (!query ||
+          [c.name, c.type, categoryOf(c.category).name, ...c.ingredients.map((i) => i.name)].join(' ').toLowerCase().includes(query.toLowerCase())),
+    ),
+    sort,
+    (c) => c,
   )
 
   const copy = async () => {
@@ -101,6 +125,16 @@ export function CraftDialog(props: Props) {
     <Modal open={open} onClose={close} className="craft-dialog">
       <header className="craft-head">
         <h2>🛠 Craft</h2>
+        <label className="craft-sort" title={t('craft.sortTitle')}>
+          <span aria-hidden="true">↕</span>
+          <select value={sort} aria-label={t('craft.sortTitle')} onChange={(e) => changeSort(e.target.value as CraftSort)}>
+            {CRAFT_SORTS.map((k) => (
+              <option key={k} value={k}>
+                {t(`craft.sort.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="toggle" title={t('craft.speedTitle')}>
           <input type="checkbox" checked={speed} onChange={(e) => onSpeed(e.target.checked)} />
           <span>⚡ Speed</span>

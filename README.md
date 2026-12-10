@@ -265,6 +265,19 @@ Chỉ cần khác **một** mục là vẫn thêm được, kèm dòng ℹ️ ch
 
 Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile có danh sách Craft riêng.
 
+### Sắp xếp
+
+Ô **↕ Sắp xếp** trên thanh tiêu đề hộp Craft áp dụng cho **cả 2 cột** và **bản copy**:
+
+| Lựa chọn | Thứ tự |
+|---|---|
+| **Scroll → Potion → Food** (mặc định) | Theo loại; cùng loại thì giữ thứ tự thêm vào |
+| **Food → Potion → Scroll** | Ngược lại |
+| **Thứ tự thêm vào** | Như trước đây: consu thêm trước đứng trước |
+| **Tên A → Z** | Theo tên |
+
+Web nhớ lựa chọn cho những lần mở sau.
+
 ### Chọn consu (cột trái)
 
 - Mỗi dòng tóm tắt: tên · 🧩 ingredients · 📦 materials · ⏱ thời gian · 🔋 charges.
