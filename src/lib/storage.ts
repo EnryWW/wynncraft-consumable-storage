@@ -3,6 +3,7 @@
  * consu cũ chưa có cấp material thì mặc định 1 sao).
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu theo id. Lỗi ném ra là mã thông báo để giao diện dịch.
+ * Profile mang tên mặc định ("Mặc định" / "Default") được hiện theo ngôn ngữ đang chọn và coi là cùng 1 profile khi nhập file.
  */
 import { CATEGORIES, clampTier, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
 import seed from '../data/seed.json'
@@ -68,6 +69,10 @@ function normalizeLast(v: unknown): LastCraft | null {
   const craft = normalizeCraft(r?.craft)
   return r && craft.length ? { craft, speed: r.speed === true, at: num(r.at) } : null
 }
+
+const DEFAULT_PROFILE_NAMES = ['Mặc định', 'Default']
+export const isDefaultProfileName = (name: string) => DEFAULT_PROFILE_NAMES.includes(name.trim())
+export const profileLabel = (name: string, defaultName: string) => (isDefaultProfileName(name) ? defaultName : name)
 
 export function newProfile(name: string, consumables: Consu[] = [], taken: string[] = []): Profile {
   return { id: uniqueId(name, taken), name, consumables: withIds(consumables), craft: [] }

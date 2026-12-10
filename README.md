@@ -1,5 +1,7 @@
 # ⚗️ Wynn Consumable Storage: Hướng dẫn sử dụng
 
+**Tiếng Việt** | [English](README.en.md)
+
 Wynn Consumable Storage (gọi tắt Wynn Consu) là web lưu công thức craft **consu** (consumable: Food, Potion, Scroll) trong Wynncraft,
 chia theo **profile**, và tính sẵn tổng nguyên liệu khi bạn muốn craft nhiều món cùng lúc.
 Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần tài khoản.
@@ -35,7 +37,8 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 **Ngôn ngữ và nền sáng/tối:** bấm **VI / EN** để đổi ngôn ngữ, bấm ☀️ / 🌙 để đổi nền
 (☀️ = chuyển sang nền sáng, 🌙 = chuyển sang nền tối). Web nhớ lựa chọn cho lần mở sau.
 Lần đầu mở, web tự theo ngôn ngữ và chế độ sáng/tối của máy bạn.
-Tên profile và tên consu là dữ liệu của bạn nên giữ nguyên khi đổi ngôn ngữ.
+Tên profile và tên consu là dữ liệu của bạn nên giữ nguyên khi đổi ngôn ngữ. Riêng profile mặc định hiện là
+**Mặc định** ở tiếng Việt và **Default** ở tiếng Anh (đổi tên nó thành tên khác thì tên đó giữ nguyên).
 
 ---
 
@@ -232,6 +235,7 @@ và **tier của material** (ảnh hưởng duration). Cấp sao của 2 materia
 ## 5. Thêm, sửa, xoá bằng tay
 
 - **Thêm:** bấm **+ Thêm → Nhập tay**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
+  - **Materials:** bấm sao để chọn cấp cho từng material.
   - **Ingredients:** số lượng và tên. Bấm **+ Ingredient** để thêm dòng, **✕** để xoá dòng.
   - **Hiệu ứng:** tên chỉ số, min, max. Chỉ số dạng phần trăm thì ghi thêm `%` ở cuối tên,
     ví dụ `Fire Damage %` với min `20` và max `25`. Thẻ sẽ hiện **20% … 25%**.
@@ -354,6 +358,7 @@ Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, material
 ### Profile
 
 Mỗi **profile** là một bộ consu có tên riêng, ví dụ `Mặc định`, `Build Warrior`, `Build Mage`.
+Profile mặc định (tạo sẵn khi mở web lần đầu) hiện là `Mặc định` hay `Default` tuỳ ngôn ngữ đang chọn.
 
 - **Chọn profile:** dùng ô 👤 ở thanh profile.
 - **＋ Profile mới:** nhập tên, profile mới bắt đầu trống.
@@ -385,7 +390,7 @@ Toàn bộ profile và consu được lưu **trong trình duyệt** bạn đang 
 | `data.js` của bản web cũ | Gộp vào **profile đang mở** |
 
 Khi gộp: consu **trùng id** thì được thay bằng bản trong file, consu **mới** thì được thêm vào.
-Tên profile so sánh không phân biệt hoa thường (`mặc định` = `Mặc định`).
+Tên profile so sánh không phân biệt hoa thường (`build mage` = `Build Mage`); `Default` và `Mặc định` được coi là cùng 1 profile.
 
 **Chuyển dữ liệu sang máy khác:** bấm 💾 Sao lưu tất cả ở máy cũ, gửi file sang máy mới,
 rồi bấm ⬆ Nhập JSON ở máy mới.
@@ -394,9 +399,9 @@ rồi bấm ⬆ Nhập JSON ở máy mới.
 
 ## 8. Câu hỏi thường gặp
 
-**Bấm 📋 Dán ảnh nhưng báo "Không đọc được clipboard"?**
+**Bấm + Thêm → Dán ảnh chụp nhưng báo "Không đọc được clipboard"?**
 Trình duyệt đã chặn quyền. Bấm biểu tượng cài đặt trang ở đầu thanh địa chỉ, cho phép **Clipboard**,
-hoặc dùng **Ctrl + V** thay cho nút.
+hoặc dùng **Ctrl + V** thay cho menu.
 
 **Báo "Clipboard chưa có ảnh"?**
 Bạn chưa copy ảnh. Hãy chụp bằng **Win + Shift + S** (ảnh tự vào clipboard), hoặc mở ảnh rồi copy.
@@ -454,8 +459,9 @@ npm run lint     # kiểm tra lỗi code
 public/
   wynncraft-logo.png     Logo Wynncraft ở thanh trên
   favicon.svg            Icon trên tab trình duyệt
+  ocr-example.png        Ảnh mẫu trong hướng dẫn "Ảnh như thế nào là phù hợp?"
 src/
-  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS (số lượng cố định), CATEGORIES, màu nguyên tố
+  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS (số lượng cố định), CATEGORIES, giới hạn an toàn, màu nguyên tố
   types.ts               Kiểu dữ liệu: Consu, Profile, …
   data/seed.json         Profile "Mặc định" (trống) cho người mở web lần đầu
   data/ingredients.json  Nơi drop của ingredient (name, source, wiki) — sửa / thêm trực tiếp ở đây
@@ -463,7 +469,7 @@ src/
   lib/
     format.ts            Định dạng thời gian, stack, id…
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
-    craft.ts             Tính tổng nguyên liệu, tạo bản chữ để copy
+    craft.ts             Tính tổng nguyên liệu, sắp xếp, tạo bản chữ để copy
     ingredients.ts       Tra cứu nơi drop theo tên ingredient
     duplicate.ts         Kiểm tra consu trùng 100% và tìm consu giống hiệu ứng (báo khác ở mục nào)
     ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ, đối chiếu cấp material (hash + màu sao)
@@ -483,7 +489,7 @@ src/
     ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
     IngredientRow.tsx    Dòng ingredient trên thẻ + khung nơi drop khi rê chuột
     CraftDialog.tsx      Hộp thoại Craft
-    Bits.tsx             Mảnh nhỏ: sao, số stack, nhãn nguyên tố…
+    Bits.tsx             Mảnh nhỏ: sao, ô chọn cấp sao, số stack, nhãn nguyên tố…
     Modal.tsx            Khung hộp thoại
     DialogProvider.tsx   Hộp thoại xác nhận / nhập tên của web (dùng qua useDialog() trong dialogContext.ts)
     Toast.tsx            Thông báo nhỏ ở đáy màn hình
@@ -493,9 +499,10 @@ src/
     I18nProvider.tsx     Nhớ ngôn ngữ đang chọn
   hooks/useTheme.ts      Nền sáng / tối
   App.tsx                Trang chính
+  index.css              Giao diện (đổi màu ở khối :root đầu file)
 scripts/
   update-crafter-data.mjs  Tải dữ liệu mới nhất từ WynnBuilder → src/data/crafter.json
-  index.css              Giao diện (đổi màu ở khối :root đầu file)
+vite.config.ts           Cấu hình Vite + Content Security Policy gắn khi build
 ```
 
 **Thêm hoặc sửa chữ trên web:** sửa trong `src/i18n/vi.ts`, rồi thêm bản tiếng Anh cùng tên trong `src/i18n/en.ts`

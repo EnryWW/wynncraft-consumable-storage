@@ -26,7 +26,7 @@ import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
 import { differences, findDuplicate, findSimilar } from './lib/duplicate'
 import { downloadFile, slug } from './lib/format'
-import { parseImport } from './lib/storage'
+import { parseImport, profileLabel } from './lib/storage'
 import type { CategoryId, Consu, ConsuType } from './types'
 
 type Editor = { key: number; initial: Partial<Consu> | null; ocr?: OcrInfo } | null
@@ -150,32 +150,33 @@ export default function App() {
       toast(t('profile.created', { name }))
     }
   }
+  const label = (name: string) => profileLabel(name, t('profile.defaultName'))
   const renameProfile = async () => {
     const name = await dialog.prompt({
       title: t('profile.promptRename'),
-      defaultValue: profile.name,
+      defaultValue: label(profile.name),
       placeholder: t('profile.namePh'),
       okText: t('dialog.save'),
     })
-    if (name && name !== profile.name) app.renameProfile(name)
+    if (name && name !== label(profile.name)) app.renameProfile(name)
   }
   const deleteProfile = async () => {
     const ok = await dialog.confirm({
-      title: t('profile.confirmDelete', { name: profile.name }),
+      title: t('profile.confirmDelete', { name: label(profile.name) }),
       message: t('profile.confirmDeleteMsg', { n: profile.consumables.length }),
       okText: t('dialog.delete'),
       danger: true,
     })
     if (ok) {
       app.deleteProfile(t('profile.defaultName'))
-      toast(t('profile.deleted', { name: profile.name }))
+      toast(t('profile.deleted', { name: label(profile.name) }))
     }
   }
 
   const exportProfile = () => {
-    const json = { name: profile.name, consumables: profile.consumables }
-    downloadFile(`${slug(profile.name)}.json`, JSON.stringify(json, null, 2) + '\n')
-    toast(t('toast.exportedProfile', { name: profile.name }))
+    const json = { name: label(profile.name), consumables: profile.consumables }
+    downloadFile(`${slug(label(profile.name))}.json`, JSON.stringify(json, null, 2) + '\n')
+    toast(t('toast.exportedProfile', { name: label(profile.name) }))
   }
   const exportAll = () => {
     const json = { version: 2, profiles: app.data.profiles }
@@ -250,7 +251,7 @@ export default function App() {
           <select value={profile.id} onChange={(e) => app.selectProfile(e.target.value)}>
             {app.data.profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {label(p.name)}
               </option>
             ))}
           </select>

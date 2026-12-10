@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useToast } from '../components/toastContext'
 import { useI18n, type Msg } from '../i18n/i18nContext'
 import { uniqueId } from '../lib/format'
-import { loadData, mergeConsumables, newProfile, saveData, type Imported } from '../lib/storage'
+import { isDefaultProfileName, loadData, mergeConsumables, newProfile, profileLabel, saveData, type Imported } from '../lib/storage'
 import type { AppData, Consu, Profile } from '../types'
 
 export function useAppData() {
@@ -86,13 +86,14 @@ export function useAppData() {
       return { ...p, craft, lastCraft: snapshot(p, speed).lastCraft ?? p.lastCraft }
     })
 
+  const label = (name: string) => profileLabel(name, t('profile.defaultName'))
   const applyImport = (imp: Imported): Msg => {
     if (imp.kind === 'consumables' && !imp.name) {
       updateProfile((p) => ({ ...p, consumables: mergeConsumables(p.consumables, imp.consumables) }))
-      return { key: 'import.intoCurrent', params: { n: imp.consumables.length, name: profile.name } }
+      return { key: 'import.intoCurrent', params: { n: imp.consumables.length, name: label(profile.name) } }
     }
     const incoming = imp.kind === 'backup' ? imp.profiles : [newProfile(imp.name, imp.consumables)]
-    const key = (name: string) => name.trim().toLowerCase()
+    const key = (name: string) => (isDefaultProfileName(name) ? '\u0000default' : name.trim().toLowerCase())
     let profiles = [...data.profiles]
     let currentId = data.currentId
     let created = 0
@@ -114,7 +115,7 @@ export function useAppData() {
 
     const n = incoming.reduce((sum, p) => sum + p.consumables.length, 0)
     if (incoming.length === 1) {
-      return { key: created ? 'import.intoNewProfile' : 'import.intoProfile', params: { n, name: incoming[0].name } }
+      return { key: created ? 'import.intoNewProfile' : 'import.intoProfile', params: { n, name: label(incoming[0].name) } }
     }
     return { key: 'import.many', params: { p: incoming.length, n, c: created } }
   }
