@@ -1,31 +1,49 @@
 /*
- * Kiểm tra consu trùng: cùng loại (Food / Potion / Scroll), trùng toàn bộ hiệu ứng (tên stat, min, max, không xét thứ tự)
- * và nằm cùng category (Uncategorized cũng tính là 1 category). Consu chưa có hiệu ứng nào thì không tính là trùng.
- * sameEffects() tìm consu giống hiệu ứng ở mọi category, để báo "đã có ở category khác".
+ * Kiểm tra consu trùng. Chỉ tính là trùng khi giống 100%: cùng loại, category (Uncategorized cũng là 1 category),
+ * cấp sao material, ingredients, toàn bộ hiệu ứng (tên stat, min, max), duration, charges và level.
+ * Tên, ghi chú, hash không xét. Consu chưa có hiệu ứng nào thì không kiểm tra.
+ * findSimilar() tìm consu giống hiệu ứng nhưng khác ở mục khác, kèm danh sách mục khác nhau để báo cho người dùng.
  */
-import { categoryOf } from '../config'
+import { clampTier } from '../config'
 import type { CategoryId, Consu } from '../types'
 
-type Comparable = Pick<Consu, 'type' | 'effects'> & { id?: string; category?: CategoryId | null }
+export type Comparable = Pick<Consu, 'type' | 'effects'> &
+  Partial<Pick<Consu, 'id' | 'name' | 'matTiers' | 'ingredients' | 'duration' | 'charges' | 'level'>> & { category?: CategoryId | null }
+export type DiffField = 'category' | 'tiers' | 'ingredients' | 'duration' | 'charges' | 'level'
 
-export function effectKey(c: Comparable): string | null {
+const text = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+
+function effectKey(c: Comparable): string | null {
   if (!c.effects.length) return null
-  const stats = c.effects.map((e) => `${e.stat.toLowerCase().replace(/\s+/g, ' ').trim()}:${e.min}:${e.max}`)
-  return `${c.type}|${stats.sort().join('|')}`
+  return `${c.type}|${c.effects.map((e) => `${text(e.stat)}:${e.min}:${e.max}`).sort().join('|')}`
 }
 
-export function sameEffects<T extends Comparable>(c: Comparable, list: T[]): T[] {
+function fields(c: Comparable): Record<DiffField, string> {
+  return {
+    category: c.category ?? '',
+    tiers: [0, 1].map((i) => clampTier(c.matTiers?.[i])).join(),
+    ingredients: (c.ingredients ?? []).map((i) => `${text(i.name)}:${i.qty}`).sort().join('|'),
+    duration: (c.duration ?? '').replace(/\s/g, ''),
+    charges: String(c.charges ?? ''),
+    level: (c.level ?? '').replace(/\s/g, ''),
+  }
+}
+
+export function differences(a: Comparable, b: Comparable): DiffField[] {
+  const [fa, fb] = [fields(a), fields(b)]
+  return (Object.keys(fa) as DiffField[]).filter((k) => fa[k] !== fb[k])
+}
+
+function sameEffects<T extends Comparable>(c: Comparable, list: T[]): T[] {
   const key = effectKey(c)
   return key ? list.filter((x) => (!c.id || x.id !== c.id) && effectKey(x) === key) : []
 }
 
 export function findDuplicate<T extends Comparable>(c: Comparable, list: T[]): T | undefined {
-  return sameEffects(c, list).find((x) => (x.category ?? null) === (c.category ?? null))
+  return sameEffects(c, list).find((x) => !differences(c, x).length)
 }
 
-export function otherCategories(c: Comparable, list: Comparable[]): string {
-  const names = sameEffects(c, list)
-    .filter((x) => (x.category ?? null) !== (c.category ?? null))
-    .map((x) => categoryOf(x.category ?? null).name)
-  return [...new Set(names)].join(', ')
+export function findSimilar<T extends Comparable>(c: Comparable, list: T[]): { consu: T; diffs: DiffField[] } | undefined {
+  const consu = sameEffects(c, list).find((x) => differences(c, x).length)
+  return consu && { consu, diffs: differences(c, consu) }
 }

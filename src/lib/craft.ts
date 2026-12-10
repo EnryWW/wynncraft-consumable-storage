@@ -1,7 +1,7 @@
 /*
- * Tính tổng materials (có Speed), ingredients và charges cho danh sách Craft; tạo bản chữ để copy.
+ * Tính tổng materials (có Speed, tách riêng theo cấp sao), ingredients và charges cho danh sách Craft; tạo bản chữ để copy.
  */
-import { CONFIG, MATERIALS } from '../config'
+import { CONFIG, materialsOf } from '../config'
 import type { TFn } from '../i18n/i18nContext'
 import type { Consu, CraftRow } from '../types'
 import { matPerCraft, stackText } from './format'
@@ -23,7 +23,7 @@ export function craftTotals(craft: CraftRow[], consumables: Consu[], speed: bool
   let charges = 0
   for (const { consu, count } of rows) {
     charges += (consu.charges ?? 0) * count
-    for (const m of MATERIALS[consu.type]) {
+    for (const m of materialsOf(consu.type, consu.matTiers)) {
       const key = `${m.name}|${m.tier}`
       const cur = mats.get(key) ?? { name: m.name, tier: m.tier, qty: 0 }
       cur.qty += matPerCraft(m.qty, speed) * count
@@ -35,7 +35,8 @@ export function craftTotals(craft: CraftRow[], consumables: Consu[], speed: bool
       ings.set(i.name, cur)
     }
   }
-  return { rows, mats: [...mats.values()], ings: [...ings.values()], charges }
+  const sortedMats = [...mats.values()].sort((a, b) => a.name.localeCompare(b.name) || a.tier - b.tier)
+  return { rows, mats: sortedMats, ings: [...ings.values()], charges }
 }
 
 export function craftText(totals: Totals, speed: boolean, t: TFn): string {
@@ -45,7 +46,7 @@ export function craftText(totals: Totals, speed: boolean, t: TFn): string {
     ...totals.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${(consu.charges ?? 0) * count} charges`),
     '',
     'Materials:',
-    ...totals.mats.map((m) => `- ${stackText(m.qty)} ${m.name} [${m.tier}★]${raw(m.qty)}`),
+    ...totals.mats.map((m) => `- ${stackText(m.qty)} ${m.name} [${'★'.repeat(m.tier)}${'☆'.repeat(CONFIG.maxTier - m.tier)}]${raw(m.qty)}`),
     '',
     'Ingredients:',
     ...totals.ings.map((i) => `- ${stackText(i.qty)} ${i.name}${raw(i.qty)}`),

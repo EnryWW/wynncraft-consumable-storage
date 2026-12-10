@@ -1,5 +1,5 @@
 /*
- * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, số lượng theo stack, nhãn stat có màu nguyên tố,
+ * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, ô chọn cấp sao (bấm sao thứ n = cấp n), số lượng theo stack, nhãn stat có màu nguyên tố,
  * dòng nguyên liệu (tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
  */
 import { Fragment, type ReactNode } from 'react'
@@ -11,6 +11,27 @@ export function Stars({ tier = 1 }: { tier?: number }) {
     <span className="stars">
       [{'✫'.repeat(tier)}
       <i>{'✫'.repeat(Math.max(0, CONFIG.maxTier - tier))}</i>]
+    </span>
+  )
+}
+
+export function TierPicker({ value, onChange, label }: { value: number; onChange: (tier: number) => void; label: string }) {
+  return (
+    <span className="tier-pick" role="radiogroup" aria-label={label}>
+      {Array.from({ length: CONFIG.maxTier }, (_, i) => i + 1).map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          className={n <= value ? 'on' : ''}
+          title={`${n}✫`}
+          onClick={() => onChange(n)}
+        >
+          ✫
+        </button>
+      ))}
+      <small>{value}✫</small>
     </span>
   )
 }

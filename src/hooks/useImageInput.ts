@@ -4,7 +4,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useToast } from '../components/toastContext'
-import { useI18n } from '../i18n/i18nContext'
+import { CONFIG } from '../config'
+import { isMsgKey, useI18n } from '../i18n/i18nContext'
 import { readImage, type OcrProgress, type OcrResult } from '../lib/ocr'
 
 export type ImageProgress = OcrProgress & { image: string }
@@ -28,6 +29,7 @@ export function useImageInput(
   const addFromImage = useCallback(
     async (file: Blob | null | undefined) => {
       if (!file || !file.type.startsWith('image/')) return toast(t('img.notImage'))
+      if (file.size > CONFIG.maxImageMB * 1e6) return toast(t('img.tooBig', { mb: CONFIG.maxImageMB }), { ms: 4500 })
       if (busy.current) return toast(t('img.busy'))
       busy.current = true
       const image = URL.createObjectURL(file)
@@ -46,7 +48,8 @@ export function useImageInput(
       } catch (e) {
         console.error(e)
         setProgress(null)
-        toast(t('img.fail', { msg: (e as Error).message }), { ms: 4500 })
+        const msg = (e as Error).message
+        toast(t('img.fail', { msg: isMsgKey(msg) ? t(msg, { mp: CONFIG.maxImagePixels / 1e6 }) : msg }), { ms: 4500 })
       } finally {
         busy.current = false
         if (!used) URL.revokeObjectURL(image)

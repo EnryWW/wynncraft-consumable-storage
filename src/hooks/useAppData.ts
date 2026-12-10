@@ -1,6 +1,6 @@
 /*
  * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu,
- * danh sách Craft, nhập file (gộp theo tên profile). Mọi thay đổi tự lưu vào localStorage.
+ * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile). Mọi thay đổi tự lưu vào localStorage.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useToast } from '../components/toastContext'
@@ -75,7 +75,16 @@ export function useAppData() {
       craft: p.craft.map((r) => (r.id === id ? { ...r, count: Math.max(1, Math.floor(count) || 1) } : r)),
     }))
   const craftRemove = (id: string) => updateProfile((p) => ({ ...p, craft: p.craft.filter((r) => r.id !== id) }))
-  const craftClear = () => updateProfile((p) => ({ ...p, craft: [] }))
+  const snapshot = (p: Profile, speed: boolean): Profile =>
+    p.craft.length ? { ...p, lastCraft: { craft: p.craft, speed, at: Date.now() } } : p
+  const craftSnapshot = (speed: boolean) => updateProfile((p) => snapshot(p, speed))
+  const craftClear = (speed: boolean) => updateProfile((p) => ({ ...snapshot(p, speed), craft: [] }))
+  const craftRestore = (speed: boolean) =>
+    updateProfile((p) => {
+      if (!p.lastCraft) return p
+      const craft = p.lastCraft.craft.filter((r) => p.consumables.some((c) => c.id === r.id))
+      return { ...p, craft, lastCraft: snapshot(p, speed).lastCraft ?? p.lastCraft }
+    })
 
   const applyImport = (imp: Imported): Msg => {
     if (imp.kind === 'consumables' && !imp.name) {
@@ -123,6 +132,8 @@ export function useAppData() {
     craftSet,
     craftRemove,
     craftClear,
+    craftSnapshot,
+    craftRestore,
     applyImport,
   }
 }

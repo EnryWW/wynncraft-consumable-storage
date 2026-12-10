@@ -1,6 +1,6 @@
 /*
  * Kiểu dữ liệu dùng chung: Material (tier = số sao 1-3), Ingredient, Effect (stat % ghi "%" cuối tên),
- * Consu (category = null là Uncategorized, profKind = mục Gathering Speed / XP / cả hai (both) khi thuộc Prof, level dạng "117-119", duration tính bằng giây dạng "810-816"), dòng Craft, Profile và toàn bộ dữ liệu lưu trong trình duyệt.
+ * Consu (matTiers = cấp sao 1-3 của 2 material theo thứ tự MATERIALS, category = null là Uncategorized, profKind = mục Gathering Speed / XP / cả hai (both) khi thuộc Prof, level dạng "117-119", duration tính bằng giây dạng "810-816"), dòng Craft, lần craft trước (LastCraft, mỗi profile giữ 1 lần), Profile và toàn bộ dữ liệu lưu trong trình duyệt.
  */
 export type ConsuType = 'food' | 'potion' | 'scroll'
 export type CategoryId = 'raid' | 'prof' | 'annihilation'
@@ -31,6 +31,7 @@ export interface Consu {
   category: CategoryId | null
   profKind: ProfKind | null
   level: string
+  matTiers: number[]
   ingredients: Ingredient[]
   effects: Effect[]
   charges: number | null
@@ -44,11 +45,18 @@ export interface CraftRow {
   count: number
 }
 
+export interface LastCraft {
+  craft: CraftRow[]
+  speed: boolean
+  at: number
+}
+
 export interface Profile {
   id: string
   name: string
   consumables: Consu[]
   craft: CraftRow[]
+  lastCraft?: LastCraft | null
 }
 
 export interface AppData {

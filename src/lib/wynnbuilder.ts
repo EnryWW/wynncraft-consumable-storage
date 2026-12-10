@@ -170,6 +170,7 @@ function craft(hash: string, d: Decoded, db: NonNullable<typeof data>): LinkDraf
     name: positive.slice(0, 3).map((k) => SHORT[k]).join('/') || `${type[0].toUpperCase()}${type.slice(1)} ${recipe.lvl.join('-')}`,
     type,
     level: recipe.lvl.join('-'),
+    matTiers: d.tiers,
     ingredients,
     effects,
     charges,

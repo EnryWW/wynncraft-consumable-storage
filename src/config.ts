@@ -1,6 +1,6 @@
 /*
- * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack,
- * các loại consu, materials cố định cho 1 lần craft theo loại, các category và Uncategorized (tên tiếng Anh, không dịch),
+ * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack, giới hạn an toàn (cỡ ảnh, file nhập, số link),
+ * các loại consu, materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
  * 2 mục của Prof Consumables (Gathering Speed / Gathering XP, consu đạt cả 2 thì nằm ở cả 2 mục),
  * ngưỡng tự xếp vào Prof (so với số nhỏ nhất của hiệu ứng) và cách đoán mục từ hiệu ứng,
  * icon và màu nguyên tố.
@@ -13,6 +13,10 @@ export const CONFIG = {
   round: Math.floor,
   stackSize: 64,
   maxTier: 3,
+  maxImageMB: 25,
+  maxImagePixels: 40_000_000,
+  maxImportMB: 5,
+  maxLinks: 300,
 }
 
 export const TYPES: Record<ConsuType, { label: string; icon: string }> = {
@@ -58,6 +62,10 @@ export function autoProfKind(effects: Effect[]): ProfKind | null {
 export function guessProfKind(effects: Effect[]): ProfKind | null {
   return autoProfKind(effects) ?? (profMin(effects, 'xp') !== null ? 'xp' : profMin(effects, 'speed') !== null ? 'speed' : null)
 }
+
+export const clampTier = (v: unknown) => Math.min(CONFIG.maxTier, Math.max(1, Math.round(Number(v)) || 1))
+export const materialsOf = (type: ConsuType, tiers: number[] = []): Material[] =>
+  MATERIALS[type].map((m, i) => ({ ...m, tier: clampTier(tiers[i]) }))
 
 export const MATERIALS: Record<ConsuType, Material[]> = {
   food: [

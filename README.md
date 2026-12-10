@@ -23,15 +23,13 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 |---|---|---|
 | Thanh trên | 🔍 Ô tìm kiếm | Tìm consu theo tên, ingredient hoặc chỉ số (vd `Defense`, `Psych`) |
 | Thanh trên | 🛠 **Craft** | Mở hộp thoại tính nguyên liệu. Số nhỏ màu vàng là số loại consu đang chọn |
-| Thanh trên | 📋 **Dán ảnh** / 📁 | Thêm consu từ ảnh chụp WynnBuilder |
-| Thanh trên | 🔗 **Link** | Thêm một hoặc nhiều consu từ link Crafter của WynnBuilder (xem [mục 4](#4-thêm-consu-bằng-link-wynnbuilder)) |
-| Thanh trên | **+ Thêm** | Thêm consu bằng tay |
+| Thanh trên | **+ Thêm** ▾ | Mở menu chọn cách thêm consu, mỗi cách có hướng dẫn ngắn: **Dán ảnh chụp**, **Chọn file ảnh**, **Từ link WynnBuilder** (xem [mục 4](#4-thêm-consu-bằng-link-wynnbuilder)), **Nhập tay**, và **Ảnh như thế nào là phù hợp?** |
 | Góc phải | **VI / EN** | Đổi ngôn ngữ giữa tiếng Việt và tiếng Anh |
 | Góc phải | ☀️ / 🌙 | Đổi nền sáng / tối |
 | Thanh profile | 👤 Ô chọn profile · ＋ ✏️ 🗑️ | Chọn, tạo, đổi tên, xoá profile |
 | Dưới thanh profile | Nút **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** | Lọc theo category (xem [mục 2](#category)) |
 | Dưới thanh profile | Tab **Tất cả / Food / Potion / Scroll** | Lọc theo loại |
-| Dưới thanh profile | 📦 **Materials theo loại** | Bấm để xem materials cố định của từng loại |
+| Dưới thanh profile | 📦 **Materials theo loại** | Bấm để xem số lượng materials của từng loại |
 | Cuối trang | ⬇ Xuất · 💾 Sao lưu · ⬆ Nhập | Sao lưu và nhập dữ liệu (xem [mục 7](#7-profile-sao-lưu-và-nhập-file)) |
 
 **Ngôn ngữ và nền sáng/tối:** bấm **VI / EN** để đổi ngôn ngữ, bấm ☀️ / 🌙 để đổi nền
@@ -49,13 +47,17 @@ Mỗi consu là một thẻ (card), gồm:
 - **Tên consu**, có icon theo loại.
 - **Hiệu ứng:** số bên trái là nhỏ nhất, bên phải là lớn nhất. Xanh là cộng, đỏ là trừ.
   Các chỉ số nguyên tố có màu và icon giống WynnBuilder (✹ Fire, ❉ Water, ❋ Air, ✦ Thunder, ✤ Earth).
-- **Materials**, cố định theo loại:
+- **Materials**: số lượng cố định theo loại, còn **cấp sao (1✫ đến 3✫) riêng cho từng consu**:
 
   | Loại | Materials cho 1 lần craft |
   |---|---|
   | 🍖 Food | 14x Mahseer Meat, 7x Heather Grains |
   | 🧪 Potion | 7x Mahseer Oil, 14x Heather Grains |
   | 📜 Scroll | 7x Mahseer Oil, 7x Redwood Paper |
+
+  Cấp sao hiện sau tên material, sao vàng là cấp đã chọn, vd `Mahseer Oil [✫✫✫]` (3 vàng = 3✫).
+  Material cấp cao làm duration dài hơn. Trong form **Thêm / Sửa**, **bấm vào sao thứ n** để chọn cấp n cho từng material.
+  Consu lưu từ bản cũ (chưa có cấp) được tính là 1✫.
 
 - **Ingredients:** các ingredient cần cho 1 lần craft (tối đa 6 món), món nhiều nhất xếp trước.
   Ingredient có dấu **ⓘ** thì **rê chuột vào** (trên điện thoại: chạm vào) để xem **nơi drop**, toạ độ và link Wiki.
@@ -79,7 +81,7 @@ Consu được chia theo các category có sẵn (tên giữ nguyên tiếng Anh
 - **Gán category:** mở form ✏️ sửa (hoặc + Thêm) và chọn ở ô **Category**. Consu mới thêm mà không chọn sẽ nằm ở **Uncategorized**.
 - **Lọc:** bấm nút category ở dưới thanh profile. **🗂️ Tất cả category** hiện mọi consu, xếp thành từng nhóm có tiêu đề.
   Có thể lọc cùng lúc theo category và theo loại (Food / Potion / Scroll).
-- **Mẹo:** đang lọc một category mà bấm **+ Thêm**, **📋 Dán ảnh** hoặc **🔗 Link**, consu mới sẽ tự được chọn sẵn category đó.
+- **Mẹo:** đang lọc một category mà thêm consu (bất kỳ cách nào trong **+ Thêm**), consu mới sẽ tự được chọn sẵn category đó.
 - Ô tìm kiếm cũng tìm theo tên category, vd gõ `raid`.
 
 **Chi tiết của Prof Consumables:** consu trong Prof được xếp theo loại (🍖 Food, 📜 Scroll, 🧪 Potion),
@@ -112,6 +114,14 @@ Ví dụ Gathering XP `9…12` có min là 9 nên **không** tự vào Prof. B�
 
 Đây là cách nhanh nhất: web tự đọc thông tin từ ảnh chụp trang **Crafter** của WynnBuilder.
 
+> 📷 **Không chắc ảnh thế nào là đúng?** Bấm **+ Thêm → Ảnh như thế nào là phù hợp?**. Hộp hướng dẫn có **ảnh mẫu**
+> đánh số từng phần web cần đọc (loại & level, cấp sao material, 6 khung ingredient, hiệu ứng, charges & duration, hash)
+> và các mẹo nên / tránh. Bấm **Dán ảnh** trong hộp để dán luôn. Khi ảnh bị từ chối, thông báo lỗi cũng nhắc chỗ xem ảnh mẫu.
+
+Ảnh phù hợp: chụp **cả hàng khung** của trang Crafter, từ ô Type bên trái đến khung kết quả bên phải, zoom trình duyệt 100%:
+
+![Ảnh mẫu trang Crafter](public/ocr-example.png)
+
 ### Các bước
 
 1. Mở công thức trên WynnBuilder Crafter.
@@ -119,9 +129,9 @@ Ví dụ Gathering XP `9…12` có min là 9 nên **không** tự vào Prof. B�
    - Windows: **Win + Shift + S**, ảnh tự vào clipboard.
    - macOS: **Cmd + Ctrl + Shift + 4**.
 3. Quay lại Wynn Consu, chọn đúng profile muốn lưu, rồi làm một trong các cách sau:
-   - Bấm **📋 Dán ảnh**. Lần đầu trình duyệt sẽ hỏi quyền đọc clipboard, hãy chọn **Cho phép**.
+   - Bấm **+ Thêm → Dán ảnh chụp**. Lần đầu trình duyệt sẽ hỏi quyền đọc clipboard, hãy chọn **Cho phép**.
    - Hoặc bấm **Ctrl + V** trên trang, khi không đang gõ trong ô nhập.
-   - Hoặc bấm **📁** để chọn file ảnh, hay kéo thả file ảnh vào trang.
+   - Hoặc bấm **+ Thêm → Chọn file ảnh**, hay kéo thả file ảnh vào trang.
 4. Chờ **thanh tiến trình** ở đáy màn hình chạy hết. Thanh có ảnh nhỏ của bạn, phần trăm chung và bước đang làm
    (tải bộ đọc chữ → đọc chữ từng phần → đọc tên ingredient → phân tích).
    **Lần đầu** web phải tải bộ đọc chữ (vài MB) nên sẽ lâu hơn.
@@ -139,6 +149,26 @@ Ví dụ Gathering XP `9…12` có min là 9 nên **không** tự vào Prof. B�
 | Ingredients | Các khung trong **Recipe Stats**. Tên giống nhau được gộp lại (vd 5x Psych Starfruit) |
 | Hiệu ứng | Khung kết quả bên phải, kể cả dòng có icon nguyên tố |
 | Charges, Duration, Level, Hash | Khung kết quả bên phải |
+| Cấp sao của 2 material | Đọc từ **2 nguồn rồi so với nhau** (xem bên dưới) |
+
+### Đọc cấp sao material từ ảnh
+
+Web đọc cấp sao từ 2 nguồn độc lập:
+
+1. **Mã hash** (CR-…): giải mã giống 🔗 Link. Web chỉ tin khi loại, ingredients và **duration tính ra** khớp với ảnh
+   (cấp material làm duration thay đổi, nên duration khớp nghĩa là cấp đúng).
+2. **Màu sao** trong dòng *Crafting Materials* của Recipe Stats: `[✫✫✫]` sao **vàng** là cấp đã chọn, sao **xám** là chưa.
+   Web nhận đúng hình ngoặc `[ ]` + 3 sao, nên icon, nút hay chữ màu vàng khác không bị nhầm.
+
+| Kết quả | Form hiện |
+|---|---|
+| 2 nguồn khớp nhau | ✅ *Cấp material 2✫ · 3✫: mã hash và màu sao khớp nhau* |
+| Chỉ đọc được 1 nguồn | ✅ ghi rõ đọc từ mã hash hay từ màu sao |
+| 2 nguồn khác nhau | ⚠️ ghi cả 2 kết quả. Web lấy theo hash nếu duration khớp, không thì lấy theo màu sao. Hãy kiểm tra ô sao |
+| Không đọc được | ⚠️ để tạm 1✫ · 1✫, hãy chọn lại ô sao |
+
+> 💡 Để đọc cấp chắc chắn, chụp **cả trang** để có cả hash lẫn khung Recipe Stats. Ảnh JPEG hay ảnh thu nhỏ/phóng to
+> (80%–125%) vẫn đọc được màu sao.
 
 ### Web kiểm tra ảnh
 
@@ -154,11 +184,14 @@ Ví dụ Gathering XP `9…12` có min là 9 nên **không** tự vào Prof. B�
   | Đọc được hơn 6 ingredient | Xoá dòng thừa |
   | Tên lấy từ ô Ing 1-6, có thể bị cắt chữ | Sửa lại tên cho đủ |
   | Không đọc được charges / duration / hash | Nhập tay theo ảnh |
+  | Cấp material không khớp / không đọc được | Bấm sao ở phần **Materials** cho đúng ảnh |
 
 - ✅ **Ảnh hợp lệ, đã đọc đủ thông tin**: chỉ cần đặt tên rồi lưu.
 
-> 💡 Hash có thể sai 1-2 ký tự giống nhau (`g` và `9`, `l` và `1`, `O` và `0`). Cách chắc nhất là
-> bấm **Copy Hash** trên WynnBuilder rồi dán đè vào ô Hash.
+> 💡 Bộ đọc chữ đôi khi nhầm ký tự giống nhau trong hash (`g` và `9`, `l` và `1`, `O` và `0`, `S` và `5`…).
+> Web **tự sửa** (tối đa 2 ký tự) khi bản sửa giải mã ra đúng loại, ingredients, hiệu ứng, duration và level trong ảnh,
+> và ghi rõ trong form, vd *Đã tự sửa hash đọc nhầm: …i941 → …ig41*. Nếu không tự sửa được, bấm **Copy Hash**
+> trên WynnBuilder rồi dán đè vào ô Hash.
 
 ---
 
@@ -169,7 +202,7 @@ không cần chụp ảnh, nên không có lỗi đọc chữ.
 
 1. Trên WynnBuilder Crafter, bấm **Copy Link** (hoặc copy thanh địa chỉ), ví dụ
    `https://wynnbuilder.github.io/crafter/#4aKaKaKawaKaKig00`.
-2. Bấm **🔗 Link** trên thanh trên và dán vào ô. Muốn thêm nhiều consu thì dán nhiều link,
+2. Bấm **+ Thêm → Từ link WynnBuilder** và dán vào ô. Muốn thêm nhiều consu thì dán nhiều link,
    **cách nhau bằng dấu `;`** (hoặc mỗi link một dòng):
    ```
    https://wynnbuilder.github.io/crafter/#4aKaKaKawaKaKig00; https://wynnbuilder.github.io/crafter/#4aMaMaMaMaMaM4h00
@@ -186,19 +219,19 @@ Web tự xử lý:
 | Trường hợp | Web làm gì |
 |---|---|
 | Gathering XP ≥ 12% hoặc Gathering Speed ≥ 14% (theo min) | Chọn sẵn ⛏️ **Prof Consumables** và đúng mục ([xem ngưỡng](#category)) |
-| Consu trùng hiệu ứng với consu đã có **trong cùng category**, hoặc với link phía trên cùng category | Hiện ⚠️ đã có ở category nào và **khoá**, không thêm. Đổi category của dòng đó là mở khoá ngay ([xem kiểm tra trùng](#kiem-tra-trung)) |
-| Giống hiệu ứng nhưng ở category khác | Vẫn thêm, kèm dòng ℹ️ “Consu giống vậy đã có ở …” |
+| Consu **trùng 100%** với consu đã có, hoặc với link phía trên | Hiện ⚠️ và **khoá**, không thêm. Đổi category của dòng đó là mở khoá ngay ([xem kiểm tra trùng](#kiem-tra-trung)) |
+| Giống hiệu ứng nhưng khác category / cấp material / ingredients… | Vẫn thêm, kèm dòng ℹ️ *Giống hiệu ứng với … nhưng khác: …* |
 | Link sai, không phải Food / Potion / Scroll | Hiện ❌ và bỏ qua dòng đó |
 | Ingredient quá mới, chưa có trong dữ liệu | Hiện ❌ “cần cập nhật dữ liệu” (xem [mục 9](#9-dành-cho-người-sửa-code)) |
 
 Hiệu ứng được tính giống trang Crafter: có tính **hiệu lực theo vị trí** của ingredient (above, under, touching…)
-và **tier của material** (ảnh hưởng duration).
+và **tier của material** (ảnh hưởng duration). Cấp sao của 2 material cũng được lưu theo link.
 
 ---
 
 ## 5. Thêm, sửa, xoá bằng tay
 
-- **Thêm:** bấm **+ Thêm**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
+- **Thêm:** bấm **+ Thêm → Nhập tay**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
   - **Ingredients:** số lượng và tên. Bấm **+ Ingredient** để thêm dòng, **✕** để xoá dòng.
   - **Hiệu ứng:** tên chỉ số, min, max. Chỉ số dạng phần trăm thì ghi thêm `%` ở cuối tên,
     ví dụ `Fire Damage %` với min `20` và max `25`. Thẻ sẽ hiện **20% … 25%**.
@@ -209,20 +242,22 @@ và **tier của material** (ảnh hưởng duration).
 Mọi thay đổi được **tự lưu** vào trình duyệt ngay lập tức.
 
 <a id="kiem-tra-trung"></a>
-**Kiểm tra trùng:** khi thêm consu mới (bằng tay, bằng ảnh hay bằng link), nếu trong profile đã có consu
-**cùng loại**, **cùng category** và **trùng toàn bộ hiệu ứng** (tên stat, min, max; không xét thứ tự, không phân biệt hoa thường),
-web báo **Consu bị trùng**, ghi rõ đã có ở category nào, và **không thêm**. Form vẫn mở để bạn đổi category hoặc sửa lại.
+**Kiểm tra trùng:** web chỉ chặn consu **trùng 100%** với consu đã có trong profile, tức là giống hết:
+loại, **category**, **cấp sao material**, **ingredients**, **toàn bộ hiệu ứng** (tên stat, min, max), **duration**, **charges** và **level**.
+Tên, ghi chú và hash không tính. Khi bị chặn, web báo **Consu bị trùng** kèm tên và category của consu đã có, form vẫn mở để bạn sửa.
 
-| Ví dụ: Def/Agi đã có ở 💀 Raid Consumables | Kết quả |
+Chỉ cần khác **một** mục là vẫn thêm được, kèm dòng ℹ️ cho biết khác ở đâu:
+
+| Ví dụ: đã có Def/Agi 1✫ · 1✫ ở 📂 Uncategorized | Kết quả |
 |---|---|
-| Thêm Def/Agi y hệt vào 💀 Raid Consumables | ❌ Báo trùng, đã có ở “Raid Consumables”, không thêm |
-| Thêm Def/Agi y hệt vào ⛏️ Prof Consumables | ✅ Thêm, kèm thông báo “consu giống vậy đã có ở Raid Consumables” |
+| Thêm Def/Agi giống hệt, cùng 1✫ · 1✫, cùng Uncategorized | ❌ Trùng 100%, không thêm |
+| Thêm Def/Agi 3✫ · 2✫ (khác cấp material) | ✅ Thêm · ℹ️ *khác: cấp material, duration* |
+| Thêm Def/Agi 1✫ · 1✫ vào 💀 Raid | ✅ Thêm · ℹ️ *khác: category* |
+| Dán 2 link giống hệt nhau trong cùng 1 lần | Link sau bị khoá: *Trùng 100% với … ở trên* |
 
-- 📂 Uncategorized cũng tính là 1 category.
-- Food, Potion, Scroll có hiệu ứng giống nhau **không** tính là trùng (trong game dùng cùng lúc được).
-- Chỉ khác 1 hiệu ứng, hoặc khác min / max, là không trùng.
-- **Sửa** consu: chỉ kiểm tra khi bạn **đổi category** (chuyển vào category đã có consu giống hệt thì bị chặn).
-  Sửa mà giữ nguyên category thì lưu bình thường. Consu chưa có hiệu ứng nào không bị kiểm tra.
+- Food, Potion, Scroll luôn khác nhau.
+- **Sửa** consu: chỉ bị chặn khi sửa xong nó trùng 100% với một consu khác. Sửa ghi chú, tên… thì lưu bình thường.
+- Consu chưa có hiệu ứng nào không bị kiểm tra.
 
 ---
 
@@ -234,7 +269,10 @@ Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile c
 
 - Mỗi dòng tóm tắt: tên · 🧩 ingredients · 📦 materials · ⏱ thời gian · 🔋 charges.
 - **Bấm vào một dòng** để thêm 1 lần craft. Bấm tiếp thì cộng thêm. Ô bên phải dòng hiện số đã chọn (vd `×7`).
-- Gõ vào ô **🔍 Tìm consu** để lọc, rồi **Enter** để thêm món đầu tiên.
+- Gõ vào ô **🔍 Tìm consu** để lọc theo tên, ingredient hoặc tên category, rồi **Enter** để thêm món đầu tiên.
+- Ô chọn **category** nằm ngay bên phải ô tìm: 🗂️ Tất cả · 💀 Raid · ⛏️ Prof · 🔥 Annihilation · 📂 Uncategorized,
+  kèm số consu trong mỗi category. Dùng chung được với ô tìm (vd chọn 💀 Raid rồi gõ `beak`).
+  Đang lọc thì ô có viền màu của category. Mỗi lần mở Craft, ô này tự quay về **Tất cả**.
 - Ở trang chính, nút 🛠 trên mỗi thẻ cũng thêm nhanh 1 lần craft.
 
 ### Đã chọn (cột phải)
@@ -251,6 +289,7 @@ Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile c
 ### Tổng nguyên liệu
 
 - Gồm **Materials** và **Ingredients** của mọi consu đã chọn, cộng dồn lại.
+- Materials **tách riêng theo cấp sao**: vd `Mahseer Oil [1✫]` và `Mahseer Oil [3✫]` là 2 dòng khác nhau.
 - Từ 64 trở lên được tính theo **stack** (1stx = 64), số gốc ghi nhỏ bên dưới:
 
   | Tổng | Hiển thị |
@@ -276,8 +315,8 @@ Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, material
   - Def/Agi ×7 → 21 charges
 
   Materials:
-  - 49 Mahseer Oil [1★]
-  - 1stx34 Heather Grains [1★] (98)
+  - 1stx34 Heather Grains [★☆☆] (98)
+  - 49 Mahseer Oil [★☆☆]
 
   Ingredients:
   - 35 Rock-Hard Beak
@@ -286,6 +325,14 @@ Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, material
   Tổng: 21 charges
   ```
 - **🗑 Xoá hết**: làm trống danh sách.
+- **↩ Lần craft trước** (góc dưới bên trái): nạp lại danh sách craft gần nhất.
+  - Web lưu lại danh sách (kèm trạng thái ⚡ Speed) mỗi khi bạn bấm **📋 Copy danh sách** hoặc **🗑 Xoá hết**.
+    Mỗi profile giữ **1 lần** gần nhất, đóng web mở lại vẫn còn.
+  - Rê chuột vào nút để xem lần đó gồm những gì, vd *Lần craft trước (10/12 17:50): Def/Agi ×2, MR/WS ×1*.
+  - Danh sách đang có consu thì web **hỏi trước khi thay**. Danh sách bị thay được giữ lại làm "lần craft trước",
+    nên bấm lần nữa là đổi lại được.
+  - Lỡ tay **Xoá hết**? Ô "Đã chọn" trống sẽ hiện nút **↩ Lần craft trước** để lấy lại ngay.
+  - Consu đã bị xoá khỏi profile thì được bỏ qua, kèm thông báo.
 
 ---
 
@@ -346,7 +393,7 @@ Lần đầu web cần mạng để tải bộ đọc chữ. Kiểm tra mạng r
 
 **Ingredient bị đọc sai hoặc thiếu chữ?**
 Hãy chụp **cả trang**, đủ khung Recipe Stats, và đừng thu nhỏ trình duyệt quá mức (nên để zoom 100%).
-Tên sai thì sửa tay trong form trước khi lưu. Cách chắc ăn hơn là dùng **🔗 Link** ([mục 4](#4-thêm-consu-bằng-link-wynnbuilder)).
+Tên sai thì sửa tay trong form trước khi lưu. Cách chắc ăn hơn là dùng **+ Thêm → Từ link WynnBuilder** ([mục 4](#4-thêm-consu-bằng-link-wynnbuilder)).
 
 **Link báo "Không có ingredient mã … trong dữ liệu"?**
 Game vừa thêm ingredient mới mà dữ liệu trong web chưa có. Người quản lý web chạy `npm run update-crafter`
@@ -395,9 +442,9 @@ public/
   wynncraft-logo.png     Logo Wynncraft ở thanh trên
   favicon.svg            Icon trên tab trình duyệt
 src/
-  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS cố định, CATEGORIES, màu nguyên tố
+  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS (số lượng cố định), CATEGORIES, màu nguyên tố
   types.ts               Kiểu dữ liệu: Consu, Profile, …
-  data/seed.json         Dữ liệu mẫu cho người mở web lần đầu
+  data/seed.json         Profile "Mặc định" (trống) cho người mở web lần đầu
   data/ingredients.json  Nơi drop của ingredient (name, source, wiki) — sửa / thêm trực tiếp ở đây
   data/crafter.json      Ingredient + recipe của Food/Potion/Scroll để đọc link (tạo bằng npm run update-crafter, không sửa tay)
   lib/
@@ -405,8 +452,9 @@ src/
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
     craft.ts             Tính tổng nguyên liệu, tạo bản chữ để copy
     ingredients.ts       Tra cứu nơi drop theo tên ingredient
-    duplicate.ts         Kiểm tra consu trùng (cùng loại + cùng category + trùng toàn bộ hiệu ứng)
-    ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ
+    duplicate.ts         Kiểm tra consu trùng 100% và tìm consu giống hiệu ứng (báo khác ở mục nào)
+    ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ, đối chiếu cấp material (hash + màu sao)
+    starTiers.ts         Đọc cấp sao material từ màu sao [✫✫✫] trong ảnh
     wynnbuilder.ts       Giải mã link / hash Crafter, tính hiệu ứng, charges, duration
   hooks/
     useAppData.ts        Toàn bộ dữ liệu + thao tác (profile, consu, craft, nhập file)
@@ -416,6 +464,9 @@ src/
     EditorDialog.tsx     Form thêm/sửa (cả kiểm tra dữ liệu từ ảnh)
     LinkDialog.tsx       Hộp thoại thêm từ link WynnBuilder (nhiều link một lần)
     ImageProgress.tsx    Thanh tiến trình khi đọc ảnh
+    AddMenu.tsx          Nút + Thêm và menu các cách thêm consu (kèm hướng dẫn ngắn)
+    Icons.tsx            Icon nét mảnh (SVG) dùng trong menu Thêm
+    ImageGuide.tsx       Hộp hướng dẫn "Ảnh như thế nào là phù hợp?" (ảnh mẫu public/ocr-example.png)
     ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
     IngredientRow.tsx    Dòng ingredient trên thẻ + khung nơi drop khi rê chuột
     CraftDialog.tsx      Hộp thoại Craft
@@ -443,6 +494,15 @@ Câu có đuôi `_one` là dạng số ít, dùng khi `n = 1`.
 **Thêm nơi drop cho ingredient:** thêm 1 mục vào `src/data/ingredients.json`, ví dụ
 `{ "name": "Rock-Hard Beak", "source": "Mob drop from Harpies around \`264, 67, -4777\`", "wiki": "https://…" }`
 (`wiki` có thể bỏ trống; toạ độ đặt trong dấu \` sẽ hiện dạng code; ⭐ Rare Mob, 🌐 World Event, 🗿 Boss Altar, 🕳️ Cave).
+
+**Bảo mật:**
+- Bản build có **Content Security Policy** (gắn trong `vite.config.ts`): chỉ cho chạy code của chính web,
+  bộ đọc chữ Tesseract từ `cdn.jsdelivr.net` và font từ Google Fonts; chặn `eval`, plugin, form gửi ra ngoài.
+  Thêm nguồn ngoài mới (CDN, API…) thì phải thêm vào danh sách này, nếu không trình duyệt sẽ chặn.
+- Giới hạn an toàn trong `CONFIG` (`src/config.ts`): ảnh tối đa `maxImageMB` MB và `maxImagePixels` điểm ảnh,
+  file nhập tối đa `maxImportMB` MB, tối đa `maxLinks` link mỗi lần.
+- Ảnh chỉ được đọc trong trình duyệt, không gửi đi đâu. Dữ liệu chỉ nằm trong localStorage của trình duyệt.
+- File nhập (JSON) chỉ được đọc như dữ liệu, mọi trường đều được kiểm tra lại kiểu, không bao giờ chạy như code.
 
 **Cập nhật dữ liệu ingredient cho 🔗 Link** (khi game ra ingredient mới): chạy `npm run update-crafter`
 (cần mạng, Node 18 trở lên), rồi commit file `src/data/crafter.json`.

@@ -1,13 +1,16 @@
 /*
- * Hộp thoại Craft: cột trái tìm và chọn consu; cột phải là danh sách đã chọn với nút −/+ và số charges nhận được,
+ * Hộp thoại Craft: cột trái tìm và chọn consu (ô chọn category nằm cùng hàng với ô tìm, mỗi lần mở lại về Tất cả;
+ * ô tìm cũng khớp tên category);
+ * cột phải là danh sách đã chọn với nút −/+ và số charges nhận được,
  * tổng materials (có nút Speed) và ingredients tính theo stack 64, copy danh sách, xoá hết.
+ * Nút ↩ Lần craft trước nạp lại danh sách đã lưu khi Copy / Xoá hết (đang có consu thì hỏi trước khi thay).
  */
 import { useMemo, useState } from 'react'
-import { categoryOf, CONFIG, MATERIALS, PROF_KIND_OPTIONS, TYPES } from '../config'
+import { CATEGORIES, categoryOf, CONFIG, materialsOf, PROF_KIND_OPTIONS, TYPES, UNCATEGORIZED } from '../config'
 import { craftText, craftTotals } from '../lib/craft'
 import { fmtDuration, matPerCraft } from '../lib/format'
 import { useI18n } from '../i18n/i18nContext'
-import type { Consu, CraftRow } from '../types'
+import type { CategoryId, Consu, CraftRow, LastCraft } from '../types'
 import { StackQty, Stars } from './Bits'
 import { Modal } from './Modal'
 import { useDialog } from './dialogContext'
@@ -24,18 +27,40 @@ interface Props {
   onSet: (id: string, count: number) => void
   onRemove: (id: string) => void
   onClear: () => void
+  last: LastCraft | null
+  onSnapshot: () => void
+  onRestore: () => void
 }
 
 export function CraftDialog(props: Props) {
-  const { open, onClose, consumables, craft, speed, onSpeed, onAdd, onSet, onRemove, onClear } = props
+  const { open, onClose, consumables, craft, speed, onSpeed, onAdd, onSet, onRemove, onClear, last, onSnapshot, onRestore } = props
   const toast = useToast()
   const dialog = useDialog()
   const { t } = useI18n()
   const [query, setQuery] = useState('')
+  const [cat, setCat] = useState<CategoryId | 'none' | 'all'>('all')
 
   const totals = useMemo(() => craftTotals(craft, consumables, speed), [craft, consumables, speed])
-  const options = consumables.filter((c) =>
-    !query || [c.name, c.type, ...c.ingredients.map((i) => i.name)].join(' ').toLowerCase().includes(query.toLowerCase()),
+  const catKey = (c: Consu) => c.category ?? 'none'
+  const chips = [
+    { key: 'all' as const, icon: '🗂️', name: t('craft.catAll'), full: t('cat.all'), count: consumables.length },
+    ...[...CATEGORIES, { ...UNCATEGORIZED, id: 'none' as const }].map((g) => ({
+      key: g.id,
+      icon: g.icon,
+      name: g.name.replace(/ Consumables$/, ''),
+      full: g.name,
+      count: consumables.filter((c) => catKey(c) === g.id).length,
+    })),
+  ]
+  const close = () => {
+    setCat('all')
+    onClose()
+  }
+  const options = consumables.filter(
+    (c) =>
+      (cat === 'all' || catKey(c) === cat) &&
+      (!query ||
+        [c.name, c.type, categoryOf(c.category).name, ...c.ingredients.map((i) => i.name)].join(' ').toLowerCase().includes(query.toLowerCase())),
   )
 
   const copy = async () => {
@@ -47,36 +72,75 @@ export function CraftDialog(props: Props) {
     } catch {
       await dialog.prompt({ title: t('craft.copyPrompt'), message: t('dialog.copyManual'), defaultValue: text, readOnly: true, multiline: true, icon: '📋' })
     }
+    onSnapshot()
+  }
+
+  const lastRows = (last?.craft ?? []).flatMap((r) => {
+    const c = consumables.find((x) => x.id === r.id)
+    return c ? [{ name: c.name, count: r.count }] : []
+  })
+  const lastInfo = last && {
+    when: shortTime(last.at),
+    list: lastRows.map((r) => `${r.name} ×${r.count}`).join(', '),
+  }
+  const sameAsNow = !!last && JSON.stringify(last.craft) === JSON.stringify(craft)
+  const canRestore = lastRows.length > 0 && !sameAsNow
+  const restoreTitle = !lastRows.length ? t('craft.noLast') : sameAsNow ? t('craft.lastSame') : t('craft.lastTitle', lastInfo!)
+  const restore = async () => {
+    if (!last || !canRestore) return
+    if (craft.length) {
+      const ok = await dialog.confirm({ title: t('craft.restoreTitle'), message: t('craft.restoreMsg', lastInfo!), okText: t('craft.restoreOk'), icon: '↩' })
+      if (!ok) return
+    }
+    onRestore()
+    const skipped = last.craft.length - lastRows.length
+    toast(skipped ? t('craft.restoredSkip', { n: skipped }) : t('craft.restored'))
   }
 
   return (
-    <Modal open={open} onClose={onClose} className="craft-dialog">
+    <Modal open={open} onClose={close} className="craft-dialog">
       <header className="craft-head">
         <h2>🛠 Craft</h2>
         <label className="toggle" title={t('craft.speedTitle')}>
           <input type="checkbox" checked={speed} onChange={(e) => onSpeed(e.target.checked)} />
           <span>⚡ Speed</span>
         </label>
-        <button className="icon-btn close" title={t('craft.close')} onClick={onClose}>✕</button>
+        <button className="icon-btn close" title={t('craft.close')} onClick={close}>✕</button>
       </header>
 
       <div className="craft-body">
         <section className="picker">
           <h3>{t('craft.addTitle')}</h3>
-          <input
-            type="search"
-            className="craft-search"
-            placeholder={t('craft.searchPh')}
-            value={query}
-            autoFocus
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && options[0]) {
-                e.preventDefault()
-                onAdd(options[0].id)
-              }
-            }}
-          />
+          <div className="craft-find">
+            <input
+              type="search"
+              className="craft-search"
+              placeholder={t('craft.searchPh')}
+              title={t('craft.searchTitle')}
+              value={query}
+              autoFocus
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && options[0]) {
+                  e.preventDefault()
+                  onAdd(options[0].id)
+                }
+              }}
+            />
+            <select
+              className={`craft-cat c-${cat}`}
+              value={cat}
+              title={t('cat.filterTitle')}
+              aria-label={t('cat.filterTitle')}
+              onChange={(e) => setCat(e.target.value as typeof cat)}
+            >
+              {chips.map((g) => (
+                <option key={g.key} value={g.key} title={g.full}>
+                  {g.icon} {g.name} ({g.count})
+                </option>
+              ))}
+            </select>
+          </div>
           <ul className="options">
             {options.length ? (
               options.map((c) => {
@@ -94,7 +158,13 @@ export function CraftDialog(props: Props) {
                       </div>
                       <div className="opt-line">🧩 {c.ingredients.map((i) => `${i.qty}x ${i.name}`).join(' · ') || '—'}</div>
                       <div className="opt-line muted">
-                        📦 {MATERIALS[c.type].map((m) => `${matPerCraft(m.qty, speed)}x ${m.name}`).join(' · ')}
+                        📦{' '}
+                        {materialsOf(c.type, c.matTiers).map((m, i) => (
+                          <span key={m.name}>
+                            {i > 0 && ' · '}
+                            {matPerCraft(m.qty, speed)}x {m.name} <Stars tier={m.tier} />
+                          </span>
+                        ))}
                       </div>
                     </div>
                     <div className="opt-side">
@@ -115,7 +185,16 @@ export function CraftDialog(props: Props) {
           <h3>
             {t('craft.chosen')} {totals.rows.length > 0 && <small className="muted">{t('craft.kinds', { n: totals.rows.length })}</small>}
           </h3>
-          {totals.rows.length === 0 && <p className="empty small">{t('craft.empty')}</p>}
+          {totals.rows.length === 0 && (
+            <div className="empty small">
+              <p>{t('craft.empty')}</p>
+              {canRestore && (
+                <button type="button" className="btn small" onClick={restore}>
+                  {t('craft.restore')} <small className="muted">· {lastInfo!.when}</small>
+                </button>
+              )}
+            </div>
+          )}
           <ul className="sel-list">
             {totals.rows.map(({ consu: c, count }) => {
               const per = c.charges ?? 0
@@ -173,6 +252,9 @@ export function CraftDialog(props: Props) {
       </div>
 
       <footer className="craft-foot">
+        <button className="btn restore-btn" disabled={!canRestore} title={restoreTitle} onClick={restore}>
+          {t('craft.restore')}
+        </button>
         <button
           className="btn danger"
           onClick={async () => {
@@ -192,6 +274,12 @@ export function CraftDialog(props: Props) {
       </footer>
     </Modal>
   )
+}
+
+function shortTime(at: number): string {
+  const d = new Date(at)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
 function TotalLine({ name, qty, tier }: { name: string; qty: number; tier?: number }) {

@@ -2,7 +2,7 @@
  * Thẻ hiển thị 1 consu: loại, level, nút craft / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
  * materials, ingredients (nhiều nhất xếp trước, rê chuột để xem nơi drop), ghi chú, charges, thời gian và hash bấm để copy.
  */
-import { MATERIALS, TYPES } from '../config'
+import { materialsOf, TYPES } from '../config'
 import { useI18n } from '../i18n/i18nContext'
 import { fmtDuration, splitStat } from '../lib/format'
 import type { Consu, Effect } from '../types'
@@ -54,7 +54,7 @@ export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: P
             {t('card.materials')}
           </h4>
           <ul className="item-list">
-            {MATERIALS[c.type].map((m) => (
+            {materialsOf(c.type, c.matTiers).map((m) => (
               <ItemRow key={m.name} name={m.name} qty={m.qty} extra={<Stars tier={m.tier} />} />
             ))}
           </ul>

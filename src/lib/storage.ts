@@ -1,11 +1,12 @@
 /*
- * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ).
+ * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ,
+ * consu cũ chưa có cấp material thì mặc định 1 sao).
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu theo id. Lỗi ném ra là mã thông báo để giao diện dịch.
  */
-import { CATEGORIES, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
+import { CATEGORIES, clampTier, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
 import seed from '../data/seed.json'
-import type { AppData, CategoryId, Consu, ConsuType, CraftRow, Profile, ProfKind } from '../types'
+import type { AppData, CategoryId, Consu, ConsuType, CraftRow, LastCraft, Profile, ProfKind } from '../types'
 import { uniqueId } from './format'
 
 type Raw = Record<string, unknown>
@@ -23,6 +24,7 @@ export function normalizeConsu(r: Raw): Consu {
     category,
     profKind: null,
     level: str(r.level),
+    matTiers: [0, 1].map((i) => clampTier(Array.isArray(r.matTiers) ? r.matTiers[i] : 1)),
     ingredients: arr(r.ingredients)
       .map((i) => ({ name: str(i.name), qty: num(i.qty, 1) }))
       .filter((i) => i.name),
@@ -61,6 +63,12 @@ function normalizeCraft(v: unknown): CraftRow[] {
     .filter((r) => r.id)
 }
 
+function normalizeLast(v: unknown): LastCraft | null {
+  const r = v && typeof v === 'object' ? (v as Raw) : null
+  const craft = normalizeCraft(r?.craft)
+  return r && craft.length ? { craft, speed: r.speed === true, at: num(r.at) } : null
+}
+
 export function newProfile(name: string, consumables: Consu[] = [], taken: string[] = []): Profile {
   return { id: uniqueId(name, taken), name, consumables: withIds(consumables), craft: [] }
 }
@@ -80,6 +88,7 @@ export function loadData(): AppData {
         name: str(p.name) || 'Profile',
         consumables: withIds(arr(p.consumables).map(normalizeConsu)),
         craft: normalizeCraft(p.craft),
+        lastCraft: normalizeLast(p.lastCraft),
       }))
       if (profiles.length) {
         const currentId = profiles.some((p) => p.id === d.currentId) ? str(d.currentId) : profiles[0].id

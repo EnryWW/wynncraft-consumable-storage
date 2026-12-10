@@ -2,18 +2,24 @@
  * Đọc ảnh chụp trang Crafter của WynnBuilder bằng Tesseract.js (thư viện chỉ tải khi dùng lần đầu).
  * Tách ảnh theo cột panel, tách 2 cột khung ingredient trong Recipe Stats, đọc chữ từng phần rồi lấy ra loại, level,
  * ingredients (gộp tên trùng), hiệu ứng (bỏ ký tự rác của icon, ghép dòng bị xuống dòng), charges, duration, hash.
+ * Cấp sao của 2 material đọc từ 2 nguồn độc lập rồi đối chiếu: mã hash (giải mã như link WynnBuilder, chỉ tin khi
+ * loại, ingredients, hiệu ứng, duration và level tính ra khớp với chữ đọc được) và màu sao trong dòng Crafting Materials.
+ * Hash đọc nhầm ký tự giống nhau (g/9, l/1/I, O/0, S/5…, tối đa 2 chỗ) được tự sửa khi bản sửa khớp hết với ảnh.
  * Báo tiến độ chung cho cả quá trình (tải bộ đọc → đọc từng cột → đọc tên ingredient → phân tích) để hiện 1 thanh tiến trình.
  * Cuối cùng kiểm tra ảnh có đúng trang Crafter không; lỗi và cảnh báo trả về dạng mã để giao diện dịch.
  */
 import type { Worker } from 'tesseract.js'
-import { MATERIALS, TYPES, TYPE_KEYS } from '../config'
+import { CONFIG, MATERIALS, TYPES, TYPE_KEYS } from '../config'
 import type { Msg } from '../i18n/i18nContext'
 import type { ConsuType, Effect, Ingredient } from '../types'
+import { readStarTiers, type Pixels } from './starTiers'
+import { readLinks } from './wynnbuilder'
 
 export interface Draft {
   name: string
   type: ConsuType | ''
   level: string
+  matTiers: number[]
   ingredients: Ingredient[]
   effects: Effect[]
   charges: number
@@ -26,6 +32,7 @@ export interface OcrResult {
   draft: Draft
   text: string
   check: Check
+  notes: Msg[]
 }
 export interface OcrProgress {
   stage: 'start' | 'load' | 'read' | 'boxes' | 'parse'
@@ -41,7 +48,6 @@ interface ParseInfo {
   ingSource: 'boxes' | 'fields'
   chargesRead: boolean
 }
-type Pixels = { px: Uint8ClampedArray; W: number; H: number }
 type Range = [number, number]
 
 const SCALE = 2
@@ -66,8 +72,9 @@ export async function readImage(
   const report = (p: OcrProgress) => progress?.(p)
   report({ stage: 'start', step: 0, total: 0, value: 0 })
   onLog = (m) => report({ stage: 'load', step: 0, total: 0, value: 0.1 * m.progress })
-  const w = await getWorker()
   const img = await createImageBitmap(file)
+  if (img.width * img.height > CONFIG.maxImagePixels) throw new Error('img.tooManyPixels')
+  const w = await getWorker()
   const pix = pixels(img)
 
   const pass = async (stage: 'read' | 'boxes', i: number, total: number, [from, to]: Range, cols: Range, y0 = 0) => {
@@ -93,7 +100,93 @@ export async function readImage(
   report({ stage: 'parse', step: 0, total: 0, value: 1 })
   const text = texts.join('\n\n')
   const { draft, info } = parse(text, boxTexts, knownNames)
-  return { text, draft, check: validate(text, draft, info) }
+  const check = validate(text, draft, info)
+  const tiers = await readTiers(draft, pix)
+  draft.matTiers = tiers.value
+  if (check.ok) check.warnings.push(...tiers.warnings)
+  return { text, draft, check, notes: tiers.notes }
+}
+
+const tierText = (t: number[]) => t.map((n) => `${n}✫`).join(' · ')
+const same = (a: number[], b: number[]) => a.join() === b.join()
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+
+const LOOKALIKE: Record<string, string> = {
+  g: '9q', 9: 'gq', q: 'g9', l: '1I', 1: 'lI', I: 'l1', O: '0o', 0: 'Oo', o: '0O',
+  S: '5s', s: '5S', 5: 'Ss', B: '8', 8: 'B', Z: '2z', z: '2Z', 2: 'Zz', b: '6', 6: 'bG', G: '6',
+}
+
+function lookalikes(body: string): string[] {
+  const swap = (s: string, i: number, c: string) => s.slice(0, i) + c + s.slice(i + 1)
+  const spots = [...body].flatMap((c, i) => [...(LOOKALIKE[c] ?? '')].map((alt) => [i, alt] as const))
+  const out = new Set<string>()
+  for (const [i, a] of spots) {
+    out.add(swap(body, i, a))
+    for (const [j, b] of spots) if (j > i) out.add(swap(swap(body, i, a), j, b))
+  }
+  out.delete(body)
+  return [...out]
+}
+
+function agrees(d: Draft, draft: Draft): boolean {
+  const ingsOk =
+    d.ingredients.length === draft.ingredients.length &&
+    d.ingredients.every((i) =>
+      draft.ingredients.some((o) => {
+        const [a, b] = [norm(i.name), norm(o.name)]
+        return o.qty === i.qty && b.length >= 4 && (a === b || a.startsWith(b) || b.startsWith(a))
+      }),
+    )
+  return ingsOk && (!draft.type || d.type === draft.type)
+}
+
+function matches(d: Draft, draft: Draft): boolean {
+  const pairs = (e: Effect[]) => e.map((x) => `${x.min}:${x.max}`).sort().join()
+  return (
+    agrees(d, draft) &&
+    !!draft.duration &&
+    d.duration === draft.duration &&
+    (!draft.effects.length || pairs(d.effects) === pairs(draft.effects)) &&
+    (!draft.level || d.level === draft.level)
+  )
+}
+
+async function checkHash(draft: Draft, stars: number[] | null) {
+  if (!draft.hash) return null
+  const body = draft.hash.replace(/^CR-/i, '')
+  const list = [body, ...lookalikes(body)]
+  const drafts = (await readLinks(list.join(';')).catch(() => [])).map((r) => ('draft' in r ? r.draft : null))
+  const good = drafts.flatMap((d, i) => (d && matches(d, draft) ? [{ d, i }] : []))
+  const best = good.find((g) => g.i === 0) ?? good.find((g) => stars && same(g.d.matTiers, stars)) ?? good[0]
+  if (best) return { tiers: best.d.matTiers, verified: true, fixed: best.i ? 'CR-' + list[best.i] : null }
+  return drafts[0] && agrees(drafts[0], draft) ? { tiers: drafts[0].matTiers, verified: false, fixed: null } : null
+}
+
+async function readTiers(draft: Draft, pix: Pixels): Promise<{ value: number[]; warnings: Msg[]; notes: Msg[] }> {
+  const stars = readStarTiers(pix)
+  const hash = await checkHash(draft, stars)
+  const fixedNote: Msg[] = []
+  if (hash?.fixed) {
+    fixedNote.push({ key: 'ocrn.hashFixed', params: { from: draft.hash, to: hash.fixed } })
+    draft.hash = hash.fixed
+  }
+  const done = (value: number[], note: Msg['key'] | null, warning?: Msg) => ({
+    value,
+    warnings: warning ? [warning] : [],
+    notes: [...fixedNote, ...(note ? [{ key: note, params: { tiers: tierText(value) } }] : [])],
+  })
+  const conflict = (used: 'hash' | 'stars'): Msg => ({
+    key: used === 'hash' ? 'ocrw.tierConflictHash' : 'ocrw.tierConflictStars',
+    params: { hash: tierText(hash!.tiers), stars: tierText(stars!) },
+  })
+  if (hash && stars) {
+    if (same(hash.tiers, stars)) return done(stars, 'ocrn.tierBoth')
+    return hash.verified ? done(hash.tiers, null, conflict('hash')) : done(stars, null, conflict('stars'))
+  }
+  if (hash?.verified) return done(hash.tiers, 'ocrn.tierHash')
+  if (stars) return done(stars, 'ocrn.tierStars')
+  if (hash) return done(hash.tiers, null, { key: 'ocrw.tierUnsure', params: { tiers: tierText(hash.tiers) } })
+  return done([1, 1], null, { key: 'ocrw.noTier' })
 }
 
 async function recognize(w: Worker, img: ImageBitmap, cols: Range, y0 = 0): Promise<string> {
@@ -246,6 +339,7 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
     name: '',
     type,
     level,
+    matTiers: [1, 1],
     ingredients,
     effects: parseEffects(text),
     charges: charges ? toNum(charges) : 3,

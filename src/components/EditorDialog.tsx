@@ -1,20 +1,21 @@
 /*
- * Form thêm / sửa consu, cũng dùng để kiểm tra dữ liệu đọc từ ảnh (hiện ảnh, cảnh báo, chữ đọc được).
- * Có id là sửa, không có id là thêm mới; materials hiện theo loại, không sửa được; category chọn từ danh sách có sẵn,
+ * Form thêm / sửa consu, cũng dùng để kiểm tra dữ liệu đọc từ ảnh (hiện ảnh, cảnh báo, ghi chú cấp material, chữ đọc được).
+ * Có id là sửa, không có id là thêm mới; materials có số lượng cố định theo loại, bấm sao để chọn cấp 1-3 cho từng material; category chọn từ danh sách có sẵn,
  * chọn Prof Consumables thì có thêm mục Gathering Speed / Gathering XP / cả hai (tự chọn sẵn theo hiệu ứng).
  */
 import { useState, type FormEvent } from 'react'
-import { CATEGORIES, guessProfKind, MATERIALS, PROF_KIND_OPTIONS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
+import { CATEGORIES, guessProfKind, materialsOf, PROF_KIND_OPTIONS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
 import { useI18n, type Msg } from '../i18n/i18nContext'
 import type { CategoryId, Consu, ConsuType, ProfKind } from '../types'
 import { Modal } from './Modal'
-import { Stars } from './Bits'
+import { TierPicker } from './Bits'
 
 export type ConsuInput = Omit<Consu, 'id'> & { id?: string }
 export interface OcrInfo {
   image: string
   text: string
   warnings: Msg[]
+  notes: Msg[]
 }
 
 interface Props {
@@ -38,6 +39,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
   const [category, setCategory] = useState<CategoryId | ''>(c.category ?? '')
   const [profKind, setProfKind] = useState<ProfKind>(c.profKind ?? guessProfKind(c.effects ?? []) ?? 'speed')
   const [level, setLevel] = useState(s(c.level ?? '117-119'))
+  const [matTiers, setMatTiers] = useState<number[]>(materialsOf(c.type || 'potion', c.matTiers).map((m) => m.tier))
   const [charges, setCharges] = useState(s(c.charges ?? 3))
   const [duration, setDuration] = useState(s(c.duration))
   const [hash, setHash] = useState(s(c.hash))
@@ -58,6 +60,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
       category: category || null,
       profKind: category === 'prof' ? profKind : null,
       level: level.trim(),
+      matTiers,
       charges: charges.trim() === '' ? null : n(charges),
       duration: duration.trim(),
       hash: hash.trim(),
@@ -86,6 +89,11 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
               ) : (
                 <li className="ok">{t('editor.ocrOk')}</li>
               )}
+              {ocr.notes.map((w) => (
+                <li key={w.key} className="ok">
+                  ✅ {t(w.key, w.params)}
+                </li>
+              ))}
             </ul>
             <p>{t('editor.ocrHint')}</p>
             <details>
@@ -163,9 +171,16 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             {t('editor.materials')} <small className="muted">{t('editor.materialsFixed')}</small>
           </legend>
           <ul className="plain">
-            {MATERIALS[type].map((m) => (
-              <li key={m.name}>
-                <b className="qty">{m.qty}x</b> {m.name} <Stars tier={m.tier} />
+            {materialsOf(type, matTiers).map((m, i) => (
+              <li key={m.name} className="mat-tier">
+                <span>
+                  <b className="qty">{m.qty}x</b> {m.name}
+                </span>
+                <TierPicker
+                  value={m.tier}
+                  label={t('editor.tierOf', { name: m.name })}
+                  onChange={(tier) => setMatTiers(matTiers.map((x, k) => (k === i ? tier : x)))}
+                />
               </li>
             ))}
           </ul>

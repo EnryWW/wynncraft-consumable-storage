@@ -1,23 +1,4 @@
 {
   "name": "Mặc định",
-  "consumables": [
-    {
-      "id": "def-agi",
-      "name": "Def/Agi",
-      "type": "potion",
-      "level": "117-119",
-      "ingredients": [
-        { "name": "Rock-Hard Beak", "qty": 5 },
-        { "name": "Oddly Untouched Marshmallow", "qty": 1 }
-      ],
-      "effects": [
-        { "stat": "Defense", "min": 10, "max": 30 },
-        { "stat": "Agility", "min": 10, "max": 30 }
-      ],
-      "charges": 3,
-      "duration": "810-816",
-      "hash": "CR-4aKaKaKawaKaKig00",
-      "note": ""
-    }
-  ]
+  "consumables": []
 }

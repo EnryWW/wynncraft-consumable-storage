@@ -1,18 +1,19 @@
 /*
  * Hộp thoại thêm consu từ link Crafter của WynnBuilder: dán 1 hoặc nhiều link (cách nhau bằng dấu ; hoặc xuống dòng),
  * đọc ra danh sách để đặt tên, chọn category (tự chọn Prof khi Gathering đạt ngưỡng), rồi lưu tất cả một lần.
- * Consu trùng hiệu ứng với consu đã có trong cùng category (hoặc với link phía trên cùng category) bị khoá, không thêm;
- * đổi category thì kiểm tra lại ngay. Giống hiệu ứng nhưng ở category khác thì vẫn thêm, kèm dòng báo đã có ở category nào.
+ * Consu trùng 100% với consu đã có (hoặc với link phía trên) bị khoá, không thêm; đổi category thì kiểm tra lại ngay.
+ * Giống hiệu ứng nhưng khác category, cấp material, ingredients… thì vẫn thêm, kèm dòng báo khác ở mục nào.
  * Chỉ có 1 link, đọc được và không trùng thì mở thẳng form chi tiết như khi thêm bằng ảnh.
  */
 import { useState } from 'react'
-import { autoProfKind, categoryOf, CATEGORIES, guessProfKind, TYPES, UNCATEGORIZED } from '../config'
+import { autoProfKind, categoryOf, CATEGORIES, CONFIG, guessProfKind, materialsOf, TYPES, UNCATEGORIZED } from '../config'
 import { useI18n, type Msg } from '../i18n/i18nContext'
-import { findDuplicate, otherCategories } from '../lib/duplicate'
+import { findDuplicate, findSimilar, type Comparable, type DiffField } from '../lib/duplicate'
 import { fmtDuration } from '../lib/format'
-import { readLinks, type LinkDraft } from '../lib/wynnbuilder'
+import { readLinks, splitLinks, type LinkDraft } from '../lib/wynnbuilder'
 import type { CategoryId, Consu } from '../types'
 import type { ConsuInput } from './EditorDialog'
+import { Stars } from './Bits'
 import { Modal } from './Modal'
 
 interface Props {
@@ -27,7 +28,7 @@ interface Props {
 type Row =
   | { input: string; error: Msg }
   | { input: string; draft: LinkDraft; name: string; category: CategoryId | ''; checked: boolean }
-type Status = { dup?: Consu; dupOf?: number; others: string; include: boolean } | null
+type Status = { dup?: Consu; dupOf?: number; similar?: { name: string; category: CategoryId | null; diffs: DiffField[] }; include: boolean } | null
 
 export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, onOpenOne, onClose }: Props) {
   const { t } = useI18n()
@@ -38,6 +39,8 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
 
   const read = async () => {
     setMessage('')
+    const count = splitLinks(text).length
+    if (count > CONFIG.maxLinks) return setMessage(t('link.tooMany', { n: count, max: CONFIG.maxLinks }))
     setLoading(true)
     try {
       const results = await readLinks(text)
@@ -70,10 +73,14 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
       continue
     }
     const me = { ...r.draft, category: r.category || null }
+    const earlier = (rows ?? []).flatMap((x, k) =>
+      k < i && 'draft' in x && statuses[k]?.include ? [{ ...x.draft, name: x.name, category: x.category || null, k }] : [],
+    )
     const dup = findDuplicate(me, existing)
-    const earlier = (rows ?? []).map((x, k) => (k < i && 'draft' in x && statuses[k]?.include ? { ...x.draft, category: x.category || null, k } : null))
-    const twin = dup ? undefined : findDuplicate(me, earlier.filter((x) => !!x))?.k
-    statuses.push({ dup, dupOf: twin, others: otherCategories(me, existing), include: r.checked && !dup && twin === undefined })
+    const twin = dup ? undefined : findDuplicate(me, earlier)?.k
+    const near = dup || twin !== undefined ? undefined : findSimilar<Comparable>(me, [...earlier, ...existing])
+    const similar = near && { name: near.consu.name ?? '', category: near.consu.category ?? null, diffs: near.diffs }
+    statuses.push({ dup, dupOf: twin, similar, include: r.checked && !dup && twin === undefined })
   }
   const picked = (rows ?? []).filter((r, i): r is Extract<Row, { draft: LinkDraft }> => 'draft' in r && !!statuses[i]?.include)
   const saveAll = () =>
@@ -148,7 +155,16 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
                         <option value="">{UNCATEGORIZED.icon} {UNCATEGORIZED.name}</option>
                       </select>
                     </div>
-                    <div className="link-line">{r.draft.ingredients.map((g) => `${g.qty}× ${g.name}`).join(' · ') || t('link.noIng')}</div>
+                    <div className="link-line">
+                      📦{' '}
+                      {materialsOf(r.draft.type, r.draft.matTiers).map((m, k) => (
+                        <span key={m.name}>
+                          {k > 0 && ' · '}
+                          {m.qty}× {m.name} <Stars tier={m.tier} />
+                        </span>
+                      ))}
+                    </div>
+                    <div className="link-line">🧩 {r.draft.ingredients.map((g) => `${g.qty}× ${g.name}`).join(' · ') || t('link.noIng')}</div>
                     <div className="link-line effs">
                       {r.draft.effects.map((e) => (
                         <span key={e.stat}>{e.stat} <b className={e.max < 0 ? 'neg' : ''}>{e.min === e.max ? e.min : `${e.min}…${e.max}`}</b></span>
@@ -161,10 +177,19 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
                     )}
                     {st.dupOf !== undefined && (
                       <div className="link-dup">
-                        ⚠️ {t('link.dupBatch', { name: (rows[st.dupOf] as { name?: string }).name ?? '', cat: categoryOf(r.category || null).name })}
+                        ⚠️ {t('link.dupBatch', { name: (rows[st.dupOf] as { name?: string }).name ?? '' })}
                       </div>
                     )}
-                    {!st.dup && st.others && <div className="link-also">ℹ️ {t('link.also', { cats: st.others })}</div>}
+                    {st.similar && (
+                      <div className="link-also">
+                        ℹ️{' '}
+                        {t('link.similar', {
+                          name: st.similar.name,
+                          cat: categoryOf(st.similar.category).name,
+                          diffs: st.similar.diffs.map((d) => t(`diff.${d}`)).join(', '),
+                        })}
+                      </div>
+                    )}
                   </div>
                 </li>
               )

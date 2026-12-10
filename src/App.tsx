@@ -1,28 +1,30 @@
 /*
- * Trang chính: thanh trên (logo, tìm kiếm, Craft, thêm bằng ảnh, thêm từ link WynnBuilder, thêm tay, ngôn ngữ, nền sáng/tối),
+ * Trang chính: thanh trên (logo, tìm kiếm, Craft, nút + Thêm gộp mọi cách thêm: dán ảnh, file ảnh, link WynnBuilder, nhập tay, thêm tay, ngôn ngữ, nền sáng/tối),
  * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
  * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
- * Mở form thêm/sửa và hộp thoại Craft; consu mới (hoặc consu chuyển category) trùng hiệu ứng với consu cùng category
- * thì báo đã có ở category nào và không lưu; giống hiệu ứng ở category khác thì vẫn lưu, kèm thông báo.
+ * Mở form thêm/sửa và hộp thoại Craft; consu trùng 100% với consu đã có thì báo và không lưu;
+ * giống hiệu ứng nhưng khác category, cấp material, ingredients… thì vẫn lưu, kèm thông báo khác ở mục nào.
  * Mọi câu hỏi xác nhận dùng hộp thoại của web.
  */
-import { useMemo, useState } from 'react'
-import { ItemRow, Stars } from './components/Bits'
+import { useMemo, useRef, useState } from 'react'
+import { ItemRow } from './components/Bits'
 import { ConsuCard } from './components/ConsuCard'
 import { CraftDialog } from './components/CraftDialog'
 import { EditorDialog, type ConsuInput, type OcrInfo } from './components/EditorDialog'
+import { AddMenu } from './components/AddMenu'
+import { ImageGuide } from './components/ImageGuide'
 import { ImageProgress } from './components/ImageProgress'
 import { LinkDialog } from './components/LinkDialog'
 import { ProfSections } from './components/ProfSections'
 import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
-import { autoProfKind, categoryOf, CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
+import { autoProfKind, categoryOf, CATEGORIES, CONFIG, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
 import { useAppData } from './hooks/useAppData'
 import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
-import { findDuplicate, otherCategories } from './lib/duplicate'
+import { differences, findDuplicate, findSimilar } from './lib/duplicate'
 import { downloadFile, slug } from './lib/format'
 import { parseImport } from './lib/storage'
 import type { CategoryId, Consu, ConsuType } from './types'
@@ -44,14 +46,16 @@ export default function App() {
   const [craftOpen, setCraftOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
   const [links, setLinks] = useState<{ key: number; text: string } | null>(null)
+  const [guide, setGuide] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   const newCategory = cat === 'all' || cat === 'none' ? null : cat
   const openEditor = (initial: Partial<Consu> | null, ocr?: OcrInfo) => setEditor({ key: Date.now(), initial, ocr })
 
   const knownNames = useMemo(() => profile.consumables.flatMap((c) => c.ingredients.map((i) => i.name)), [profile])
-  const image = useImageInput(knownNames, ({ draft, text, check }, img) => {
+  const image = useImageInput(knownNames, ({ draft, text, check, notes }, img) => {
     const { type, ...rest } = draft
-    openEditor({ ...rest, category: autoProfKind(rest.effects) ? 'prof' : newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [] })
+    openEditor({ ...rest, category: autoProfKind(rest.effects) ? 'prof' : newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [], notes })
   }, (text) => setLinks({ key: Date.now(), text }))
 
   const shown = profile.consumables.filter((c) => {
@@ -106,9 +110,8 @@ export default function App() {
 
   const save = async (c: ConsuInput) => {
     const old = profile.consumables.find((x) => x.id === c.id)
-    const check = !old || old.category !== c.category
-    const dup = check ? findDuplicate(c, profile.consumables) : undefined
-    if (dup) {
+    const dup = findDuplicate(c, profile.consumables)
+    if (dup && !(old && !differences(old, dup).length)) {
       await dialog.confirm({
         title: t('dup.title'),
         message: t('dup.msg', { name: dup.name, type: TYPES[dup.type].label, cat: categoryOf(dup.category).name }),
@@ -117,11 +120,13 @@ export default function App() {
       })
       return
     }
-    const others = check ? otherCategories(c, profile.consumables) : ''
+    const near = old ? undefined : findSimilar(c, profile.consumables)
     app.saveConsu(c)
     setEditor(null)
-    if (others) toast(t('toast.savedAlso', { name: c.name, cats: others }), { ms: 4000 })
-    else toast(t('toast.saved', { name: c.name }))
+    if (near) {
+      const diffs = near.diffs.map((d) => t(`diff.${d}`)).join(', ')
+      toast(t('toast.savedAlso', { name: c.name, other: near.consu.name, diffs }), { ms: 4500 })
+    } else toast(t('toast.saved', { name: c.name }))
   }
 
   const copyHash = async (hash: string) => {
@@ -179,6 +184,7 @@ export default function App() {
   }
   const importFile = async (file: File | undefined) => {
     if (!file) return
+    if (file.size > CONFIG.maxImportMB * 1e6) return toast(t('toast.importFail', { msg: t('importErr.tooBig', { mb: CONFIG.maxImportMB }) }), { ms: 4500 })
     try {
       const msg = app.applyImport(parseImport(await file.text()))
       toast(t(msg.key, msg.params), { ms: 3000 })
@@ -203,15 +209,23 @@ export default function App() {
           <button className="btn craft-btn" onClick={() => setCraftOpen(true)}>
             {t('craft.button')} {profile.craft.length > 0 && <span className="count">{profile.craft.length}</span>}
           </button>
-          <div className="btn-group" title={t('image.groupTitle')}>
-            <button className="btn" onClick={image.pasteFromClipboard}>{t('image.paste')}</button>
-            <label className="btn" title={t('image.file')}>
-              📁
-              <input type="file" accept="image/*" hidden onChange={(e) => { image.addFromImage(e.target.files?.[0]); e.target.value = '' }} />
-            </label>
-          </div>
-          <button className="btn" title={t('link.buttonTitle')} onClick={() => setLinks({ key: Date.now(), text: '' })}>{t('link.button')}</button>
-          <button className="btn primary" onClick={() => openEditor({ category: newCategory })}>{t('add')}</button>
+          <AddMenu
+            onPaste={image.pasteFromClipboard}
+            onFile={() => fileInput.current?.click()}
+            onLink={() => setLinks({ key: Date.now(), text: '' })}
+            onManual={() => openEditor({ category: newCategory })}
+            onGuide={() => setGuide(true)}
+          />
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              image.addFromImage(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
         </div>
 
         <div className="prefs">
@@ -280,7 +294,7 @@ export default function App() {
                 </strong>
                 <ul className="item-list">
                   {MATERIALS[t].map((m) => (
-                    <ItemRow key={m.name} name={m.name} qty={m.qty} extra={<Stars tier={m.tier} />} />
+                    <ItemRow key={m.name} name={m.name} qty={m.qty} />
                   ))}
                 </ul>
               </div>
@@ -332,6 +346,8 @@ export default function App() {
         />
       )}
 
+      <ImageGuide open={guide} onClose={() => setGuide(false)} onPaste={image.pasteFromClipboard} />
+
       <CraftDialog
         open={craftOpen}
         onClose={() => setCraftOpen(false)}
@@ -342,7 +358,13 @@ export default function App() {
         onAdd={app.craftAdd}
         onSet={app.craftSet}
         onRemove={app.craftRemove}
-        onClear={app.craftClear}
+        onClear={() => app.craftClear(speed)}
+        last={profile.lastCraft ?? null}
+        onSnapshot={() => app.craftSnapshot(speed)}
+        onRestore={() => {
+          if (profile.lastCraft) setSpeed(profile.lastCraft.speed)
+          app.craftRestore(speed)
+        }}
       />
 
       <ImageProgress progress={image.progress} />

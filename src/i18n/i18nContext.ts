@@ -17,7 +17,7 @@ export interface Msg {
 export const DICTS: Record<Lang, Record<MsgKey, string>> = { vi, en }
 export const LANG_KEY = 'wynn-consu-lang'
 
-export const isMsgKey = (k: string): k is MsgKey => k in vi
+export const isMsgKey = (k: string): k is MsgKey => Object.hasOwn(vi, k)
 
 export function translate(lang: Lang, key: MsgKey, params: Params = {}): string {
   const one = `${key}_one`
