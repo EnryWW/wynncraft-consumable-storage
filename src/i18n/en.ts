@@ -299,5 +299,5 @@ export const en: Record<keyof typeof vi, string> = {
   'recipe.noSlots': 'Ingredient positions are unknown. Add the consu from a WynnBuilder link / hash, or set the positions in the ✏️ edit form.',
   'recipe.open': 'Open in WynnBuilder ↗',
   'tip.clickRecipe': 'Click to see ingredient positions',
-  'card.recipe': 'View recipe (ingredient positions)',
+  'card.recipe': 'View recipe',
 }

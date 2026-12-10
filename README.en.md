@@ -132,6 +132,7 @@ The **Filter & sort** button sits to the right of the Food / Potion / Scroll row
   Duration long → short, Charges most → least, or **By effect (high → low)**: pick the effect in the box next to it,
   e.g. `Gathering Speed Bonus %` to put the fastest consu first. Your sort choice is remembered.
 - **Filter by effect:** click the effects you want (**several at once**); the number is how many consu have that effect.
+  Effect names are shortened without the `/3s`, `/5s` suffix (e.g. **Life Steal**, **Mana Regen**); the word **Elemental** is shown in rainbow colours.
   The box on the right sets how to match: **Has all** (a consu must have every selected effect) or **Has at least 1**.
   Only **beneficial** (positive) effects count: a consu with negative Gathering Speed does not show when filtering by Gathering Speed.
 - **Reset:** clears the selected effects and sets sorting back to order added.

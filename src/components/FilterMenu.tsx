@@ -2,11 +2,12 @@
  * Nút "Lọc & sắp xếp" ở bên phải hàng loại consu. Khung mở ra gồm:
  * - Sắp xếp: thứ tự thêm vào, tên, loại (2 chiều), duration, charges, hoặc theo 1 hiệu ứng (chọn hiệu ứng ở ô bên cạnh).
  * - Lọc theo hiệu ứng: chọn được nhiều hiệu ứng (chỉ tính hiệu ứng có lợi, số > 0), khớp "có tất cả" hoặc "có ít nhất 1";
- *   mỗi hiệu ứng ghi số consu đang có hiệu ứng đó.
+ *   mỗi hiệu ứng ghi số consu đang có hiệu ứng đó; tên hiệu ứng hiện gọn, bỏ đuôi /3s, /5s (vd Life Steal, Mana Regen), chữ Elemental màu cầu vồng.
  * Nút "Đặt lại" bỏ chọn hiệu ứng và trả cách sắp xếp về thứ tự thêm vào. Số trên nút là số hiệu ứng đang chọn.
  */
 import { useI18n } from '../i18n/i18nContext'
 import { SORTS, type EffectMode, type Sort } from '../lib/filter'
+import { shortStat } from '../lib/format'
 import { StatLabel } from './Bits'
 import { FilterIcon } from './Icons'
 import { Popover } from './Popover'
@@ -58,7 +59,7 @@ export function FilterMenu({ stats, effects, onEffects, mode, onMode, sort, stat
               <select value={sortStat} aria-label={t('filter.sortStat')} onChange={(e) => onSort('effect', e.target.value)}>
                 {stats.map((s) => (
                   <option key={s.stat} value={s.stat}>
-                    {s.stat}
+                    {shortStat(s.stat)}
                   </option>
                 ))}
               </select>
@@ -82,7 +83,7 @@ export function FilterMenu({ stats, effects, onEffects, mode, onMode, sort, stat
                   aria-pressed={effects.includes(s.stat)}
                   onClick={() => toggle(s.stat)}
                 >
-                  <StatLabel name={s.stat} /> <small>{s.count}</small>
+                  <StatLabel name={shortStat(s.stat)} rainbow /> <small>{s.count}</small>
                 </button>
               ))
             ) : (

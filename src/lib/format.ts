@@ -1,6 +1,6 @@
 /*
  * Hàm định dạng nhỏ: giây → phút:giây (durationRange() trả [nhỏ, lớn] để sắp xếp), đọc duration gõ tay (giây "810-816" hoặc phút:giây "13:30-13:36" → "810-816"),
- * số lượng theo stack (84 → 1stx20), materials khi bật Speed, tách đơn vị khỏi tên stat, tạo id không trùng, tải file về máy.
+ * số lượng theo stack (84 → 1stx20), materials khi bật Speed, tách đơn vị khỏi tên stat (shortStat() bỏ đuôi /3s, /5s để hiện gọn), tạo id không trùng, tải file về máy.
  */
 import { CONFIG } from '../config'
 
@@ -38,6 +38,8 @@ export function stackText(n: number): string {
 
 export const matPerCraft = (qty: number, speed: boolean) =>
   speed ? CONFIG.round(qty * CONFIG.speedFactor) : qty
+
+export const shortStat = (stat: string) => stat.replace(/\s*\/\d+s$/, '')
 
 export function splitStat(stat = '') {
   const m = stat.match(/^(.*?)\s*(%|\/\d+s)$/)

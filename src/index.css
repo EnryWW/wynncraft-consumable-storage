@@ -141,6 +141,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 }
 
 
+.rainbow {
+  background: linear-gradient(90deg, #ff5555, #ffaa00, #ffff55, #55ff55, #55ffff, #5577ff, #ff55ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-theme="light"] .rainbow { background-image: linear-gradient(90deg, #d32f2f, #e67700, #b89a00, #2e9e2e, #0097a7, #3949ab, #b0279c); }
 .btn.accent {
   color: var(--gold); font-weight: 600;
   border-color: color-mix(in srgb, var(--gold) 55%, var(--line));

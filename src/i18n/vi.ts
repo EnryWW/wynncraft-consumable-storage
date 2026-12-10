@@ -298,5 +298,5 @@ export const vi = {
   'recipe.noSlots': 'Chưa biết vị trí các ingredient. Thêm consu bằng link / hash WynnBuilder, hoặc chọn vị trí trong form ✏️ sửa.',
   'recipe.open': 'Mở trong WynnBuilder ↗',
   'tip.clickRecipe': 'Bấm để xem vị trí ingredient',
-  'card.recipe': 'Xem công thức (vị trí ingredient)',
+  'card.recipe': 'Xem công thức',
 }

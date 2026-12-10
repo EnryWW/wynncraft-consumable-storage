@@ -129,6 +129,7 @@ Nút **Lọc & sắp xếp** nằm bên phải hàng Food / Potion / Scroll. B�
   Duration dài → ngắn, Charges nhiều → ít, hoặc **Theo hiệu ứng (cao → thấp)**: chọn thêm hiệu ứng ở ô bên cạnh,
   vd `Gathering Speed Bonus %` để consu tăng tốc nhiều nhất lên đầu. Web nhớ cách sắp xếp cho lần mở sau.
 - **Lọc theo hiệu ứng:** bấm các hiệu ứng muốn có (**chọn được nhiều**), số bên cạnh là số consu có hiệu ứng đó.
+  Tên hiệu ứng hiện gọn, bỏ đuôi `/3s`, `/5s` (vd **Life Steal**, **Mana Regen**); chữ **Elemental** có màu cầu vồng.
   Ô bên phải chọn cách khớp: **Có tất cả** (consu phải có đủ mọi hiệu ứng đã chọn) hoặc **Có ít nhất 1**.
   Chỉ tính hiệu ứng **có lợi** (số dương): consu bị trừ Gathering Speed sẽ không hiện khi lọc Gathering Speed.
 - **Đặt lại:** bỏ chọn hiệu ứng và trả cách sắp xếp về thứ tự thêm vào.

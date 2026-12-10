@@ -1,5 +1,6 @@
 /*
- * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, ô chọn cấp sao (bấm sao thứ n = cấp n), số lượng theo stack, nhãn stat có màu nguyên tố,
+ * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, ô chọn cấp sao (bấm sao thứ n = cấp n), số lượng theo stack, nhãn stat có màu nguyên tố
+ * (rainbow: chữ Elemental tô màu cầu vồng, chỉ dùng trong khung Lọc & sắp xếp),
  * danh sách hiệu ứng (min trái, max phải, xanh cộng / đỏ trừ; dùng trên thẻ consu và khung thông tin trong Craft),
  * dòng nguyên liệu (icon material nếu có, tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
  */
@@ -55,16 +56,20 @@ export function StackQty({ n }: { n: number }) {
   )
 }
 
-export function StatLabel({ name }: { name: string }) {
-  const m = name.match(/\b(Fire|Water|Air|Thunder|Earth)\b/)
+export function StatLabel({ name, rainbow = false }: { name: string; rainbow?: boolean }) {
+  const m = name.match(rainbow ? /\b(Fire|Water|Air|Thunder|Earth|Elemental)\b/ : /\b(Fire|Water|Air|Thunder|Earth)\b/)
   if (!m || m.index === undefined) return <>{name}</>
   const el = ELEMENTS[m[1]]
   return (
     <>
       {name.slice(0, m.index)}
-      <span style={{ color: el.color }}>
-        {el.icon} {m[1]}
-      </span>
+      {el ? (
+        <span style={{ color: el.color }}>
+          {el.icon} {m[1]}
+        </span>
+      ) : (
+        <span className="rainbow">{m[1]}</span>
+      )}
       {name.slice(m.index + m[1].length)}
     </>
   )
