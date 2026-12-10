@@ -1,10 +1,11 @@
 /*
  * Kiểu dữ liệu dùng chung: Material (tier = số sao 1-3), Ingredient, Effect (stat % ghi "%" cuối tên),
- * Consu (category = null là Uncategorized, profKind = mục Gathering Speed / XP khi thuộc Prof, level dạng "117-119", duration tính bằng giây dạng "810-816"), dòng Craft, Profile và toàn bộ dữ liệu lưu trong trình duyệt.
+ * Consu (category = null là Uncategorized, profKind = mục Gathering Speed / XP / cả hai (both) khi thuộc Prof, level dạng "117-119", duration tính bằng giây dạng "810-816"), dòng Craft, Profile và toàn bộ dữ liệu lưu trong trình duyệt.
  */
 export type ConsuType = 'food' | 'potion' | 'scroll'
 export type CategoryId = 'raid' | 'prof' | 'annihilation'
-export type ProfKind = 'speed' | 'xp'
+export type ProfSection = 'speed' | 'xp'
+export type ProfKind = ProfSection | 'both'
 
 export interface Material {
   name: string

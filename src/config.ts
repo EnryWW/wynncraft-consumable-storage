@@ -1,10 +1,11 @@
 /*
  * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack,
  * các loại consu, materials cố định cho 1 lần craft theo loại, các category và Uncategorized (tên tiếng Anh, không dịch),
- * 2 mục của Prof Consumables (Gathering Speed / Gathering XP) kèm cách tự đoán mục từ hiệu ứng,
+ * 2 mục của Prof Consumables (Gathering Speed / Gathering XP, consu đạt cả 2 thì nằm ở cả 2 mục),
+ * ngưỡng tự xếp vào Prof (so với số nhỏ nhất của hiệu ứng) và cách đoán mục từ hiệu ứng,
  * icon và màu nguyên tố.
  */
-import type { CategoryId, ConsuType, Effect, Material, ProfKind } from './types'
+import type { CategoryId, ConsuType, Effect, Material, ProfKind, ProfSection } from './types'
 
 export const CONFIG = {
   storageKey: 'wynn-consu-v2',
@@ -29,17 +30,33 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 export const UNCATEGORIZED = { name: 'Uncategorized', icon: '📂' }
 export const categoryOf = (id: CategoryId | null) => CATEGORIES.find((c) => c.id === id) ?? UNCATEGORIZED
 
-export const PROF_KINDS: { id: ProfKind; name: string; icon: string }[] = [
+export const PROF_KINDS: { id: ProfSection; name: string; icon: string }[] = [
   { id: 'speed', name: 'Gathering Speed', icon: '⏩' },
   { id: 'xp', name: 'Gathering XP', icon: '📈' },
 ]
+export const PROF_KIND_OPTIONS: { id: ProfKind; name: string; icon: string }[] = [
+  ...PROF_KINDS,
+  { id: 'both', name: 'Gathering Speed + XP', icon: '⏩📈' },
+]
+export const PROF_MIN: Record<ProfSection, number> = { speed: 14, xp: 12 }
 export const PROF_TYPE_ORDER: ConsuType[] = ['food', 'scroll', 'potion']
 
+const PROF_STAT: Record<ProfSection, RegExp> = { xp: /gathering xp|gxp|gathering experience/i, speed: /gathering speed|gspd/i }
+
+export const inProfSection = (kind: ProfKind | null, section: ProfSection) => kind === 'both' || (kind ?? 'speed') === section
+
+function profMin(effects: Effect[], section: ProfSection): number | null {
+  const e = effects.find((x) => PROF_STAT[section].test(x.stat))
+  return e ? Math.min(e.min, e.max) : null
+}
+
+export function autoProfKind(effects: Effect[]): ProfKind | null {
+  const [speed, xp] = (['speed', 'xp'] as const).map((k) => (profMin(effects, k) ?? -Infinity) >= PROF_MIN[k])
+  return speed && xp ? 'both' : xp ? 'xp' : speed ? 'speed' : null
+}
+
 export function guessProfKind(effects: Effect[]): ProfKind | null {
-  const stats = effects.map((e) => e.stat.toLowerCase()).join('|')
-  if (/gathering xp|gxp|gathering experience/.test(stats)) return 'xp'
-  if (/gathering speed|gspd/.test(stats)) return 'speed'
-  return null
+  return autoProfKind(effects) ?? (profMin(effects, 'xp') !== null ? 'xp' : profMin(effects, 'speed') !== null ? 'speed' : null)
 }
 
 export const MATERIALS: Record<ConsuType, Material[]> = {

@@ -1,10 +1,10 @@
 /*
  * Phần chi tiết của Prof Consumables: xếp consu theo loại (Food, Scroll, Potion), trong mỗi loại
- * tách thành 2 mục Gathering Speed và Gathering XP đặt cạnh nhau (màn hình hẹp thì xếp chồng).
+ * tách thành 2 mục Gathering Speed và Gathering XP đặt cạnh nhau (màn hình hẹp thì xếp chồng); consu "cả hai" hiện ở cả 2 mục.
  * Loại / mục nào không có consu thì ẩn.
  */
 import type { ReactNode } from 'react'
-import { PROF_KINDS, PROF_TYPE_ORDER, TYPES } from '../config'
+import { inProfSection, PROF_KINDS, PROF_TYPE_ORDER, TYPES } from '../config'
 import type { Consu } from '../types'
 
 interface Props {
@@ -25,7 +25,7 @@ export function ProfSections({ items, renderGrid }: Props) {
             </h3>
             <div className="prof-kinds">
               {PROF_KINDS.map((kind) => {
-                const list = ofType.filter((c) => (c.profKind ?? 'speed') === kind.id)
+                const list = ofType.filter((c) => inProfSection(c.profKind, kind.id))
                 if (!list.length) return null
                 return (
                   <div key={kind.id} className="prof-kind">

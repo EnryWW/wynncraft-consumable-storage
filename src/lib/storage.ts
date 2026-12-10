@@ -3,7 +3,7 @@
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu theo id. Lỗi ném ra là mã thông báo để giao diện dịch.
  */
-import { CATEGORIES, CONFIG, guessProfKind, PROF_KINDS, TYPE_KEYS } from '../config'
+import { CATEGORIES, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
 import seed from '../data/seed.json'
 import type { AppData, CategoryId, Consu, ConsuType, CraftRow, Profile, ProfKind } from '../types'
 import { uniqueId } from './format'
@@ -40,7 +40,7 @@ export function normalizeConsu(r: Raw): Consu {
     note: str(r.note),
   }
   if (category === 'prof') {
-    const kind = PROF_KINDS.some((k) => k.id === r.profKind) ? (r.profKind as ProfKind) : null
+    const kind = PROF_KIND_OPTIONS.some((k) => k.id === r.profKind) ? (r.profKind as ProfKind) : null
     consu.profKind = kind ?? guessProfKind(consu.effects) ?? 'speed'
   }
   return consu

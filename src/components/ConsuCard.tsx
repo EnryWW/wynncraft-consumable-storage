@@ -1,12 +1,13 @@
 /*
  * Thẻ hiển thị 1 consu: loại, level, nút craft / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
- * materials, ingredients, ghi chú, charges, thời gian và hash bấm để copy.
+ * materials, ingredients (nhiều nhất xếp trước, rê chuột để xem nơi drop), ghi chú, charges, thời gian và hash bấm để copy.
  */
 import { MATERIALS, TYPES } from '../config'
 import { useI18n } from '../i18n/i18nContext'
 import { fmtDuration, splitStat } from '../lib/format'
 import type { Consu, Effect } from '../types'
 import { Breakable, ItemRow, Stars, StatLabel } from './Bits'
+import { IngredientRow } from './IngredientRow'
 
 interface Props {
   consu: Consu
@@ -62,7 +63,7 @@ export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: P
           <h4>{t('card.ingredients')}</h4>
           <ul className="item-list">
             {c.ingredients.length ? (
-              c.ingredients.map((i) => <ItemRow key={i.name} name={i.name} qty={i.qty} />)
+              [...c.ingredients].sort((a, b) => b.qty - a.qty).map((i) => <IngredientRow key={i.name} name={i.name} qty={i.qty} />)
             ) : (
               <li className="muted">—</li>
             )}

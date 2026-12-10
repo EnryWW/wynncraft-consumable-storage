@@ -320,6 +320,27 @@ main { padding: 18px 24px 28px; max-width: 1400px; margin: 0 auto; }
 }
 .item-list .i-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item-list .qty { font-weight: 700; white-space: nowrap; }
+.item-list li.has-info { cursor: help; transition: background .15s; outline: none; }
+.item-list li.has-info:hover, .item-list li.has-info.open, .item-list li.has-info:focus-visible {
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+.info-dot { color: var(--cyan); font-size: .75em; opacity: .7; }
+.ing-tip {
+  position: fixed; z-index: 200; padding: 12px 14px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  box-shadow: 0 12px 32px -8px var(--shadow); font-size: .86rem; line-height: 1.45;
+  animation: fade .12s ease-out;
+}
+.ing-tip.above { transform: translateY(-100%); }
+.ing-tip-name { font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.ing-tip-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+.ing-tip-src { margin: 2px 0 0; }
+.ing-tip-src code {
+  font-family: ui-monospace, monospace; font-size: .8rem; padding: 1px 5px; border-radius: 5px;
+  background: var(--bg); border: 1px solid var(--line); white-space: nowrap;
+}
+.ing-tip-wiki { display: inline-block; margin-top: 8px; color: var(--cyan); font-weight: 600; text-decoration: none; }
+.ing-tip-wiki:hover { text-decoration: underline; }
 .qty { color: var(--gold); }
 .stars { color: var(--gold); font-size: .8rem; white-space: nowrap; }
 .stars i { color: var(--star-off); font-style: normal; }
@@ -368,6 +389,35 @@ legend { padding: 0 6px; color: var(--gold); }
 .row select { padding: 6px 8px; }
 textarea { resize: vertical; }
 menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 16px 0 0; }
+
+.link-dialog { width: min(760px, 94vw); }
+.link-dialog textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }
+.link-hint { margin: 8px 0 0; font-size: .85rem; }
+.link-msg { margin: 10px 0 0; color: var(--red); }
+.link-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.link-row {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent, var(--line)); border-radius: 10px;
+  background: var(--row-bg); transition: opacity .15s;
+}
+.link-row.t-food { --accent: var(--food); }
+.link-row.t-potion { --accent: var(--potion); }
+.link-row.t-scroll { --accent: var(--scroll); }
+.link-row.off { opacity: .5; }
+.link-row.err { --accent: var(--red); color: var(--red); }
+.link-row.err code { color: var(--muted); font-size: .8rem; word-break: break-all; }
+.link-row > input[type="checkbox"] { width: 18px; height: 18px; margin-top: 6px; accent-color: var(--gold-fill); flex: none; }
+.link-main { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.link-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.link-top .badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.link-top .lv { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.link-top .link-name { flex: 1; min-width: 140px; padding: 5px 10px; font-weight: 600; }
+.link-top select { padding: 5px 8px; max-width: 100%; }
+.link-line { font-size: .84rem; color: var(--muted); }
+.link-line.effs { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text); }
+.link-line.effs b { color: var(--green); font-weight: 600; }
+.link-line.effs b.neg { color: var(--red); }
+.link-dup { font-size: .82rem; color: var(--gold); }
 
 .confirm-dialog { width: min(420px, 92vw); padding: 26px 24px 20px; text-align: center; border-radius: 18px; }
 .confirm-dialog[open] { animation: pop .18s ease-out; }
@@ -532,6 +582,32 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+.img-progress {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 101;
+  width: min(380px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: center;
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  box-shadow: 0 14px 36px -10px var(--shadow);
+  animation: rise .2s ease-out;
+}
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
+.img-progress img {
+  width: 52px; height: 52px; flex: none; object-fit: cover; object-position: center top;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+}
+.img-progress-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.img-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .92rem; }
+.img-progress-head b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.img-progress-bar { height: 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.img-progress-bar i {
+  display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #b9821a, var(--gold-fill), #fff3c4, var(--gold-fill));
+  background-size: 200% 100%; animation: shine 1.4s linear infinite;
+  transition: width .35s ease-out;
+}
+@keyframes shine { to { background-position: -200% 0; } }
+.img-progress small { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 @media (max-width: 600px) {
   .topbar, main, .tabs, .cats { padding-left: 14px; padding-right: 14px; }
   .cat-chip { padding: 7px 12px; font-size: .88rem; flex: none; }
@@ -550,6 +626,8 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
   .brand { order: 1; }
   .prefs { order: 2; margin-left: auto; }
   .topbar .controls { order: 3; width: 100%; margin-left: 0; }
+  .topbar .controls > .btn, .topbar .controls > .btn-group { flex: 1 1 auto; justify-content: center; }
+  .topbar .controls > .btn-group > .btn:first-child { flex: 1; justify-content: center; }
   .bottombar { gap: 6px; padding: 14px; }
   .bottombar .btn { padding: 6px 10px; font-size: .82rem; }
 }

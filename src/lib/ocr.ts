@@ -2,6 +2,7 @@
  * Đọc ảnh chụp trang Crafter của WynnBuilder bằng Tesseract.js (thư viện chỉ tải khi dùng lần đầu).
  * Tách ảnh theo cột panel, tách 2 cột khung ingredient trong Recipe Stats, đọc chữ từng phần rồi lấy ra loại, level,
  * ingredients (gộp tên trùng), hiệu ứng (bỏ ký tự rác của icon, ghép dòng bị xuống dòng), charges, duration, hash.
+ * Báo tiến độ chung cho cả quá trình (tải bộ đọc → đọc từng cột → đọc tên ingredient → phân tích) để hiện 1 thanh tiến trình.
  * Cuối cùng kiểm tra ảnh có đúng trang Crafter không; lỗi và cảnh báo trả về dạng mã để giao diện dịch.
  */
 import type { Worker } from 'tesseract.js'
@@ -27,9 +28,12 @@ export interface OcrResult {
   check: Check
 }
 export interface OcrProgress {
-  status: string
-  progress: number
+  stage: 'start' | 'load' | 'read' | 'boxes' | 'parse'
+  step: number
+  total: number
+  value: number
 }
+type TessLog = { status: string; progress: number }
 
 interface ParseInfo {
   materialType?: ConsuType
@@ -44,12 +48,12 @@ const SCALE = 2
 const BOX_MARK = /[[(]?\s*\d{2,3}\s*%\s*[\])]/g
 
 let worker: Worker | null = null
-let onProgress: ((m: OcrProgress) => void) | undefined
+let onLog: ((m: TessLog) => void) | undefined
 
 async function getWorker(): Promise<Worker> {
   if (!worker) {
     const { createWorker } = await import('tesseract.js')
-    worker = await createWorker('eng', 1, { logger: (m: OcrProgress) => onProgress?.(m) })
+    worker = await createWorker('eng', 1, { logger: (m: TessLog) => onLog?.(m) })
   }
   return worker
 }
@@ -59,21 +63,34 @@ export async function readImage(
   progress?: (m: OcrProgress) => void,
   knownNames: string[] = [],
 ): Promise<OcrResult> {
-  onProgress = progress
+  const report = (p: OcrProgress) => progress?.(p)
+  report({ stage: 'start', step: 0, total: 0, value: 0 })
+  onLog = (m) => report({ stage: 'load', step: 0, total: 0, value: 0.1 * m.progress })
   const w = await getWorker()
   const img = await createImageBitmap(file)
   const pix = pixels(img)
 
-  const texts: string[] = []
-  const boxTexts: string[] = []
-  for (const col of findColumns(pix)) {
-    const text = await recognize(w, img, col)
-    texts.push(text)
-    if ((text.match(BOX_MARK) ?? []).length >= 2) {
-      const boxes = findBoxColumns(pix, col)
-      for (const run of boxes?.runs ?? []) boxTexts.push(await recognize(w, img, run, boxes!.y0))
-    }
+  const pass = async (stage: 'read' | 'boxes', i: number, total: number, [from, to]: Range, cols: Range, y0 = 0) => {
+    const at = (p: number) => report({ stage, step: i + 1, total, value: from + ((to - from) * (i + p)) / total })
+    at(0)
+    onLog = (m) => m.status === 'recognizing text' && at(m.progress)
+    return recognize(w, img, cols, y0)
   }
+
+  const cols = findColumns(pix)
+  const texts: string[] = []
+  for (const [i, col] of cols.entries()) texts.push(await pass('read', i, cols.length, [0.1, 0.75], col))
+
+  const boxJobs = cols.flatMap((col, i) => {
+    if ((texts[i].match(BOX_MARK) ?? []).length < 2) return []
+    const boxes = findBoxColumns(pix, col)
+    return (boxes?.runs ?? []).map((run) => ({ run, y0: boxes!.y0 }))
+  })
+  const boxTexts: string[] = []
+  for (const [i, job] of boxJobs.entries()) boxTexts.push(await pass('boxes', i, boxJobs.length, [0.75, 0.97], job.run, job.y0))
+
+  onLog = undefined
+  report({ stage: 'parse', step: 0, total: 0, value: 1 })
   const text = texts.join('\n\n')
   const { draft, info } = parse(text, boxTexts, knownNames)
   return { text, draft, check: validate(text, draft, info) }

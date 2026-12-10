@@ -1,21 +1,28 @@
 /*
- * Thêm consu bằng ảnh: nút Dán ảnh (đọc clipboard), Ctrl+V, kéo thả, chọn file → đọc ảnh, báo tiến độ,
- * từ chối ảnh không hợp lệ, trả kết quả để mở form kiểm tra.
+ * Thêm consu bằng ảnh: nút Dán ảnh (đọc clipboard), Ctrl+V, kéo thả, chọn file → đọc ảnh, báo tiến độ (cho thanh tiến trình),
+ * từ chối ảnh không hợp lệ, trả kết quả để mở form kiểm tra. Ctrl+V chữ có link Crafter của WynnBuilder thì chuyển sang onLinks.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useToast } from '../components/toastContext'
 import { useI18n } from '../i18n/i18nContext'
-import { readImage, type OcrResult } from '../lib/ocr'
+import { readImage, type OcrProgress, type OcrResult } from '../lib/ocr'
 
-export function useImageInput(knownNames: string[], onResult: (r: OcrResult, image: string) => void) {
+export type ImageProgress = OcrProgress & { image: string }
+
+export function useImageInput(
+  knownNames: string[],
+  onResult: (r: OcrResult, image: string) => void,
+  onLinks: (text: string) => void,
+) {
   const toast = useToast()
   const { t } = useI18n()
   const busy = useRef(false)
   const [dragging, setDragging] = useState(false)
+  const [progress, setProgress] = useState<ImageProgress | null>(null)
 
-  const latest = useRef({ knownNames, onResult })
+  const latest = useRef({ knownNames, onResult, onLinks })
   useEffect(() => {
-    latest.current = { knownNames, onResult }
+    latest.current = { knownNames, onResult, onLinks }
   })
 
   const addFromImage = useCallback(
@@ -23,24 +30,26 @@ export function useImageInput(knownNames: string[], onResult: (r: OcrResult, ima
       if (!file || !file.type.startsWith('image/')) return toast(t('img.notImage'))
       if (busy.current) return toast(t('img.busy'))
       busy.current = true
-      toast(t('img.preparing'), { stay: true })
+      const image = URL.createObjectURL(file)
+      let used = false
       try {
         const result = await readImage(
           file,
-          (m) => {
-            if (m.status === 'recognizing text') toast(t('img.reading', { p: Math.round(m.progress * 100) }), { stay: true })
-            else if (m.status.startsWith('loading')) toast(t('img.loading'), { stay: true })
-          },
+          (p) => setProgress((old) => ({ ...p, image, value: Math.max(p.value, old?.value ?? 0) })),
           latest.current.knownNames,
         )
+        setProgress(null)
         if (!result.check.ok) return toast('❌ ' + t(result.check.error.key, result.check.error.params), { ms: 4500 })
         toast(result.check.warnings.length ? t('img.doneWarn') : t('img.done'))
-        latest.current.onResult(result, URL.createObjectURL(file))
+        used = true
+        latest.current.onResult(result, image)
       } catch (e) {
         console.error(e)
+        setProgress(null)
         toast(t('img.fail', { msg: (e as Error).message }), { ms: 4500 })
       } finally {
         busy.current = false
+        if (!used) URL.revokeObjectURL(image)
       }
     },
     [toast, t],
@@ -64,9 +73,13 @@ export function useImageInput(knownNames: string[], onResult: (r: OcrResult, ima
     const onPaste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement).closest?.('input, textarea')) return
       const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
+      const text = e.clipboardData?.getData('text') ?? ''
       if (file) {
         e.preventDefault()
         addFromImage(file)
+      } else if (/wynnbuilder\.github\.io\/crafter|CR-[0-9A-Za-z+-]{16}/.test(text)) {
+        e.preventDefault()
+        latest.current.onLinks(text)
       }
     }
     const onDragOver = (e: DragEvent) => {
@@ -93,5 +106,5 @@ export function useImageInput(knownNames: string[], onResult: (r: OcrResult, ima
     }
   }, [addFromImage])
 
-  return { addFromImage, pasteFromClipboard, dragging }
+  return { addFromImage, pasteFromClipboard, dragging, progress }
 }

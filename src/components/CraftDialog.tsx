@@ -3,7 +3,7 @@
  * tổng materials (có nút Speed) và ingredients tính theo stack 64, copy danh sách, xoá hết.
  */
 import { useMemo, useState } from 'react'
-import { categoryOf, CONFIG, MATERIALS, PROF_KINDS, TYPES } from '../config'
+import { categoryOf, CONFIG, MATERIALS, PROF_KIND_OPTIONS, TYPES } from '../config'
 import { craftText, craftTotals } from '../lib/craft'
 import { fmtDuration, matPerCraft } from '../lib/format'
 import { useI18n } from '../i18n/i18nContext'
@@ -89,7 +89,7 @@ export function CraftDialog(props: Props) {
                         {c.name}{' '}
                         <small>
                           {categoryOf(c.category).icon} {TYPES[c.type].label}
-                          {c.profKind && ` · ${PROF_KINDS.find((k) => k.id === c.profKind)?.name}`} · Lv {c.level || '?'}
+                          {c.profKind && ` · ${PROF_KIND_OPTIONS.find((k) => k.id === c.profKind)?.name}`} · Lv {c.level || '?'}
                         </small>
                       </div>
                       <div className="opt-line">🧩 {c.ingredients.map((i) => `${i.qty}x ${i.name}`).join(' · ') || '—'}</div>

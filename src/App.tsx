@@ -1,7 +1,7 @@
 /*
- * Trang chính: thanh trên (logo, tìm kiếm, Craft, thêm bằng ảnh, thêm tay, ngôn ngữ, nền sáng/tối),
+ * Trang chính: thanh trên (logo, tìm kiếm, Craft, thêm bằng ảnh, thêm từ link WynnBuilder, thêm tay, ngôn ngữ, nền sáng/tối),
  * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
- * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP),
+ * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
  * Mở form thêm/sửa và hộp thoại Craft; mọi câu hỏi xác nhận dùng hộp thoại của web.
  */
@@ -10,10 +10,12 @@ import { ItemRow, Stars } from './components/Bits'
 import { ConsuCard } from './components/ConsuCard'
 import { CraftDialog } from './components/CraftDialog'
 import { EditorDialog, type ConsuInput, type OcrInfo } from './components/EditorDialog'
+import { ImageProgress } from './components/ImageProgress'
+import { LinkDialog } from './components/LinkDialog'
 import { ProfSections } from './components/ProfSections'
 import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
-import { CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
+import { autoProfKind, CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
 import { useAppData } from './hooks/useAppData'
 import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
@@ -38,6 +40,7 @@ export default function App() {
   const [speed, setSpeed] = useState(false)
   const [craftOpen, setCraftOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
+  const [links, setLinks] = useState<{ key: number; text: string } | null>(null)
 
   const newCategory = cat === 'all' || cat === 'none' ? null : cat
   const openEditor = (initial: Partial<Consu> | null, ocr?: OcrInfo) => setEditor({ key: Date.now(), initial, ocr })
@@ -45,8 +48,8 @@ export default function App() {
   const knownNames = useMemo(() => profile.consumables.flatMap((c) => c.ingredients.map((i) => i.name)), [profile])
   const image = useImageInput(knownNames, ({ draft, text, check }, img) => {
     const { type, ...rest } = draft
-    openEditor({ ...rest, category: newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [] })
-  })
+    openEditor({ ...rest, category: autoProfKind(rest.effects) ? 'prof' : newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [] })
+  }, (text) => setLinks({ key: Date.now(), text }))
 
   const shown = profile.consumables.filter((c) => {
     if (tab !== 'all' && c.type !== tab) return false
@@ -91,6 +94,12 @@ export default function App() {
       ))}
     </div>
   )
+
+  const saveLinks = (list: ConsuInput[]) => {
+    list.forEach(app.saveConsu)
+    setLinks(null)
+    toast(t('toast.linksSaved', { n: list.length }))
+  }
 
   const save = (c: ConsuInput) => {
     app.saveConsu(c)
@@ -184,6 +193,7 @@ export default function App() {
               <input type="file" accept="image/*" hidden onChange={(e) => { image.addFromImage(e.target.files?.[0]); e.target.value = '' }} />
             </label>
           </div>
+          <button className="btn" title={t('link.buttonTitle')} onClick={() => setLinks({ key: Date.now(), text: '' })}>{t('link.button')}</button>
           <button className="btn primary" onClick={() => openEditor({ category: newCategory })}>{t('add')}</button>
         </div>
 
@@ -290,6 +300,21 @@ export default function App() {
         <EditorDialog key={editor.key} open initial={editor.initial} ocr={editor.ocr} onSave={save} onClose={() => setEditor(null)} />
       )}
 
+      {links && (
+        <LinkDialog
+          key={links.key}
+          initialText={links.text}
+          existing={profile.consumables}
+          defaultCategory={newCategory}
+          onSaveAll={saveLinks}
+          onOpenOne={(draft) => {
+            setLinks(null)
+            openEditor({ ...draft, category: autoProfKind(draft.effects) ? 'prof' : newCategory })
+          }}
+          onClose={() => setLinks(null)}
+        />
+      )}
+
       <CraftDialog
         open={craftOpen}
         onClose={() => setCraftOpen(false)}
@@ -303,6 +328,7 @@ export default function App() {
         onClear={app.craftClear}
       />
 
+      <ImageProgress progress={image.progress} />
       <div className={`drop-hint ${image.dragging ? 'show' : ''}`}>{t('drop.hint')}</div>
     </>
   )

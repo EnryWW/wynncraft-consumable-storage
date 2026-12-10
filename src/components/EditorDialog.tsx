@@ -1,10 +1,10 @@
 /*
  * Form thêm / sửa consu, cũng dùng để kiểm tra dữ liệu đọc từ ảnh (hiện ảnh, cảnh báo, chữ đọc được).
  * Có id là sửa, không có id là thêm mới; materials hiện theo loại, không sửa được; category chọn từ danh sách có sẵn,
- * chọn Prof Consumables thì có thêm mục Gathering Speed / Gathering XP (tự chọn sẵn theo hiệu ứng).
+ * chọn Prof Consumables thì có thêm mục Gathering Speed / Gathering XP / cả hai (tự chọn sẵn theo hiệu ứng).
  */
 import { useState, type FormEvent } from 'react'
-import { CATEGORIES, guessProfKind, MATERIALS, PROF_KINDS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
+import { CATEGORIES, guessProfKind, MATERIALS, PROF_KIND_OPTIONS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
 import { useI18n, type Msg } from '../i18n/i18nContext'
 import type { CategoryId, Consu, ConsuType, ProfKind } from '../types'
 import { Modal } from './Modal'
@@ -117,7 +117,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
                 const next = e.target.value as CategoryId | ''
                 setCategory(next)
                 if (next === 'prof') {
-                  const effects = effs.map((x) => ({ stat: x.stat, min: 0, max: 0 }))
+                  const effects = effs.map((x) => ({ stat: x.stat, min: n(x.min), max: n(x.max) }))
                   setProfKind(guessProfKind(effects) ?? profKind)
                 }
               }}
@@ -136,7 +136,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             <label>
               {t('field.profKind')}
               <select value={profKind} onChange={(e) => setProfKind(e.target.value as ProfKind)}>
-                {PROF_KINDS.map((k) => (
+                {PROF_KIND_OPTIONS.map((k) => (
                   <option key={k.id} value={k.id}>
                     {k.icon} {k.name}
                   </option>
