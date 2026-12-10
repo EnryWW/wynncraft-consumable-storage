@@ -170,7 +170,8 @@ export const en: Record<keyof typeof vi, string> = {
   'link.reviewHint': 'Check each consumable, give it a name and a category, then save. Untick the box on the left to skip one.',
   'link.include': 'Save this consumable',
   'link.noIng': 'No ingredients',
-  'link.dup': 'Already in this profile as “{name}” (same hash)',
+  'link.dup': 'Same effects as “{name}” already in this profile, will not be added',
+  'link.dupBatch': 'Same effects as “{name}” above, will not be added',
   'link.back': '← Edit links',
   'link.saveAll': 'Save {n} consumables',
   'link.saveAll_one': 'Save 1 consumable',
@@ -179,4 +180,6 @@ export const en: Record<keyof typeof vi, string> = {
   'link.unknownIng': 'Ingredient #{id} is not in the data (the data needs updating)',
   'toast.linksSaved': 'Saved {n} consumables',
   'toast.linksSaved_one': 'Saved 1 consumable',
+  'dup.title': 'Duplicate consumable',
+  'dup.msg': 'All effects match “{name}” ({type}) already in this profile, so this consumable was not added.',
 }

@@ -186,7 +186,7 @@ Web tự xử lý:
 | Trường hợp | Web làm gì |
 |---|---|
 | Gathering XP ≥ 12% hoặc Gathering Speed ≥ 14% (theo min) | Chọn sẵn ⛏️ **Prof Consumables** và đúng mục ([xem ngưỡng](#category)) |
-| Link trùng hash với consu đã có trong profile | Hiện ⚠️ và **bỏ chọn** sẵn (tick lại nếu vẫn muốn lưu) |
+| Consu trùng hiệu ứng với consu đã có, hoặc với link phía trên | Hiện ⚠️ và **khoá**, không thêm ([xem kiểm tra trùng](#kiem-tra-trung)) |
 | Link sai, không phải Food / Potion / Scroll | Hiện ❌ và bỏ qua dòng đó |
 | Ingredient quá mới, chưa có trong dữ liệu | Hiện ❌ “cần cập nhật dữ liệu” (xem [mục 9](#9-dành-cho-người-sửa-code)) |
 
@@ -206,6 +206,14 @@ và **tier của material** (ảnh hưởng duration).
 - **Xoá:** bấm 🗑️ trên thẻ, rồi xác nhận.
 
 Mọi thay đổi được **tự lưu** vào trình duyệt ngay lập tức.
+
+<a id="kiem-tra-trung"></a>
+**Kiểm tra trùng:** khi thêm consu mới (bằng tay, bằng ảnh hay bằng link), nếu đã có consu **cùng loại** và
+**trùng toàn bộ hiệu ứng** (tên stat, min, max; không xét thứ tự, không phân biệt hoa thường) trong profile,
+web báo **Consu bị trùng** và **không thêm**. Form vẫn mở để bạn sửa lại.
+- Food, Potion, Scroll có hiệu ứng giống nhau **không** tính là trùng (trong game dùng cùng lúc được).
+- Chỉ khác 1 hiệu ứng, hoặc khác min / max, là không trùng.
+- **Sửa** consu đã có thì không kiểm tra trùng. Consu chưa có hiệu ứng nào cũng không bị kiểm tra.
 
 ---
 
@@ -388,6 +396,7 @@ src/
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
     craft.ts             Tính tổng nguyên liệu, tạo bản chữ để copy
     ingredients.ts       Tra cứu nơi drop theo tên ingredient
+    duplicate.ts         Kiểm tra consu trùng (cùng loại + trùng toàn bộ hiệu ứng)
     ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ
     wynnbuilder.ts       Giải mã link / hash Crafter, tính hiệu ứng, charges, duration
   hooks/

@@ -1,6 +1,6 @@
 /*
  * Hook useDialog(): mở hộp thoại của web thay cho confirm() / prompt() của trình duyệt.
- *   await confirm({ title, message, danger }) → true / false
+ *   await confirm({ title, message, danger }) → true / false   (noCancel: true → chỉ có nút OK, dùng như thông báo)
  *   await prompt({ title, defaultValue }) → chữ đã nhập, hoặc null nếu huỷ
  *   await prompt({ title, defaultValue, readOnly: true, multiline: true }) → hiện đoạn chữ để copy tay
  */
@@ -13,6 +13,7 @@ export interface ConfirmOptions {
   okText?: string
   cancelText?: string
   danger?: boolean
+  noCancel?: boolean
 }
 
 export interface PromptOptions extends ConfirmOptions {

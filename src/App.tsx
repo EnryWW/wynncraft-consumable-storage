@@ -3,7 +3,8 @@
  * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
  * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
- * Mở form thêm/sửa và hộp thoại Craft; mọi câu hỏi xác nhận dùng hộp thoại của web.
+ * Mở form thêm/sửa và hộp thoại Craft; consu mới trùng hiệu ứng với consu đã có thì báo và không thêm.
+ * Mọi câu hỏi xác nhận dùng hộp thoại của web.
  */
 import { useMemo, useState } from 'react'
 import { ItemRow, Stars } from './components/Bits'
@@ -20,6 +21,7 @@ import { useAppData } from './hooks/useAppData'
 import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
+import { findDuplicate } from './lib/duplicate'
 import { downloadFile, slug } from './lib/format'
 import { parseImport } from './lib/storage'
 import type { CategoryId, Consu, ConsuType } from './types'
@@ -101,7 +103,17 @@ export default function App() {
     toast(t('toast.linksSaved', { n: list.length }))
   }
 
-  const save = (c: ConsuInput) => {
+  const save = async (c: ConsuInput) => {
+    const dup = c.id ? undefined : findDuplicate(c, profile.consumables)
+    if (dup) {
+      await dialog.confirm({
+        title: t('dup.title'),
+        message: t('dup.msg', { name: dup.name, type: TYPES[dup.type].label }),
+        icon: '⚠️',
+        noCancel: true,
+      })
+      return
+    }
     app.saveConsu(c)
     setEditor(null)
     toast(t('toast.saved', { name: c.name }))

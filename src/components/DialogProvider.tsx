@@ -80,7 +80,7 @@ function DialogBox({ req, onDone }: { req: Request; onDone: () => void }) {
         {opts.message && <p className="cd-msg">{opts.message}</p>}
         {p && (p.multiline ? <textarea rows={8} {...inputProps} /> : <input {...inputProps} />)}
         <menu>
-          {!p?.readOnly && (
+          {!p?.readOnly && !opts.noCancel && (
             <button type="button" className="btn" onClick={() => finish(false)}>
               {opts.cancelText ?? t('dialog.cancel')}
             </button>

@@ -169,7 +169,8 @@ export const vi = {
   'link.reviewHint': 'Kiểm tra từng consu, đặt tên và chọn category rồi bấm lưu. Bỏ chọn ô bên trái để bỏ qua consu đó.',
   'link.include': 'Lưu consu này',
   'link.noIng': 'Không có ingredient',
-  'link.dup': 'Đã có trong profile với tên “{name}” (cùng hash)',
+  'link.dup': 'Trùng toàn bộ hiệu ứng với “{name}” đã có trong profile, sẽ không thêm',
+  'link.dupBatch': 'Trùng toàn bộ hiệu ứng với “{name}” ở trên, sẽ không thêm',
   'link.back': '← Sửa link',
   'link.saveAll': 'Lưu {n} consu',
   'link.saveAll_one': 'Lưu 1 consu',
@@ -178,4 +179,6 @@ export const vi = {
   'link.unknownIng': 'Không có ingredient mã {id} trong dữ liệu (cần cập nhật dữ liệu)',
   'toast.linksSaved': 'Đã lưu {n} consu',
   'toast.linksSaved_one': 'Đã lưu 1 consu',
+  'dup.title': 'Consu bị trùng',
+  'dup.msg': 'Toàn bộ hiệu ứng giống hệt “{name}” ({type}) đã có trong profile này, nên consu này không được thêm.',
 }
