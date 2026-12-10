@@ -14,6 +14,7 @@ import { readLinks, splitLinks, type LinkDraft } from '../lib/wynnbuilder'
 import type { CategoryId, Consu } from '../types'
 import type { ConsuInput } from './EditorDialog'
 import { Stars } from './Bits'
+import { MatIcon, TypeIcon } from './GameIcon'
 import { Modal } from './Modal'
 
 interface Props {
@@ -145,7 +146,9 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
                   />
                   <div className="link-main">
                     <div className="link-top">
-                      <span className="badge">{TYPES[r.draft.type].icon} {TYPES[r.draft.type].label}</span>
+                      <span className="badge">
+                        <TypeIcon type={r.draft.type} /> {TYPES[r.draft.type].label}
+                      </span>
                       <span className="lv">Lv {r.draft.level}</span>
                       <input className="link-name" value={r.name} onChange={(e) => update(i, { name: e.target.value })} aria-label={t('field.name')} />
                       <select value={r.category} onChange={(e) => update(i, { category: e.target.value as CategoryId | '' })} aria-label={t('field.category')}>
@@ -160,7 +163,7 @@ export function LinkDialog({ initialText, existing, defaultCategory, onSaveAll, 
                       {materialsOf(r.draft.type, r.draft.matTiers).map((m, k) => (
                         <span key={m.name}>
                           {k > 0 && ' · '}
-                          {m.qty}× {m.name} <Stars tier={m.tier} />
+                          <MatIcon name={m.name} /> {m.qty}× {m.name} <Stars tier={m.tier} />
                         </span>
                       ))}
                     </div>

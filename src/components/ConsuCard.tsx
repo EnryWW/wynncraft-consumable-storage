@@ -1,5 +1,5 @@
 /*
- * Thẻ hiển thị 1 consu: loại, level, nút craft / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
+ * Thẻ hiển thị 1 consu: icon loại, level, nút + Craft (nổi bật) / xem công thức (bảng 6 ô ingredient đúng vị trí) / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
  * materials, ingredients (nhiều nhất xếp trước, rê chuột để xem nơi drop), ghi chú, charges, thời gian và hash bấm để copy.
  */
 import { materialsOf, TYPES } from '../config'
@@ -8,16 +8,18 @@ import { fmtDuration } from '../lib/format'
 import type { Consu } from '../types'
 import { Breakable, EffectList, ItemRow, Stars } from './Bits'
 import { IngredientRow } from './IngredientRow'
+import { TypeIcon } from './GameIcon'
 
 interface Props {
   consu: Consu
   onCraft: () => void
+  onRecipe: () => void
   onEdit: () => void
   onDelete: () => void
   onCopyHash: () => void
 }
 
-export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: Props) {
+export function ConsuCard({ consu: c, onCraft, onRecipe, onEdit, onDelete, onCopyHash }: Props) {
   const { t } = useI18n()
   const type = TYPES[c.type]
   return (
@@ -27,13 +29,18 @@ export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: P
           <span className="badge">{type.label}</span>
           <span className="lv">Lv {c.level || '?'}</span>
           <div className="card-actions">
-            <button className="icon-btn" title={t('card.addCraft')} onClick={onCraft}>🛠</button>
+            <button className="btn accent add-craft" title={t('card.addCraft')} onClick={onCraft}>
+              {t('card.addCraftShort')}
+            </button>
+            <button className="icon-btn" title={t('card.recipe')} onClick={onRecipe}>📖</button>
             <button className="icon-btn" title={t('card.edit')} onClick={onEdit}>✏️</button>
             <button className="icon-btn" title={t('card.delete')} onClick={onDelete}>🗑️</button>
           </div>
         </div>
         <div className="card-name">
-          <div className="card-icon">{type.icon}</div>
+          <div className="card-icon">
+            <TypeIcon type={c.type} />
+          </div>
           <h3 title={c.name}>
             <Breakable text={c.name} />
           </h3>

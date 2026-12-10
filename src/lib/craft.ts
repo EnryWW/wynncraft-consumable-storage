@@ -47,7 +47,7 @@ export function craftTotals(craft: CraftRow[], consumables: Consu[], speed: bool
 export function craftText(totals: Totals, speed: boolean, t: TFn): string {
   const raw = (n: number) => (n >= CONFIG.stackSize ? ` (${n})` : '')
   return [
-    '🛠 Craft' + (speed ? ' (⚡ Speed)' : ''),
+    'Craft' + (speed ? ' (Speed)' : ''),
     ...totals.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${consu.charges == null ? '?' : consu.charges * count} charges`),
     '',
     'Materials:',

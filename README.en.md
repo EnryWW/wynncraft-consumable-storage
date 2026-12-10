@@ -25,7 +25,7 @@ want to craft several at once. Everything is saved in your own browser, no accou
 | Where | Button / box | What it does |
 |---|---|---|
 | Top bar | 🔍 Search box | Find consu by name, ingredient or stat (e.g. `Defense`, `Psych`) |
-| Top bar | 🛠 **Craft** | Opens the material calculator. The small gold number is how many consu are selected |
+| Top bar | **Craft** | Opens the material calculator. The small gold number is how many consu are selected |
 | Top bar | **+ Add** ▾ | Opens a menu of ways to add consu, each with a short how-to: **Paste a screenshot**, **Choose an image file**, **From a WynnBuilder link** (see [section 4](#4-adding-consu-from-a-wynnbuilder-link)), **Enter manually**, **Consu from the built-in database** (see [section 5](#5-adding-consu-from-the-built-in-database)), and **What makes a good image?** |
 | Top right | **VI / EN** | Switch between Vietnamese and English |
 | Top right | ☀️ / 🌙 | Switch between light and dark theme |
@@ -48,7 +48,8 @@ Vietnamese (once you rename it to something else, that name stays).
 
 Each consu is shown as a card with:
 
-- **Top row:** type, level, and the buttons 🛠 add 1 craft · ✏️ edit · 🗑️ delete.
+- **Top row:** type, level, and the buttons **+ Craft** (add 1 craft) · 📖 view recipe · ✏️ edit · 🗑️ delete.
+  The **📖** button opens the **Recipe** dialog: Crafting Materials with tiers and the 6 ingredient slots in position as on WynnBuilder (same as clicking a consu in Craft, see [section 7](#7-material-totals-with-craft)).
 - **Consu name**, with an icon for its type.
 - **Effects:** the left number is the minimum, the right one the maximum. Green is positive, red is negative.
   Elemental stats use the same colours and icons as WynnBuilder (✹ Fire, ❉ Water, ❋ Air, ✦ Thunder, ✤ Earth).
@@ -326,7 +327,7 @@ A difference in just **one** of those is enough to add it, with an ℹ️ line s
 
 ## 7. Material totals with Craft
 
-Click **🛠 Craft** in the top bar to open the dialog. Each profile has its own Craft list.
+Click **Craft** in the top bar to open the dialog. Each profile has its own Craft list.
 
 ### Sorting
 
@@ -351,12 +352,12 @@ Your choice is remembered next time.
 - The **category** box right next to the search box: 🗂️ All · 💀 Raid · ⛏️ Prof · 🔥 Annihilation · 📂 Uncategorized,
   with the number of consu in each. It works together with the search (e.g. pick 💀 Raid and type `beak`).
   While filtering, the box has the category's colour as its border. It goes back to **All** every time you open Craft.
-- On the main page, the 🛠 button on each card also adds 1 craft.
+- On the main page, the **+ Craft** button (gold outline) on each card also adds 1 craft.
 
 ### Selected (right column)
 
 - **Hover** over a selected consu (keyboard: Tab to it) to see its **effects** and **recipe for 1 craft**
-  (materials with tiers, ingredients, hash). The panel does not show the category; with ⚡ Speed on, the materials are reduced too.
+  (materials with tiers, ingredients, hash). The panel does not show the category; with Speed on, the materials are reduced too.
 - **Click the consu** (not the −, + or ✕ buttons or the number box; on a phone: tap; keyboard: Enter) to open the **Recipe** dialog:
   Crafting Materials with tiers and the **6 ingredient slots in their exact positions** as on the WynnBuilder Crafter page
   (3 rows × 2 columns: Ing 1 left, Ing 2 right…; empty slots show —), effects, the hash (click to copy) and an **Open in WynnBuilder** button.
@@ -386,16 +387,16 @@ Your choice is remembered next time.
 - The last line is the **total charges** you get, e.g. **27** charges.
 
 <a id="speed"></a>
-### ⚡ Speed
+### Speed
 
-The **⚡ Speed** button is at the top of the Craft dialog. When it is on, materials are halved and
+The **Speed** button is at the top of the Craft dialog (gold outline when off, filled gold when on). When it is on, materials are halved and
 **rounded down** (14 becomes 7, 7 becomes 3). Ingredients are **not** halved.
 
 ### Bottom buttons
 
 - **📋 Copy list**: copies the list as text to paste into Discord or your notes, for example:
   ```
-  🛠 Craft
+  Craft
   - Def/Agi ×7 → 21 charges
 
   Materials:
@@ -410,7 +411,7 @@ The **⚡ Speed** button is at the top of the Craft dialog. When it is on, mater
   ```
 - **🗑 Clear all**: empties the list.
 - **↩ Previous craft** (bottom left): loads your most recent craft list again.
-  - The list (and the ⚡ Speed state) is saved every time you click **📋 Copy list** or **🗑 Clear all**.
+  - The list (and the Speed state) is saved every time you click **📋 Copy list** or **🗑 Clear all**.
     Each profile keeps **1** most recent craft, and it survives closing the site.
   - Hover the button to see what it contains, e.g. *Previous craft (10/12 17:50): Def/Agi ×2, MR/WS ×1*.
   - If the current list is not empty, the site **asks before replacing it**. The replaced list becomes the
@@ -565,6 +566,7 @@ src/
     LibraryDialog.tsx    Dialog for picking consu from the built-in database
     CategorySelect.tsx   Single-category picker with counts (Craft, database)
     Icons.tsx            Line icons (SVG) used in the + Add menu
+    GameIcon.tsx         In-game icons for Food / Potion / Scroll and the 4 materials (images in src/assets/icons)
     ImageGuide.tsx       The "What makes a good image?" guide (example image public/ocr-example.png)
     ProfSections.tsx     Prof details: type → Gathering Speed / Gathering XP
     IngredientRow.tsx    Ingredient row on a card + drop-location popup on hover

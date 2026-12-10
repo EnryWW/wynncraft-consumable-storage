@@ -1,10 +1,11 @@
 /*
  * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, ô chọn cấp sao (bấm sao thứ n = cấp n), số lượng theo stack, nhãn stat có màu nguyên tố,
  * danh sách hiệu ứng (min trái, max phải, xanh cộng / đỏ trừ; dùng trên thẻ consu và khung thông tin trong Craft),
- * dòng nguyên liệu (tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
+ * dòng nguyên liệu (icon material nếu có, tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
  */
 import { Fragment, type ReactNode } from 'react'
 import { CONFIG, ELEMENTS } from '../config'
+import { MatIcon } from './GameIcon'
 import { splitStat, toStacks } from '../lib/format'
 import type { Effect } from '../types'
 
@@ -99,7 +100,7 @@ export function ItemRow({ name, qty, extra }: { name: string; qty: number; extra
   return (
     <li>
       <span className="i-name" title={name}>
-        {name} {extra}
+        <MatIcon name={name} /> {name} {extra}
       </span>
       <b className="qty">×{qty}</b>
     </li>

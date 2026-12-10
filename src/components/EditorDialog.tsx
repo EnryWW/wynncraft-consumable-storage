@@ -15,6 +15,7 @@ import { parseDuration } from '../lib/format'
 import type { CategoryId, Consu, ConsuType, ProfKind } from '../types'
 import { Modal } from './Modal'
 import { TierPicker } from './Bits'
+import { MatIcon } from './GameIcon'
 import { useDialog } from './dialogContext'
 
 export type ConsuInput = Omit<Consu, 'id'> & { id?: string }
@@ -171,7 +172,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             <select value={type} onChange={(e) => setType(e.target.value as ConsuType)}>
               {TYPE_KEYS.map((k) => (
                 <option key={k} value={k}>
-                  {TYPES[k].icon} {TYPES[k].label}
+                  {TYPES[k].label}
                 </option>
               ))}
             </select>
@@ -242,7 +243,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             {materialsOf(type, matTiers).map((m, i) => (
               <li key={m.name} className="mat-tier">
                 <span>
-                  <b className="qty">{m.qty}x</b> {m.name}
+                  <b className="qty">{m.qty}x</b> <MatIcon name={m.name} /> {m.name}
                 </span>
                 <TierPicker
                   value={m.tier}

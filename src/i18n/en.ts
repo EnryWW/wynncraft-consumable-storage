@@ -5,7 +5,7 @@ import type { vi } from './vi'
 
 export const en: Record<keyof typeof vi, string> = {
   'search.placeholder': 'Search consu, stat…',
-  'craft.button': '🛠 Craft',
+  'craft.button': 'Craft',
   'image.pasteLabel': 'Paste image',
   'image.guide': 'What makes a good image?',
   'guide.title': '📷 What makes a good image?',
@@ -72,7 +72,7 @@ export const en: Record<keyof typeof vi, string> = {
   'toast.exportedProfile': 'Exported profile "{name}"',
   'toast.backup': 'Backed up all profiles',
   'toast.importFail': '❌ Invalid file: {msg}',
-  'toast.craftAdded': '🛠 +1 {name} added to Craft',
+  'toast.craftAdded': '+1 {name} added to Craft',
   'confirm.deleteConsu': 'Delete "{name}"?',
   'confirm.deleteConsuMsg': 'This consu will be removed from the profile and the Craft list.',
   'toast.storageFail': 'Could not save to the browser: {msg}',
@@ -85,6 +85,7 @@ export const en: Record<keyof typeof vi, string> = {
   'importErr.format': 'Unknown file format (it needs "consumables" or "profiles")',
 
   'card.addCraft': 'Add 1 to Craft',
+  'card.addCraftShort': '+ Craft',
   'card.edit': 'Edit',
   'card.delete': 'Delete',
   'card.materials': 'Materials',
@@ -298,4 +299,5 @@ export const en: Record<keyof typeof vi, string> = {
   'recipe.noSlots': 'Ingredient positions are unknown. Add the consu from a WynnBuilder link / hash, or set the positions in the ✏️ edit form.',
   'recipe.open': 'Open in WynnBuilder ↗',
   'tip.clickRecipe': 'Click to see ingredient positions',
+  'card.recipe': 'View recipe (ingredient positions)',
 }

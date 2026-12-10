@@ -4,7 +4,7 @@
  */
 export const vi = {
   'search.placeholder': 'Tìm tên, ingredient, stat…',
-  'craft.button': '🛠 Craft',
+  'craft.button': 'Craft',
   'image.pasteLabel': 'Dán ảnh',
   'image.guide': 'Ảnh như thế nào là phù hợp?',
   'guide.title': '📷 Ảnh như thế nào là phù hợp?',
@@ -71,7 +71,7 @@ export const vi = {
   'toast.exportedProfile': 'Đã xuất profile "{name}"',
   'toast.backup': 'Đã sao lưu tất cả profile',
   'toast.importFail': '❌ File không hợp lệ: {msg}',
-  'toast.craftAdded': '🛠 +1 {name} vào Craft',
+  'toast.craftAdded': '+1 {name} vào Craft',
   'confirm.deleteConsu': 'Xoá "{name}"?',
   'confirm.deleteConsuMsg': 'Consu này sẽ bị xoá khỏi profile và danh sách Craft.',
   'toast.storageFail': 'Không lưu được vào trình duyệt: {msg}',
@@ -84,6 +84,7 @@ export const vi = {
   'importErr.format': 'Không nhận ra định dạng file (cần có "consumables" hoặc "profiles")',
 
   'card.addCraft': 'Thêm 1 vào Craft',
+  'card.addCraftShort': '+ Craft',
   'card.edit': 'Sửa',
   'card.delete': 'Xoá',
   'card.materials': 'Materials',
@@ -297,4 +298,5 @@ export const vi = {
   'recipe.noSlots': 'Chưa biết vị trí các ingredient. Thêm consu bằng link / hash WynnBuilder, hoặc chọn vị trí trong form ✏️ sửa.',
   'recipe.open': 'Mở trong WynnBuilder ↗',
   'tip.clickRecipe': 'Bấm để xem vị trí ingredient',
+  'card.recipe': 'Xem công thức (vị trí ingredient)',
 }

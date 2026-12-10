@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react'
 import { inProfSection, PROF_KINDS, PROF_TYPE_ORDER, TYPES } from '../config'
 import type { Consu } from '../types'
+import { TypeIcon } from './GameIcon'
 
 interface Props {
   items: Consu[]
@@ -21,7 +22,7 @@ export function ProfSections({ items, renderGrid }: Props) {
         return (
           <div key={type} className={`prof-type t-${type}`}>
             <h3 className="prof-type-head">
-              {TYPES[type].icon} {TYPES[type].label} <small>{ofType.length}</small>
+              <TypeIcon type={type} /> {TYPES[type].label} <small>{ofType.length}</small>
             </h3>
             <div className="prof-kinds">
               {PROF_KINDS.map((kind) => {

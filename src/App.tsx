@@ -6,6 +6,7 @@
  * Bộ lọc: hàng category và hàng loại consu đều chọn được nhiều nút cùng lúc (bấm lại để bỏ, "Tất cả" bỏ hết; chọn đủ mọi nút = Tất cả),
  * nút Lọc & sắp xếp bên phải hàng loại (lọc theo hiệu ứng, cách sắp xếp được nhớ cho lần sau);
  * số trên mỗi nút đếm theo các bộ lọc khác và ô tìm đang dùng. Không có consu nào khớp thì có nút xoá bộ lọc.
+ * Nút 📖 trên thẻ mở hộp Công thức (bảng 6 ô ingredient đúng vị trí, dùng chung với Craft).
  * Mở form thêm/sửa, hộp thoại Craft và cơ sở dữ liệu; consu trùng 100% với consu đã có thì báo và không lưu;
  * giống hiệu ứng nhưng khác category, cấp material, ingredients… thì vẫn lưu, kèm thông báo khác ở mục nào.
  * Mọi câu hỏi xác nhận dùng hộp thoại của web.
@@ -16,11 +17,13 @@ import { ConsuCard } from './components/ConsuCard'
 import { CraftDialog } from './components/CraftDialog'
 import { EditorDialog, type ConsuInput, type OcrInfo } from './components/EditorDialog'
 import { FilterMenu } from './components/FilterMenu'
+import { TypeIcon } from './components/GameIcon'
 import { AddMenu } from './components/AddMenu'
 import { ImageGuide } from './components/ImageGuide'
 import { ImageProgress } from './components/ImageProgress'
 import { LibraryDialog } from './components/LibraryDialog'
 import { LinkDialog } from './components/LinkDialog'
+import { RecipeDialog } from './components/RecipeDialog'
 import { ProfSections } from './components/ProfSections'
 import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
@@ -62,6 +65,8 @@ export default function App() {
   const [effectMode, setEffectMode] = useState<EffectMode>('all')
   const [order, setOrder] = useStored(CONFIG.sortKey, readOrder)
   const [library, setLibrary] = useState(false)
+  const [recipeId, setRecipeId] = useState<string | null>(null)
+  const recipe = profile.consumables.find((c) => c.id === recipeId)
   const [speed, setSpeed] = useState(false)
   const [craftOpen, setCraftOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
@@ -76,12 +81,13 @@ export default function App() {
   const image = useImageInput(
     knownNames,
     async ({ draft, text, check, notes }, img) => {
-      if (editor || links || craftOpen || library) {
+      if (editor || links || craftOpen || library || recipe) {
         const ok = await dialog.confirm({ title: t('img.replaceTitle'), message: t('img.replaceMsg'), okText: t('img.replaceOk'), icon: '🖼️' })
         if (!ok) return
         setLinks(null)
         setCraftOpen(false)
         setLibrary(false)
+        setRecipeId(null)
       }
       const { type, ...rest } = draft
       openEditor(
@@ -90,7 +96,7 @@ export default function App() {
       )
     },
     (text) => setLinks({ key: Date.now(), text }),
-    () => !!editor || !!links || craftOpen || library,
+    () => !!editor || !!links || craftOpen || library || !!recipe,
   )
 
   const inCats = (c: Consu) => !cats.length || cats.includes(catKeyOf(c))
@@ -122,6 +128,7 @@ export default function App() {
             app.craftAdd(c.id)
             toast(t('toast.craftAdded', { name: c.name }))
           }}
+          onRecipe={() => setRecipeId(c.id)}
           onEdit={() => openEditor(c)}
           onDelete={async () => {
             const ok = await dialog.confirm({
@@ -245,7 +252,7 @@ export default function App() {
         </h1>
         <div className="controls">
           <input type="search" className="search" placeholder={t('search.placeholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
-          <button className="btn craft-btn" onClick={() => setCraftOpen(true)}>
+          <button className="btn accent craft-btn" onClick={() => setCraftOpen(true)}>
             {t('craft.button')} {profile.craft.length > 0 && <span className="count">{profile.craft.length}</span>}
           </button>
           <AddMenu
@@ -329,7 +336,7 @@ export default function App() {
             title={t('filter.multiTitle')}
             onClick={() => setTypes(togglePick(types, k, TYPE_KEYS))}
           >
-            {TYPES[k].icon} {TYPES[k].label} <small>{typeCount(k)}</small>
+            <TypeIcon type={k} /> {TYPES[k].label} <small>{typeCount(k)}</small>
           </button>
         ))}
         <FilterMenu
@@ -351,7 +358,7 @@ export default function App() {
             {TYPE_KEYS.map((t) => (
               <div className="preset" key={t}>
                 <strong>
-                  {TYPES[t].icon} {TYPES[t].label}
+                  <TypeIcon type={t} /> {TYPES[t].label}
                 </strong>
                 <ul className="item-list">
                   {MATERIALS[t].map((m) => (
@@ -428,6 +435,8 @@ export default function App() {
           onClose={() => setLibrary(false)}
         />
       )}
+
+      {recipe && <RecipeDialog consu={recipe} onCopyHash={copyHash} onClose={() => setRecipeId(null)} />}
 
       <ImageGuide open={guide} onClose={() => setGuide(false)} onPaste={image.pasteFromClipboard} />
 

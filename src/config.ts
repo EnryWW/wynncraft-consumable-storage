@@ -1,6 +1,6 @@
 /*
  * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack, giới hạn an toàn (cỡ ảnh, file nhập, số link),
- * các loại consu và thứ tự loại (khi sắp xếp theo loại: Scroll → Potion → Food; trong Prof Consumables: Food → Scroll → Potion), materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
+ * các loại consu (icon ảnh nằm ở components/GameIcon.tsx) và thứ tự loại (khi sắp xếp theo loại: Scroll → Potion → Food; trong Prof Consumables: Food → Scroll → Potion), materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
  * 2 mục của Prof Consumables (Gathering Speed / Gathering XP, consu đạt cả 2 thì nằm ở cả 2 mục),
  * ngưỡng tự xếp vào Prof (so với số nhỏ nhất của hiệu ứng) và cách đoán mục từ hiệu ứng,
  * icon và màu nguyên tố.
@@ -22,10 +22,10 @@ export const CONFIG = {
   maxLinks: 300,
 }
 
-export const TYPES: Record<ConsuType, { label: string; icon: string }> = {
-  food: { label: 'Food', icon: '🍖' },
-  potion: { label: 'Potion', icon: '🧪' },
-  scroll: { label: 'Scroll', icon: '📜' },
+export const TYPES: Record<ConsuType, { label: string }> = {
+  food: { label: 'Food' },
+  potion: { label: 'Potion' },
+  scroll: { label: 'Scroll' },
 }
 export const TYPE_KEYS = Object.keys(TYPES) as ConsuType[]
 

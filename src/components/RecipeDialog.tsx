@@ -1,5 +1,5 @@
 /*
- * Hộp thoại "Công thức" mở khi bấm vào 1 consu đã chọn trong Craft: tên, loại, level, duration, charges,
+ * Hộp thoại "Công thức" mở từ nút 📖 trên thẻ consu ở trang chính, hoặc khi bấm vào 1 consu đã chọn trong Craft: tên, loại, level, duration, charges,
  * Crafting Materials (kèm cấp sao) và bảng 6 ô ingredient đúng vị trí như trang Crafter của WynnBuilder (3 hàng × 2 cột, ô trống ghi —),
  * hiệu ứng, hash (bấm để copy) và link mở công thức trên WynnBuilder.
  * Consu chưa biết vị trí thì hiện danh sách ingredients kèm ghi chú cách bổ sung vị trí. Không hiện category.
@@ -9,6 +9,7 @@ import { useI18n } from '../i18n/i18nContext'
 import { fmtDuration } from '../lib/format'
 import type { Consu } from '../types'
 import { EffectList, ItemRow, Stars } from './Bits'
+import { MatIcon, TypeIcon } from './GameIcon'
 import { Modal } from './Modal'
 
 interface Props {
@@ -23,7 +24,7 @@ export function RecipeDialog({ consu: c, onCopyHash, onClose }: Props) {
   return (
     <Modal open onClose={onClose} className="recipe-dialog">
       <header className="ctip-head recipe-head">
-        <span className="opt-icon">{TYPES[c.type].icon}</span>
+        <TypeIcon type={c.type} className="opt-icon" />
         <div>
           <b>{c.name}</b>
           <small>
@@ -37,7 +38,7 @@ export function RecipeDialog({ consu: c, onCopyHash, onClose }: Props) {
       <ul className="recipe-mats">
         {materialsOf(c.type, c.matTiers).map((m) => (
           <li key={m.name}>
-            {m.qty}x {m.name} <Stars tier={m.tier} />
+            <MatIcon name={m.name} /> {m.qty}x {m.name} <Stars tier={m.tier} />
           </li>
         ))}
       </ul>

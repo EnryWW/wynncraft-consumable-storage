@@ -13,7 +13,7 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 4. [Thêm consu bằng link WynnBuilder](#4-thêm-consu-bằng-link-wynnbuilder)
 5. [Thêm consu có sẵn trong cơ sở dữ liệu](#5-thêm-consu-có-sẵn-trong-cơ-sở-dữ-liệu)
 6. [Thêm, sửa, xoá bằng tay](#6-thêm-sửa-xoá-bằng-tay)
-7. [Tính nguyên liệu với 🛠 Craft](#7-tính-nguyên-liệu-với--craft)
+7. [Tính nguyên liệu với Craft](#7-tính-nguyên-liệu-với-craft)
 8. [Profile, sao lưu và nhập file](#8-profile-sao-lưu-và-nhập-file)
 9. [Câu hỏi thường gặp](#9-câu-hỏi-thường-gặp)
 10. [Dành cho người sửa code](#10-dành-cho-người-sửa-code)
@@ -25,7 +25,7 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 | Vị trí | Nút / ô | Dùng để |
 |---|---|---|
 | Thanh trên | 🔍 Ô tìm kiếm | Tìm consu theo tên, ingredient hoặc chỉ số (vd `Defense`, `Psych`) |
-| Thanh trên | 🛠 **Craft** | Mở hộp thoại tính nguyên liệu. Số nhỏ màu vàng là số loại consu đang chọn |
+| Thanh trên | **Craft** | Mở hộp thoại tính nguyên liệu. Số nhỏ màu vàng là số loại consu đang chọn |
 | Thanh trên | **+ Thêm** ▾ | Mở menu chọn cách thêm consu, mỗi cách có hướng dẫn ngắn: **Dán ảnh chụp**, **Chọn file ảnh**, **Từ link WynnBuilder** (xem [mục 4](#4-thêm-consu-bằng-link-wynnbuilder)), **Nhập tay**, **Consu có sẵn trong cơ sở dữ liệu** (xem [mục 5](#5-thêm-consu-có-sẵn-trong-cơ-sở-dữ-liệu)), và **Ảnh như thế nào là phù hợp?** |
 | Góc phải | **VI / EN** | Đổi ngôn ngữ giữa tiếng Việt và tiếng Anh |
 | Góc phải | ☀️ / 🌙 | Đổi nền sáng / tối |
@@ -48,7 +48,8 @@ Tên profile và tên consu là dữ liệu của bạn nên giữ nguyên khi �
 
 Mỗi consu là một thẻ (card), gồm:
 
-- **Hàng trên:** loại, level, và các nút 🛠 thêm 1 lần craft · ✏️ sửa · 🗑️ xoá.
+- **Hàng trên:** loại, level, và các nút **+ Craft** (thêm 1 lần craft) · 📖 xem công thức · ✏️ sửa · 🗑️ xoá.
+  Nút **📖** mở hộp **Công thức**: Crafting Materials kèm cấp sao và bảng 6 ô ingredient đúng vị trí như WynnBuilder (giống khi bấm vào consu trong Craft, xem [mục 7](#7-tính-nguyên-liệu-với-craft)).
 - **Tên consu**, có icon theo loại.
 - **Hiệu ứng:** số bên trái là nhỏ nhất, bên phải là lớn nhất. Xanh là cộng, đỏ là trừ.
   Các chỉ số nguyên tố có màu và icon giống WynnBuilder (✹ Fire, ❉ Water, ❋ Air, ✦ Thunder, ✤ Earth).
@@ -309,9 +310,9 @@ Chỉ cần khác **một** mục là vẫn thêm được, kèm dòng ℹ️ ch
 
 ---
 
-## 7. Tính nguyên liệu với 🛠 Craft
+## 7. Tính nguyên liệu với Craft
 
-Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile có danh sách Craft riêng.
+Bấm **Craft** trên thanh trên để mở hộp thoại. Mỗi profile có danh sách Craft riêng.
 
 ### Sắp xếp
 
@@ -336,12 +337,12 @@ Web nhớ lựa chọn cho những lần mở sau.
 - Ô chọn **category** nằm ngay bên phải ô tìm: 🗂️ Tất cả · 💀 Raid · ⛏️ Prof · 🔥 Annihilation · 📂 Uncategorized,
   kèm số consu trong mỗi category. Dùng chung được với ô tìm (vd chọn 💀 Raid rồi gõ `beak`).
   Đang lọc thì ô có viền màu của category. Mỗi lần mở Craft, ô này tự quay về **Tất cả**.
-- Ở trang chính, nút 🛠 trên mỗi thẻ cũng thêm nhanh 1 lần craft.
+- Ở trang chính, nút **+ Craft** (viền vàng) trên mỗi thẻ cũng thêm nhanh 1 lần craft.
 
 ### Đã chọn (cột phải)
 
 - **Rê chuột** vào một consu đã chọn (bàn phím: Tab tới) để xem **hiệu ứng** và **công thức cho 1 lần craft**
-  (materials kèm cấp sao, ingredients, hash). Khung này không hiện category; đang bật ⚡ Speed thì materials trong khung cũng giảm theo.
+  (materials kèm cấp sao, ingredients, hash). Khung này không hiện category; đang bật Speed thì materials trong khung cũng giảm theo.
 - **Bấm vào consu** (trừ nút −, +, ✕ và ô số; điện thoại: chạm; bàn phím: Enter) để mở hộp **Công thức**:
   Crafting Materials kèm cấp sao và **bảng 6 ô ingredient đúng vị trí** như trang Crafter của WynnBuilder
   (3 hàng × 2 cột: Ing 1 trái, Ing 2 phải…; ô trống ghi —), hiệu ứng, hash (bấm để copy) và nút **Mở trong WynnBuilder**.
@@ -371,16 +372,16 @@ Web nhớ lựa chọn cho những lần mở sau.
 - Dòng cuối là **tổng charges** nhận được, ví dụ **27** charges.
 
 <a id="speed"></a>
-### ⚡ Speed
+### Speed
 
-Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, materials giảm còn một nửa,
+Nút **Speed** nằm ở góc trên hộp thoại Craft (viền vàng khi tắt, tô vàng khi bật). Khi bật, materials giảm còn một nửa,
 **làm tròn xuống** (14 thành 7, 7 thành 3). Ingredients **không** giảm.
 
 ### Nút dưới cùng
 
 - **📋 Copy danh sách**: chép danh sách ra chữ để dán vào Discord hay ghi chú, ví dụ:
   ```
-  🛠 Craft
+  Craft
   - Def/Agi ×7 → 21 charges
 
   Materials:
@@ -395,7 +396,7 @@ Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, material
   ```
 - **🗑 Xoá hết**: làm trống danh sách.
 - **↩ Lần craft trước** (góc dưới bên trái): nạp lại danh sách craft gần nhất.
-  - Web lưu lại danh sách (kèm trạng thái ⚡ Speed) mỗi khi bạn bấm **📋 Copy danh sách** hoặc **🗑 Xoá hết**.
+  - Web lưu lại danh sách (kèm trạng thái Speed) mỗi khi bạn bấm **📋 Copy danh sách** hoặc **🗑 Xoá hết**.
     Mỗi profile giữ **1 lần** gần nhất, đóng web mở lại vẫn còn.
   - Rê chuột vào nút để xem lần đó gồm những gì, vd *Lần craft trước (10/12 17:50): Def/Agi ×2, MR/WS ×1*.
   - Danh sách đang có consu thì web **hỏi trước khi thay**. Danh sách bị thay được giữ lại làm "lần craft trước",
@@ -545,6 +546,7 @@ src/
     LibraryDialog.tsx    Hộp thoại chọn consu có sẵn trong cơ sở dữ liệu
     CategorySelect.tsx   Ô chọn 1 category kèm số consu (Craft, cơ sở dữ liệu)
     Icons.tsx            Icon nét mảnh (SVG) dùng trong menu Thêm
+    GameIcon.tsx         Icon trong game của Food / Potion / Scroll và 4 material (ảnh ở src/assets/icons)
     ImageGuide.tsx       Hộp hướng dẫn "Ảnh như thế nào là phù hợp?" (ảnh mẫu public/ocr-example.png)
     ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
     IngredientRow.tsx    Dòng ingredient trên thẻ + khung nơi drop khi rê chuột

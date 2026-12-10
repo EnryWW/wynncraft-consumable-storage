@@ -8,13 +8,14 @@ import { useI18n } from '../i18n/i18nContext'
 import { fmtDuration, matPerCraft } from '../lib/format'
 import type { Consu } from '../types'
 import { EffectList, ItemRow, Stars } from './Bits'
+import { TypeIcon } from './GameIcon'
 
 export function ConsuTip({ consu: c, speed }: { consu: Consu; speed: boolean }) {
   const { t } = useI18n()
   return (
     <>
       <div className="ctip-head">
-        <span className="opt-icon">{TYPES[c.type].icon}</span>
+        <TypeIcon type={c.type} className="opt-icon" />
         <div>
           <b>{c.name}</b>
           <small>
@@ -24,7 +25,7 @@ export function ConsuTip({ consu: c, speed }: { consu: Consu; speed: boolean }) 
       </div>
       {c.effects.length ? <EffectList effects={c.effects} /> : <p className="muted">{t('tip.noEffects')}</p>}
       <p className="ctip-label">
-        {t('tip.recipe')} {speed && <span className="speed-tag">⚡ ½</span>}
+        {t('tip.recipe')} {speed && <span className="speed-tag">Speed ½</span>}
       </p>
       <div className="ctip-recipe">
         <section>

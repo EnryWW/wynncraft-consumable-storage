@@ -13,6 +13,7 @@ import { fmtDuration, splitStat } from '../lib/format'
 import { readImport } from '../lib/storage'
 import type { Consu, Effect } from '../types'
 import { Stars } from './Bits'
+import { MatIcon, TypeIcon } from './GameIcon'
 import { CategorySelect } from './CategorySelect'
 import { Modal } from './Modal'
 
@@ -91,7 +92,7 @@ export function LibraryDialog({ existing, onAdd, onClose }: Props) {
           visible.map(({ c, i, owned }) => (
             <li key={i}>
               <label className={`opt t-${c.type} ${owned ? 'owned' : ''}`}>
-                <span className="opt-icon">{TYPES[c.type].icon}</span>
+                <TypeIcon type={c.type} className="opt-icon" />
                 <span className="opt-main">
                   <span className="opt-name" title={c.name}>
                     {c.name}{' '}
@@ -109,7 +110,7 @@ export function LibraryDialog({ existing, onAdd, onClose }: Props) {
                     {materialsOf(c.type, c.matTiers).map((m, k) => (
                       <span key={m.name}>
                         {k > 0 && ' · '}
-                        {m.qty}x {m.name} <Stars tier={m.tier} />
+                        <MatIcon name={m.name} /> {m.qty}x {m.name} <Stars tier={m.tier} />
                       </span>
                     ))}
                   </span>

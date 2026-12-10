@@ -21,6 +21,7 @@ import { StackQty, Stars } from './Bits'
 import { CategorySelect } from './CategorySelect'
 import { ConsuTip } from './ConsuTip'
 import { HoverTip } from './HoverTip'
+import { MatIcon, TypeIcon } from './GameIcon'
 import { RecipeDialog } from './RecipeDialog'
 import { Modal } from './Modal'
 import { useDialog } from './dialogContext'
@@ -117,7 +118,7 @@ export function CraftDialog(props: Props) {
   return (
     <Modal open={open} onClose={close} className="craft-dialog">
       <header className="craft-head">
-        <h2>🛠 Craft</h2>
+        <h2>Craft</h2>
         <label className="craft-sort" title={t('craft.sortTitle')}>
           <span aria-hidden="true">↕</span>
           <select value={sort} aria-label={t('craft.sortTitle')} onChange={(e) => setSort(e.target.value as CraftSort)}>
@@ -130,7 +131,7 @@ export function CraftDialog(props: Props) {
         </label>
         <label className="toggle" title={t('craft.speedTitle')}>
           <input type="checkbox" checked={speed} onChange={(e) => onSpeed(e.target.checked)} />
-          <span>⚡ Speed</span>
+          <span>Speed</span>
         </label>
         <button className="icon-btn close" title={t('craft.close')} onClick={close}>
           ✕
@@ -180,7 +181,7 @@ export function CraftDialog(props: Props) {
                   const chosen = craft.find((r) => r.id === c.id)
                   return (
                     <li key={c.id} className={`opt t-${c.type}`} title={t('craft.optTitle')} onClick={() => onAdd(c.id)}>
-                      <span className="opt-icon">{TYPES[c.type].icon}</span>
+                      <TypeIcon type={c.type} className="opt-icon" />
                       <div className="opt-main">
                         <div className="opt-name" title={c.name}>
                           {c.name}{' '}
@@ -195,7 +196,7 @@ export function CraftDialog(props: Props) {
                           {materialsOf(c.type, c.matTiers).map((m, i) => (
                             <span key={m.name}>
                               {i > 0 && ' · '}
-                              {matPerCraft(m.qty, speed)}x {m.name} <Stars tier={m.tier} />
+                              <MatIcon name={m.name} /> {matPerCraft(m.qty, speed)}x {m.name} <Stars tier={m.tier} />
                             </span>
                           ))}
                         </div>
@@ -255,7 +256,7 @@ export function CraftDialog(props: Props) {
                   tip={<ConsuTip consu={c} speed={speed} />}
                   onActivate={() => setRecipe(c)}
                 >
-                  <span className="opt-icon">{TYPES[c.type].icon}</span>
+                  <TypeIcon type={c.type} className="opt-icon" />
                   <div className="sel-main">
                     <b>{c.name}</b>
                     <small>
@@ -287,7 +288,7 @@ export function CraftDialog(props: Props) {
           {totals.rows.length > 0 && (
             <div className="totals">
               <div className="tot-col">
-                <h4>📦 Materials {speed && <span className="speed-tag">⚡ ½</span>}</h4>
+                <h4>📦 Materials {speed && <span className="speed-tag">Speed ½</span>}</h4>
                 <ul>
                   {totals.mats.map((m) => (
                     <TotalLine key={`${m.name}${m.tier}`} name={m.name} qty={m.qty} tier={m.tier} />
@@ -356,7 +357,7 @@ function TotalLine({ name, qty, tier }: { name: string; qty: number; tier?: numb
   return (
     <li>
       <span className="t-name">
-        {name} {tier !== undefined && <Stars tier={tier} />}
+        <MatIcon name={name} /> {name} {tier !== undefined && <Stars tier={tier} />}
       </span>
       <span className="t-qty">
         <StackQty n={qty} />
