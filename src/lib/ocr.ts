@@ -5,6 +5,7 @@
  * Cấp sao của 2 material đọc từ 2 nguồn độc lập rồi đối chiếu: mã hash (giải mã như link WynnBuilder, chỉ tin khi
  * loại, ingredients, hiệu ứng, duration và level tính ra khớp với chữ đọc được) và màu sao trong dòng Crafting Materials.
  * Hash đọc nhầm ký tự giống nhau (g/9, l/1/I, O/0, S/5…, tối đa 2 chỗ) được tự sửa khi bản sửa khớp hết với ảnh.
+ * Vị trí 6 ô ingredient chỉ lấy từ hash đã khớp với ảnh (chữ trong ảnh đọc theo cột nên không tin được vị trí).
  * Báo tiến độ chung cho cả quá trình (tải bộ đọc → đọc từng cột → đọc tên ingredient → phân tích) để hiện 1 thanh tiến trình.
  * Cuối cùng kiểm tra ảnh có đúng trang Crafter không; lỗi và cảnh báo trả về dạng mã để giao diện dịch.
  */
@@ -21,6 +22,7 @@ export interface Draft {
   level: string
   matTiers: number[]
   ingredients: Ingredient[]
+  slots: string[]
   effects: Effect[]
   charges: number
   duration: string
@@ -158,8 +160,8 @@ async function checkHash(draft: Draft, stars: number[] | null) {
   const drafts = (await readLinks(list.join(';')).catch(() => [])).map((r) => ('draft' in r ? r.draft : null))
   const good = drafts.flatMap((d, i) => (d && matches(d, draft) ? [{ d, i }] : []))
   const best = good.find((g) => g.i === 0) ?? good.find((g) => stars && same(g.d.matTiers, stars)) ?? good[0]
-  if (best) return { tiers: best.d.matTiers, verified: true, fixed: best.i ? 'CR-' + list[best.i] : null }
-  return drafts[0] && agrees(drafts[0], draft) ? { tiers: drafts[0].matTiers, verified: false, fixed: null } : null
+  if (best) return { tiers: best.d.matTiers, slots: best.d.slots, verified: true, fixed: best.i ? 'CR-' + list[best.i] : null }
+  return drafts[0] && agrees(drafts[0], draft) ? { tiers: drafts[0].matTiers, slots: [], verified: false, fixed: null } : null
 }
 
 async function readTiers(draft: Draft, pix: Pixels): Promise<{ value: number[]; warnings: Msg[]; notes: Msg[] }> {
@@ -170,6 +172,7 @@ async function readTiers(draft: Draft, pix: Pixels): Promise<{ value: number[]; 
     fixedNote.push({ key: 'ocrn.hashFixed', params: { from: draft.hash, to: hash.fixed } })
     draft.hash = hash.fixed
   }
+  if (hash?.verified) draft.slots = hash.slots
   const done = (value: number[], note: Msg['key'] | null, warning?: Msg) => ({
     value,
     warnings: warning ? [warning] : [],
@@ -341,6 +344,7 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
     level,
     matTiers: [1, 1],
     ingredients,
+    slots: [],
     effects: parseEffects(text),
     charges: charges ? toNum(charges) : 3,
     duration: dur ? `${dur[1]}-${dur[2]}` : '',

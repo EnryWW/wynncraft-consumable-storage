@@ -1,10 +1,12 @@
 /*
  * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, ô chọn cấp sao (bấm sao thứ n = cấp n), số lượng theo stack, nhãn stat có màu nguyên tố,
+ * danh sách hiệu ứng (min trái, max phải, xanh cộng / đỏ trừ; dùng trên thẻ consu và khung thông tin trong Craft),
  * dòng nguyên liệu (tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
  */
 import { Fragment, type ReactNode } from 'react'
 import { CONFIG, ELEMENTS } from '../config'
-import { toStacks } from '../lib/format'
+import { splitStat, toStacks } from '../lib/format'
+import type { Effect } from '../types'
 
 export function Stars({ tier = 1 }: { tier?: number }) {
   return (
@@ -64,6 +66,32 @@ export function StatLabel({ name }: { name: string }) {
       </span>
       {name.slice(m.index + m[1].length)}
     </>
+  )
+}
+
+export function EffectList({ effects }: { effects: Effect[] }) {
+  const cls = (v: number) => (v < 0 ? 'neg' : 'pos')
+  return (
+    <ul className="effects">
+      {effects.map((e, i) => {
+        const { name, unit } = splitStat(e.stat)
+        return (
+          <li key={i}>
+            <b className={cls(e.min)}>
+              {e.min}
+              {unit}
+            </b>
+            <span>
+              <StatLabel name={name} />
+            </span>
+            <b className={cls(e.max)}>
+              {e.max}
+              {unit}
+            </b>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

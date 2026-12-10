@@ -1,19 +1,41 @@
 /*
  * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu, thêm nhiều consu một lần (từ cơ sở dữ liệu có sẵn),
  * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile,
- * consu giống 100% thì bỏ qua và báo số consu bỏ qua). Tên profile không phân biệt hoa / thường, 2 tên mặc định coi là 1. Mọi thay đổi tự lưu vào localStorage.
+ * consu giống 100% thì bỏ qua và báo số consu bỏ qua). Consu có hash mà chưa biết vị trí 6 ô ingredient thì tự giải mã hash
+ * để điền (chỉ khi ingredients giải ra khớp với ingredients đang lưu; mỗi hash chỉ thử 1 lần). Tên profile không phân biệt hoa / thường, 2 tên mặc định coi là 1. Mọi thay đổi tự lưu vào localStorage.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useToast } from '../components/toastContext'
 import { useI18n, type Msg } from '../i18n/i18nContext'
+import { ingredientsKey } from '../lib/duplicate'
 import { uniqueId } from '../lib/format'
+import { readLinks } from '../lib/wynnbuilder'
 import { loadData, mergeConsumables, newProfile, profileKey, profileLabel, saveData, type Imported } from '../lib/storage'
 import type { AppData, Consu, Profile } from '../types'
+
+const triedSlots = new Set<string>()
 
 export function useAppData() {
   const [data, setData] = useState<AppData>(loadData)
   const toast = useToast()
   const { t } = useI18n()
+
+  useEffect(() => {
+    const todo = data.profiles.flatMap((p) => p.consumables).filter((c) => c.hash && !c.slots.length && !triedSlots.has(c.hash))
+    if (!todo.length) return
+    const hashes = [...new Set(todo.map((c) => c.hash))]
+    hashes.forEach((h) => triedSlots.add(h))
+    readLinks(hashes.join(';'))
+      .then((results) => {
+        const found = new Map(results.flatMap((r) => ('draft' in r ? [[r.input, r.draft] as const] : [])))
+        const fill = (c: Consu) => {
+          const d = !c.slots.length && found.get(c.hash)
+          return d && ingredientsKey(d.ingredients) === ingredientsKey(c.ingredients) ? { ...c, slots: d.slots } : c
+        }
+        setData((cur) => ({ ...cur, profiles: cur.profiles.map((p) => ({ ...p, consumables: p.consumables.map(fill) })) }))
+      })
+      .catch(() => undefined)
+  }, [data])
 
   useEffect(() => {
     const err = saveData(data)

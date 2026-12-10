@@ -4,9 +4,9 @@
  */
 import { materialsOf, TYPES } from '../config'
 import { useI18n } from '../i18n/i18nContext'
-import { fmtDuration, splitStat } from '../lib/format'
-import type { Consu, Effect } from '../types'
-import { Breakable, ItemRow, Stars, StatLabel } from './Bits'
+import { fmtDuration } from '../lib/format'
+import type { Consu } from '../types'
+import { Breakable, EffectList, ItemRow, Stars } from './Bits'
 import { IngredientRow } from './IngredientRow'
 
 interface Props {
@@ -40,13 +40,7 @@ export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: P
         </div>
       </header>
 
-      {c.effects.length > 0 && (
-        <ul className="effects">
-          {c.effects.map((e, i) => (
-            <EffectRow key={i} effect={e} />
-          ))}
-        </ul>
-      )}
+      {c.effects.length > 0 && <EffectList effects={c.effects} />}
 
       <div className="recipe">
         <section>
@@ -83,25 +77,5 @@ export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: P
         )}
       </footer>
     </article>
-  )
-}
-
-function EffectRow({ effect: e }: { effect: Effect }) {
-  const { name, unit } = splitStat(e.stat)
-  const cls = (v: number) => (v < 0 ? 'neg' : 'pos')
-  return (
-    <li>
-      <b className={cls(e.min)}>
-        {e.min}
-        {unit}
-      </b>
-      <span>
-        <StatLabel name={name} />
-      </span>
-      <b className={cls(e.max)}>
-        {e.max}
-        {unit}
-      </b>
-    </li>
   )
 }

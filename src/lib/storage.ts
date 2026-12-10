@@ -1,6 +1,6 @@
 /*
  * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ,
- * consu cũ chưa có cấp material thì mặc định 1 sao).
+ * consu cũ chưa có cấp material thì mặc định 1 sao, vị trí 6 ô ingredient sai dạng thì coi như chưa biết).
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu: consu giống 100% consu đã có thì bỏ qua, còn lại luôn thêm mới (id trùng thì đặt id khác, không ghi đè).
  * Lỗi ném ra là mã thông báo để giao diện dịch. readImport() cũng dùng để đọc cơ sở dữ liệu consu có sẵn (src/data/library.json, cùng dạng file Xuất profile).
@@ -16,6 +16,11 @@ type Raw = Record<string, unknown>
 const str = (v: unknown) => (v == null ? '' : String(v))
 const num = (v: unknown, def = 0) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : def)
 const arr = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : [])
+
+const normalizeSlots = (v: unknown) => {
+  const slots = Array.isArray(v) && v.length === 6 ? v.map((x) => str(x).trim()) : []
+  return slots.some(Boolean) ? slots : []
+}
 
 function normalizeConsu(r: Raw): Consu {
   const category = CATEGORIES.some((c) => c.id === r.category) ? (r.category as CategoryId) : null
@@ -42,6 +47,7 @@ function normalizeConsu(r: Raw): Consu {
     charges: r.charges == null || r.charges === '' ? null : num(r.charges),
     duration: str(r.duration),
     hash: str(r.hash),
+    slots: normalizeSlots(r.slots),
     note: str(r.note),
   }
   if (category === 'prof') {

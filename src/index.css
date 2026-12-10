@@ -337,13 +337,50 @@ main { padding: 18px 24px 28px; max-width: 1400px; margin: 0 auto; }
   background: color-mix(in srgb, var(--cyan) 12%, transparent);
 }
 .info-dot { color: var(--cyan); font-size: .75em; opacity: .7; }
-.ing-tip {
-  position: fixed; z-index: 200; padding: 12px 14px; border-radius: 12px;
+.hover-tip {
+  position: fixed; z-index: 200; padding: 12px 14px; border-radius: 12px; max-height: calc(100vh - 16px); overflow: auto;
   background: var(--panel); border: 1px solid var(--line); color: var(--text);
   box-shadow: 0 12px 32px -8px var(--shadow); font-size: .86rem; line-height: 1.45;
   animation: fade .12s ease-out;
 }
-.ing-tip.above { transform: translateY(-100%); }
+.hover-tip.passive { pointer-events: none; }
+.ctip { display: grid; gap: 10px; }
+.ctip-head { display: flex; align-items: center; gap: 10px; }
+.ctip-head b { display: block; color: var(--gold); font-size: 1rem; }
+.ctip-head small { color: var(--muted); font-size: .78rem; }
+.ctip .effects { font-size: .84rem; padding: 8px 10px; }
+.ctip-label { margin: 2px 0 -4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+.ctip-recipe { display: grid; gap: 8px; }
+.ctip-recipe h4 { margin: 0 0 4px; font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 500; }
+.ctip .item-list li { padding: 3px 8px; font-size: .82rem; }
+.ctip-hash { margin: 0; font: .74rem ui-monospace, monospace; color: var(--muted); }
+.sel.has-tip { outline: none; cursor: pointer; }
+.ctip-click { margin: 0; font-size: .76rem; color: var(--cyan); }
+.col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.craft-right .col-head { justify-content: flex-start; }
+.collapse-btn { font-size: 1.05rem; font-weight: 700; line-height: 1; }
+.craft-body.solo { grid-template-columns: 1fr; }
+.slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.slot-grid select { width: 100%; }
+.slot-warn { margin: 8px 0 0; color: var(--gold); font-size: .85rem; }
+.slot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.recipe-dialog { width: min(540px, 94vw); }
+.recipe-head { margin-bottom: 4px; }
+.recipe-head > div { flex: 1; min-width: 0; }
+.recipe-label { margin: 14px 0 6px; font-size: .74rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 500; }
+.recipe-mats { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.recipe-mats li::before { content: '- '; color: var(--muted); }
+.slot-view { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slot-view li { display: grid; gap: 2px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.slot-view small { color: var(--muted); font-size: .7rem; }
+.slot-view b { font-weight: 600; overflow-wrap: anywhere; }
+.slot-view .empty-slot { border-style: dashed; }
+.slot-view .empty-slot b { color: var(--muted); font-weight: 400; }
+.recipe-note { margin: 8px 0 0; font-size: .85rem; }
+.recipe-foot a.btn { color: var(--text); text-decoration: none; }
+.craft-dialog:has(.craft-body.solo) { width: min(820px, 96vw); }
+.recipe-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.sel.has-tip:hover, .sel.has-tip.open, .sel.has-tip:focus-visible { border-color: var(--accent); }
 .ing-tip-name { font-weight: 700; color: var(--gold); margin-bottom: 6px; }
 .ing-tip-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
 .ing-tip-src { margin: 2px 0 0; }

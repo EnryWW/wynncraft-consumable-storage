@@ -274,6 +274,11 @@ Web có sẵn một **cơ sở dữ liệu** các consu thường dùng (Raid, P
 - **Thêm:** bấm **+ Thêm → Nhập tay**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
   - **Materials:** bấm sao để chọn cấp cho từng material.
   - **Ingredients:** số lượng và tên. Bấm **+ Ingredient** để thêm dòng, **✕** để xoá dòng.
+  - **Vị trí ingredient:** 6 ô xếp 3 hàng × 2 cột giống trang Crafter (Ing 1 trái, Ing 2 phải…), mỗi ô chọn 1 ingredient
+    trong danh sách. Nút **Xếp theo danh sách ingredients** điền nhanh theo thứ tự rồi bạn đổi lại cho đúng; **Xoá vị trí** để bỏ.
+    Vị trí chỉ được lưu khi tên và số lượng khớp danh sách ingredients (không khớp thì web báo ngay).
+    Thêm bằng link, hoặc ảnh có hash khớp, thì web **tự điền vị trí**; consu cũ có hash (kể cả consu trong cơ sở dữ liệu)
+    cũng được tự điền khi mở web. Web chỉ lưu tên và vị trí, không lưu % hiệu lực.
   - **Hiệu ứng:** tên chỉ số, min, max. Chỉ số dạng phần trăm thì ghi thêm `%` ở cuối tên,
     ví dụ `Fire Damage %` với min `20` và max `25`. Thẻ sẽ hiện **20% … 25%**.
   - **Duration** ghi bằng **giây** (`810-816`) hoặc **phút:giây** (`13:30-13:36`). Thẻ sẽ hiện **13:30–13:36**.
@@ -323,6 +328,8 @@ Web nhớ lựa chọn cho những lần mở sau.
 
 ### Chọn consu (cột trái)
 
+- Bấm **←** ở tiêu đề cột để **ẩn** cột này khi đã chọn xong (cột Đã chọn chiếm hết chỗ); bấm **→** để hiện lại.
+  Web nhớ lựa chọn cho lần mở sau.
 - Mỗi dòng tóm tắt: tên · 🧩 ingredients · 📦 materials · ⏱ thời gian · 🔋 charges.
 - **Bấm vào một dòng** để thêm 1 lần craft. Bấm tiếp thì cộng thêm. Ô bên phải dòng hiện số đã chọn (vd `×7`).
 - Gõ vào ô **🔍 Tìm consu** để lọc theo tên, ingredient hoặc tên category, rồi **Enter** để thêm món đầu tiên.
@@ -333,6 +340,12 @@ Web nhớ lựa chọn cho những lần mở sau.
 
 ### Đã chọn (cột phải)
 
+- **Rê chuột** vào một consu đã chọn (bàn phím: Tab tới) để xem **hiệu ứng** và **công thức cho 1 lần craft**
+  (materials kèm cấp sao, ingredients, hash). Khung này không hiện category; đang bật ⚡ Speed thì materials trong khung cũng giảm theo.
+- **Bấm vào consu** (trừ nút −, +, ✕ và ô số; điện thoại: chạm; bàn phím: Enter) để mở hộp **Công thức**:
+  Crafting Materials kèm cấp sao và **bảng 6 ô ingredient đúng vị trí** như trang Crafter của WynnBuilder
+  (3 hàng × 2 cột: Ing 1 trái, Ing 2 phải…; ô trống ghi —), hiệu ứng, hash (bấm để copy) và nút **Mở trong WynnBuilder**.
+  Một số công thức cần đặt ingredient đúng ô mới ra đúng hiệu ứng, nên hãy làm theo bảng này khi craft trong game.
 - **− / số / +**: chỉnh số lần craft. Bạn cũng có thể gõ số trực tiếp.
 - **Số charges nhận được**, ví dụ:
 
@@ -535,6 +548,9 @@ src/
     ImageGuide.tsx       Hộp hướng dẫn "Ảnh như thế nào là phù hợp?" (ảnh mẫu public/ocr-example.png)
     ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
     IngredientRow.tsx    Dòng ingredient trên thẻ + khung nơi drop khi rê chuột
+    HoverTip.tsx         Dòng có khung thông tin khi rê chuột / chạm (dùng cho ingredient và consu trong Craft)
+    ConsuTip.tsx         Nội dung khung thông tin consu trong Craft: hiệu ứng + công thức
+    RecipeDialog.tsx     Hộp thoại Công thức: materials + bảng 6 ô ingredient đúng vị trí
     CraftDialog.tsx      Hộp thoại Craft
     Bits.tsx             Mảnh nhỏ: sao, ô chọn cấp sao, số stack, nhãn nguyên tố…
     Modal.tsx            Khung hộp thoại

@@ -3,6 +3,7 @@
  * cấp sao material, ingredients, toàn bộ hiệu ứng (tên stat, min, max), duration, charges và level.
  * Tên, ghi chú, hash không xét. Consu chưa có hiệu ứng nào thì không kiểm tra.
  * findSimilar() tìm consu giống hiệu ứng nhưng khác ở mục khác, kèm danh sách mục khác nhau để báo cho người dùng.
+ * ingredientsKey() biến danh sách ingredients thành chuỗi để so (không phân biệt hoa thường, thứ tự).
  * isSame() so 2 consu bất kỳ (kể cả chưa có hiệu ứng), dùng khi nhập file để bỏ qua consu đã có.
  */
 import { clampTier } from '../config'
@@ -13,6 +14,11 @@ export type Comparable = Pick<Consu, 'type' | 'effects'> &
 export type DiffField = 'category' | 'tiers' | 'ingredients' | 'duration' | 'charges' | 'level'
 
 const text = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+export const ingredientsKey = (list: { name: string; qty: number }[]) =>
+  list
+    .map((i) => `${text(i.name)}:${i.qty}`)
+    .sort()
+    .join('|')
 
 const effectText = (c: Comparable) => `${c.type}|${c.effects.map((e) => `${text(e.stat)}:${e.min}:${e.max}`).sort().join('|')}`
 const effectKey = (c: Comparable) => (c.effects.length ? effectText(c) : null)
@@ -21,7 +27,7 @@ function fields(c: Comparable): Record<DiffField, string> {
   return {
     category: c.category ?? '',
     tiers: [0, 1].map((i) => clampTier(c.matTiers?.[i])).join(),
-    ingredients: (c.ingredients ?? []).map((i) => `${text(i.name)}:${i.qty}`).sort().join('|'),
+    ingredients: ingredientsKey(c.ingredients ?? []),
     duration: (c.duration ?? '').replace(/\s/g, ''),
     charges: String(c.charges ?? ''),
     level: (c.level ?? '').replace(/\s/g, ''),

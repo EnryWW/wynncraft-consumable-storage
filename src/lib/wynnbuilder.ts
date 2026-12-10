@@ -4,6 +4,7 @@
  * rồi tính hiệu ứng (có hiệu lực theo vị trí ingredient), charges, duration giống trang Crafter.
  * Dữ liệu nằm ở src/data/crafter.json (cập nhật bằng npm run update-crafter) và chỉ tải khi dùng lần đầu.
  * Link Crafter có mã hỏng / thiếu ký tự được báo riêng với chữ không phải link Crafter.
+ * Kết quả có slots: tên ingredient ở 6 ô theo đúng vị trí trên trang Crafter ('' là ô trống).
  */
 import type { Msg } from '../i18n/i18nContext'
 import type { ConsuType, Effect, Ingredient } from '../types'
@@ -173,6 +174,7 @@ function craft(hash: string, d: Decoded, db: NonNullable<typeof data>): LinkDraf
     level: recipe.lvl.join('-'),
     matTiers: d.tiers,
     ingredients,
+    slots: slots.map((s) => s?.name ?? ''),
     effects,
     charges,
     duration: duration.join('-'),

@@ -444,6 +444,7 @@ export default function App() {
         onClear={() => app.craftClear(speed)}
         last={profile.lastCraft ?? null}
         onSnapshot={() => app.craftSnapshot(speed)}
+        onCopyHash={copyHash}
         onRestore={() => {
           if (profile.lastCraft) setSpeed(profile.lastCraft.speed)
           app.craftRestore(speed)

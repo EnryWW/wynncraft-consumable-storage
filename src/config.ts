@@ -10,6 +10,7 @@ import type { CategoryId, ConsuType, Effect, Material, ProfKind, ProfSection } f
 export const CONFIG = {
   storageKey: 'wynn-consu-v2',
   craftSortKey: 'wynn-consu-craft-sort',
+  craftPickerKey: 'wynn-consu-craft-picker',
   sortKey: 'wynn-consu-sort',
   speedFactor: 0.5,
   round: Math.floor,

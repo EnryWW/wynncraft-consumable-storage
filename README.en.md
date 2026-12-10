@@ -287,6 +287,11 @@ The site ships with a **database** of commonly used consu (Raid, Prof, Annihilat
   [category](#category), then fill in:
   - **Materials:** click a star to set each material's tier.
   - **Ingredients:** amount and name. Click **+ Ingredient** to add a row, **✕** to remove one.
+  - **Ingredient positions:** 6 slots in 3 rows × 2 columns as on the Crafter page (Ing 1 left, Ing 2 right…); pick an ingredient
+    from the list for each slot. **Fill from the ingredient list** fills them in order so you can rearrange; **Clear positions** removes them.
+    Positions are only saved when names and amounts match the ingredient list (the site warns you right away otherwise).
+    Consu added from a link, or an image with a matching hash, get their **positions filled automatically**; older consu with a hash
+    (including those from the database) are filled when the site opens. Only names and positions are stored, not effectiveness %.
   - **Effects:** stat name, min, max. For percentage stats add `%` at the end of the name,
     e.g. `Fire Damage %` with min `20` and max `25`. The card shows **20% … 25%**.
   - **Duration** is in **seconds** (`810-816`) or **minutes:seconds** (`13:30-13:36`). The card shows **13:30–13:36**.
@@ -338,6 +343,8 @@ Your choice is remembered next time.
 
 ### Choosing consu (left column)
 
+- Click **←** in the column title to **hide** this column once you are done choosing (the Selected column takes the full width);
+  click **→** to show it again. Your choice is remembered.
 - Each row shows: name · 🧩 ingredients · 📦 materials · ⏱ duration · 🔋 charges.
 - **Click a row** to add 1 craft. Click again to add more. The box on the right of the row shows the count (e.g. `×7`).
 - Type in **🔍 Search consu** to filter by name, ingredient or category name, then press **Enter** to add the first result.
@@ -348,6 +355,12 @@ Your choice is remembered next time.
 
 ### Selected (right column)
 
+- **Hover** over a selected consu (keyboard: Tab to it) to see its **effects** and **recipe for 1 craft**
+  (materials with tiers, ingredients, hash). The panel does not show the category; with ⚡ Speed on, the materials are reduced too.
+- **Click the consu** (not the −, + or ✕ buttons or the number box; on a phone: tap; keyboard: Enter) to open the **Recipe** dialog:
+  Crafting Materials with tiers and the **6 ingredient slots in their exact positions** as on the WynnBuilder Crafter page
+  (3 rows × 2 columns: Ing 1 left, Ing 2 right…; empty slots show —), effects, the hash (click to copy) and an **Open in WynnBuilder** button.
+  Some recipes only give the right effects with each ingredient in the right slot, so follow this layout when crafting in game.
 - **− / number / +**: change the number of crafts. You can also type the number directly.
 - **Charges you get**, for example:
 
@@ -555,6 +568,9 @@ src/
     ImageGuide.tsx       The "What makes a good image?" guide (example image public/ocr-example.png)
     ProfSections.tsx     Prof details: type → Gathering Speed / Gathering XP
     IngredientRow.tsx    Ingredient row on a card + drop-location popup on hover
+    HoverTip.tsx         Row with an info panel on hover / tap (used for ingredients and Craft consu)
+    ConsuTip.tsx         Content of the Craft consu panel: effects + recipe
+    RecipeDialog.tsx     Recipe dialog: materials + the 6 ingredient slots in position
     CraftDialog.tsx      Craft dialog
     Bits.tsx             Small pieces: stars, star picker, stack amounts, element labels…
     Modal.tsx            Dialog frame
