@@ -1,25 +1,33 @@
-// Toàn bộ dữ liệu + các thao tác; mọi thay đổi tự lưu vào localStorage
+/*
+ * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu,
+ * danh sách Craft, nhập file (gộp theo tên profile). Mọi thay đổi tự lưu vào localStorage.
+ */
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useToast } from '../components/toastContext'
+import { useI18n, type Msg } from '../i18n/i18nContext'
 import { uniqueId } from '../lib/format'
 import { loadData, mergeConsumables, newProfile, saveData, type Imported } from '../lib/storage'
 import type { AppData, Consu, Profile } from '../types'
 
 export function useAppData() {
   const [data, setData] = useState<AppData>(loadData)
+  const toast = useToast()
+  const { t } = useI18n()
 
-  useEffect(() => saveData(data), [data])
+  useEffect(() => {
+    const err = saveData(data)
+    if (err) toast(t('toast.storageFail', { msg: err }), { ms: 5000 })
+  }, [data, toast, t])
 
   const profile = useMemo(
     () => data.profiles.find((p) => p.id === data.currentId) ?? data.profiles[0],
     [data],
   )
 
-  // Sửa profile đang mở
   const updateProfile = useCallback((fn: (p: Profile) => Profile) => {
     setData((d) => ({ ...d, profiles: d.profiles.map((p) => (p.id === d.currentId ? fn(p) : p)) }))
   }, [])
 
-  /* ---------- Profile ---------- */
   const selectProfile = (id: string) => setData((d) => ({ ...d, currentId: id }))
 
   const createProfile = (name: string) =>
@@ -30,15 +38,13 @@ export function useAppData() {
 
   const renameProfile = (name: string) => updateProfile((p) => ({ ...p, name }))
 
-  const deleteProfile = () =>
+  const deleteProfile = (defaultName: string) =>
     setData((d) => {
       const rest = d.profiles.filter((p) => p.id !== d.currentId)
-      const profiles = rest.length ? rest : [newProfile('Mặc định')]
+      const profiles = rest.length ? rest : [newProfile(defaultName)]
       return { ...d, currentId: profiles[0].id, profiles }
     })
 
-  /* ---------- Consu ---------- */
-  // Lưu consu: có id → sửa, chưa có → thêm mới
   const saveConsu = (c: Omit<Consu, 'id'> & { id?: string }) =>
     updateProfile((p) => {
       if (c.id && p.consumables.some((x) => x.id === c.id)) {
@@ -55,7 +61,6 @@ export function useAppData() {
       craft: p.craft.filter((r) => r.id !== id),
     }))
 
-  /* ---------- Craft ---------- */
   const craftAdd = (id: string, n = 1) =>
     updateProfile((p) => {
       const row = p.craft.find((r) => r.id === id)
@@ -72,19 +77,13 @@ export function useAppData() {
   const craftRemove = (id: string) => updateProfile((p) => ({ ...p, craft: p.craft.filter((r) => r.id !== id) }))
   const craftClear = () => updateProfile((p) => ({ ...p, craft: [] }))
 
-  /* ---------- Nhập file ----------
-   * File có tên profile → gộp vào profile trùng tên (không phân biệt hoa thường),
-   *                        chưa có thì tạo profile mới.
-   * File không có tên (chỉ là danh sách consu) → gộp vào profile đang mở.
-   * Gộp: consu trùng id thì ghi đè, consu mới thì thêm. Trả về câu thông báo. */
-  const applyImport = (imp: Imported): string => {
+  const applyImport = (imp: Imported): Msg => {
     if (imp.kind === 'consumables' && !imp.name) {
       updateProfile((p) => ({ ...p, consumables: mergeConsumables(p.consumables, imp.consumables) }))
-      return `Đã nhập ${imp.consumables.length} consu vào "${profile.name}"`
+      return { key: 'import.intoCurrent', params: { n: imp.consumables.length, name: profile.name } }
     }
     const incoming = imp.kind === 'backup' ? imp.profiles : [newProfile(imp.name, imp.consumables)]
     const key = (name: string) => name.trim().toLowerCase()
-    // Tính kết quả từ dữ liệu hiện tại trước, rồi mới cập nhật state
     let profiles = [...data.profiles]
     let currentId = data.currentId
     let created = 0
@@ -106,9 +105,9 @@ export function useAppData() {
 
     const n = incoming.reduce((sum, p) => sum + p.consumables.length, 0)
     if (incoming.length === 1) {
-      return `Đã nhập ${n} consu vào profile "${incoming[0].name}"${created ? ' (profile mới)' : ''}`
+      return { key: created ? 'import.intoNewProfile' : 'import.intoProfile', params: { n, name: incoming[0].name } }
     }
-    return `Đã nhập ${incoming.length} profile (${n} consu), trong đó ${created} profile mới`
+    return { key: 'import.many', params: { p: incoming.length, n, c: created } }
   }
 
   return {

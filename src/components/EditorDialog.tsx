@@ -1,7 +1,12 @@
-// Form thêm / sửa consu (cũng dùng để kiểm tra dữ liệu đọc từ ảnh)
+/*
+ * Form thêm / sửa consu, cũng dùng để kiểm tra dữ liệu đọc từ ảnh (hiện ảnh, cảnh báo, chữ đọc được).
+ * Có id là sửa, không có id là thêm mới; materials hiện theo loại, không sửa được; category chọn từ danh sách có sẵn,
+ * chọn Prof Consumables thì có thêm mục Gathering Speed / Gathering XP (tự chọn sẵn theo hiệu ứng).
+ */
 import { useState, type FormEvent } from 'react'
-import { MATERIALS, TYPES, TYPE_KEYS } from '../config'
-import type { Consu, ConsuType } from '../types'
+import { CATEGORIES, guessProfKind, MATERIALS, PROF_KINDS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
+import { useI18n, type Msg } from '../i18n/i18nContext'
+import type { CategoryId, Consu, ConsuType, ProfKind } from '../types'
 import { Modal } from './Modal'
 import { Stars } from './Bits'
 
@@ -9,27 +14,29 @@ export type ConsuInput = Omit<Consu, 'id'> & { id?: string }
 export interface OcrInfo {
   image: string
   text: string
-  warnings: string[]
+  warnings: Msg[]
 }
 
 interface Props {
   open: boolean
-  initial: Partial<Consu> | null // có id → đang sửa; không id → thêm mới
+  initial: Partial<Consu> | null
   ocr?: OcrInfo
   onSave: (c: ConsuInput) => void
   onClose: () => void
 }
 
-// Ô nhập dạng chữ để gõ thoải mái, lưu mới đổi sang số
 type IngRow = { qty: string; name: string }
 type EffRow = { stat: string; min: string; max: string }
 const s = (v: unknown) => (v == null ? '' : String(v))
 const n = (v: string, def = 0) => (v.trim() === '' || isNaN(Number(v)) ? def : Number(v))
 
 export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
+  const { t } = useI18n()
   const c = initial ?? {}
   const [name, setName] = useState(s(c.name))
   const [type, setType] = useState<ConsuType>(c.type || 'potion')
+  const [category, setCategory] = useState<CategoryId | ''>(c.category ?? '')
+  const [profKind, setProfKind] = useState<ProfKind>(c.profKind ?? guessProfKind(c.effects ?? []) ?? 'speed')
   const [level, setLevel] = useState(s(c.level ?? '117-119'))
   const [charges, setCharges] = useState(s(c.charges ?? 3))
   const [duration, setDuration] = useState(s(c.duration))
@@ -48,6 +55,8 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
       id: c.id,
       name: name.trim(),
       type,
+      category: category || null,
+      profKind: category === 'prof' ? profKind : null,
       level: level.trim(),
       charges: charges.trim() === '' ? null : n(charges),
       duration: duration.trim(),
@@ -58,11 +67,10 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
     })
   }
 
-  // Sửa 1 ô trong danh sách dòng
   const edit = <T,>(list: T[], set: (l: T[]) => void, i: number, patch: Partial<T>) =>
     set(list.map((row, k) => (k === i ? { ...row, ...patch } : row)))
 
-  const title = c.id ? `Sửa: ${c.name}` : ocr ? 'Kiểm tra dữ liệu từ ảnh' : 'Thêm consu'
+  const title = c.id ? t('editor.titleEdit', { name: c.name ?? '' }) : ocr ? t('editor.titleOcr') : t('editor.titleAdd')
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -71,19 +79,17 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
 
         {ocr && (
           <div className="ocr-box">
-            <img src={ocr.image} alt="Ảnh vừa đọc" />
+            <img src={ocr.image} alt={t('editor.ocrAlt')} />
             <ul className="ocr-warn">
               {ocr.warnings.length ? (
-                ocr.warnings.map((w) => <li key={w}>⚠️ {w}</li>)
+                ocr.warnings.map((w) => <li key={w.key}>⚠️ {t(w.key, w.params)}</li>)
               ) : (
-                <li className="ok">✅ Ảnh hợp lệ, đã đọc đủ thông tin.</li>
+                <li className="ok">{t('editor.ocrOk')}</li>
               )}
             </ul>
-            <p>
-              Dữ liệu được đọc tự động, hãy so lại với ảnh (nhất là <b>tên ingredient</b> và <b>hash</b>) rồi đặt tên.
-            </p>
+            <p>{t('editor.ocrHint')}</p>
             <details>
-              <summary>Chữ đọc được từ ảnh</summary>
+              <summary>{t('editor.ocrText')}</summary>
               <pre>{ocr.text}</pre>
             </details>
           </div>
@@ -91,10 +97,10 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
 
         <div className="form-grid">
           <label>
-            Tên <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Def/Agi" autoFocus={!!ocr} />
+            {t('field.name')} <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Def/Agi" autoFocus={!!ocr} />
           </label>
           <label>
-            Loại
+            {t('field.type')}
             <select value={type} onChange={(e) => setType(e.target.value as ConsuType)}>
               {TYPE_KEYS.map((k) => (
                 <option key={k} value={k}>
@@ -104,22 +110,57 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             </select>
           </label>
           <label>
-            Level <input value={level} onChange={(e) => setLevel(e.target.value)} placeholder="117-119" />
+            {t('field.category')}
+            <select
+              value={category}
+              onChange={(e) => {
+                const next = e.target.value as CategoryId | ''
+                setCategory(next)
+                if (next === 'prof') {
+                  const effects = effs.map((x) => ({ stat: x.stat, min: 0, max: 0 }))
+                  setProfKind(guessProfKind(effects) ?? profKind)
+                }
+              }}
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.icon} {cat.name}
+                </option>
+              ))}
+              <option value="">
+                {UNCATEGORIZED.icon} {UNCATEGORIZED.name}
+              </option>
+            </select>
+          </label>
+          {category === 'prof' && (
+            <label>
+              {t('field.profKind')}
+              <select value={profKind} onChange={(e) => setProfKind(e.target.value as ProfKind)}>
+                {PROF_KINDS.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.icon} {k.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            {t('field.level')} <input value={level} onChange={(e) => setLevel(e.target.value)} placeholder="117-119" />
           </label>
           <label>
-            Charges <input type="number" min={0} value={charges} onChange={(e) => setCharges(e.target.value)} placeholder="3" />
+            {t('field.charges')} <input type="number" min={0} value={charges} onChange={(e) => setCharges(e.target.value)} placeholder="3" />
           </label>
           <label>
-            Duration (giây) <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="810-816" />
+            {t('field.duration')} <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="810-816" />
           </label>
           <label>
-            Hash <input value={hash} onChange={(e) => setHash(e.target.value)} placeholder="CR-..." />
+            {t('field.hash')} <input value={hash} onChange={(e) => setHash(e.target.value)} placeholder="CR-..." />
           </label>
         </div>
 
         <fieldset>
           <legend>
-            Materials <small className="muted">(cố định theo loại)</small>
+            {t('editor.materials')} <small className="muted">{t('editor.materialsFixed')}</small>
           </legend>
           <ul className="plain">
             {MATERIALS[type].map((m) => (
@@ -131,45 +172,45 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
         </fieldset>
 
         <fieldset>
-          <legend>Ingredients</legend>
+          <legend>{t('editor.ingredients')}</legend>
           <div className="rows">
             {ings.map((row, i) => (
               <div className="row" key={i}>
-                <input type="number" placeholder="SL" value={row.qty} onChange={(e) => edit(ings, setIngs, i, { qty: e.target.value })} />
+                <input type="number" placeholder={t('editor.qty')} value={row.qty} onChange={(e) => edit(ings, setIngs, i, { qty: e.target.value })} />
                 <input className="grow" placeholder="Rock-Hard Beak" value={row.name} onChange={(e) => edit(ings, setIngs, i, { name: e.target.value })} />
-                <button type="button" className="icon-btn" title="Xoá dòng" onClick={() => setIngs(ings.filter((_, k) => k !== i))}>✕</button>
+                <button type="button" className="icon-btn" title={t('editor.removeRow')} onClick={() => setIngs(ings.filter((_, k) => k !== i))}>✕</button>
               </div>
             ))}
           </div>
           <button type="button" className="btn small" onClick={() => setIngs([...ings, { qty: '', name: '' }])}>
-            + Ingredient
+            {t('editor.addIng')}
           </button>
         </fieldset>
 
         <fieldset>
-          <legend>Hiệu ứng</legend>
+          <legend>{t('editor.effects')}</legend>
           <div className="rows">
             {effs.map((row, i) => (
               <div className="row" key={i}>
-                <input className="grow" placeholder="Stat (Defense, Fire Damage %…)" value={row.stat} onChange={(e) => edit(effs, setEffs, i, { stat: e.target.value })} />
+                <input className="grow" placeholder={t('editor.statPh')} value={row.stat} onChange={(e) => edit(effs, setEffs, i, { stat: e.target.value })} />
                 <input type="number" step="any" placeholder="min" value={row.min} onChange={(e) => edit(effs, setEffs, i, { min: e.target.value })} />
                 <input type="number" step="any" placeholder="max" value={row.max} onChange={(e) => edit(effs, setEffs, i, { max: e.target.value })} />
-                <button type="button" className="icon-btn" title="Xoá dòng" onClick={() => setEffs(effs.filter((_, k) => k !== i))}>✕</button>
+                <button type="button" className="icon-btn" title={t('editor.removeRow')} onClick={() => setEffs(effs.filter((_, k) => k !== i))}>✕</button>
               </div>
             ))}
           </div>
           <button type="button" className="btn small" onClick={() => setEffs([...effs, { stat: '', min: '', max: '' }])}>
-            + Hiệu ứng
+            {t('editor.addEff')}
           </button>
         </fieldset>
 
         <label>
-          Ghi chú <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+          {t('field.note')} <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
 
         <menu>
-          <button type="button" className="btn" onClick={onClose}>Huỷ</button>
-          <button type="submit" className="btn primary">Lưu</button>
+          <button type="button" className="btn" onClick={onClose}>{t('editor.cancel')}</button>
+          <button type="submit" className="btn primary">{t('editor.save')}</button>
         </menu>
       </form>
     </Modal>

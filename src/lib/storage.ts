@@ -1,28 +1,33 @@
-// Lưu / đọc dữ liệu trong localStorage của trình duyệt + nhập file JSON
-import { CONFIG, TYPE_KEYS } from '../config'
+/*
+ * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ).
+ * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
+ * danh sách consu, data.js cũ) và gộp consu theo id. Lỗi ném ra là mã thông báo để giao diện dịch.
+ */
+import { CATEGORIES, CONFIG, guessProfKind, PROF_KINDS, TYPE_KEYS } from '../config'
 import seed from '../data/seed.json'
-import type { AppData, Consu, ConsuType, CraftRow, Profile } from '../types'
+import type { AppData, CategoryId, Consu, ConsuType, CraftRow, Profile, ProfKind } from '../types'
 import { uniqueId } from './format'
 
-/* ---------- Chuẩn hoá dữ liệu (file nhập vào có thể thiếu / sai kiểu) ---------- */
 type Raw = Record<string, unknown>
 const str = (v: unknown) => (v == null ? '' : String(v))
 const num = (v: unknown, def = 0) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : def)
 const arr = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : [])
 
 export function normalizeConsu(r: Raw): Consu {
+  const category = CATEGORIES.some((c) => c.id === r.category) ? (r.category as CategoryId) : null
   const type = (TYPE_KEYS as string[]).includes(str(r.type)) ? (str(r.type) as ConsuType) : 'potion'
-  return {
+  const consu: Consu = {
     id: str(r.id),
     name: str(r.name) || 'Chưa đặt tên',
     type,
+    category,
+    profKind: null,
     level: str(r.level),
     ingredients: arr(r.ingredients)
       .map((i) => ({ name: str(i.name), qty: num(i.qty, 1) }))
       .filter((i) => i.name),
     effects: arr(r.effects)
       .map((e) => {
-        // Bản cũ có trường "unit" riêng → gộp vào tên stat
         let stat = str(e.stat)
         const unit = str(e.unit)
         if (unit && !stat.endsWith(unit)) stat += ` ${unit}`
@@ -34,9 +39,13 @@ export function normalizeConsu(r: Raw): Consu {
     hash: str(r.hash),
     note: str(r.note),
   }
+  if (category === 'prof') {
+    const kind = PROF_KINDS.some((k) => k.id === r.profKind) ? (r.profKind as ProfKind) : null
+    consu.profKind = kind ?? guessProfKind(consu.effects) ?? 'speed'
+  }
+  return consu
 }
 
-// Gán id cho consu chưa có / bị trùng
 function withIds(list: Consu[], taken: string[] = []): Consu[] {
   const ids = [...taken]
   return list.map((c) => {
@@ -56,7 +65,6 @@ export function newProfile(name: string, consumables: Consu[] = [], taken: strin
   return { id: uniqueId(name, taken), name, consumables: withIds(consumables), craft: [] }
 }
 
-/* ---------- Đọc / ghi ---------- */
 function seedData(): AppData {
   const p = newProfile(seed.name, seed.consumables.map((c) => normalizeConsu(c as Raw)))
   return { version: 2, currentId: p.id, profiles: [p] }
@@ -79,21 +87,20 @@ export function loadData(): AppData {
       }
     }
   } catch {
-    /* dữ liệu hỏng → dùng dữ liệu mẫu */
+    return migrateV1() ?? seedData()
   }
   return migrateV1() ?? seedData()
 }
 
-export function saveData(data: AppData) {
+export function saveData(data: AppData): string | null {
   try {
     localStorage.setItem(CONFIG.storageKey, JSON.stringify(data))
+    return null
   } catch (e) {
-    alert('Không lưu được vào trình duyệt: ' + (e as Error).message)
+    return (e as Error).message
   }
 }
 
-/* Bản HTML cũ (trước React) lưu: "wynn-consumables-v1" = { items, deleted } (+ "-craft")
- * → gộp với Def/Agi mặc định thành profile "Mặc định", 1 lần. */
 function migrateV1(): AppData | null {
   const OLD = 'wynn-consumables-v1'
   const raw = localStorage.getItem(OLD)
@@ -115,18 +122,12 @@ function migrateV1(): AppData | null {
   }
 }
 
-/* ---------- Nhập file JSON ----------
- * Nhận 3 dạng:
- *   - bản sao lưu toàn bộ: { "version": 2, "profiles": [...] }
- *   - 1 profile:           { "name": "...", "consumables": [...] }   (cả data.js bản cũ)
- *   - danh sách consu:     [ {...}, {...} ]
- */
 export type Imported = { kind: 'backup'; profiles: Profile[] } | { kind: 'consumables'; name: string; consumables: Consu[] }
 
 export function parseImport(text: string): Imported {
   const start = Math.min(...['{', '['].map((c) => text.indexOf(c)).filter((i) => i >= 0))
   const end = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'))
-  if (!Number.isFinite(start) || end < start) throw new Error('File không có dữ liệu JSON')
+  if (!Number.isFinite(start) || end < start) throw new Error('importErr.noJson')
   const json = JSON.parse(text.slice(start, end + 1)) as unknown
 
   if (Array.isArray(json)) return { kind: 'consumables', name: '', consumables: json.map((c) => normalizeConsu(c as Raw)) }
@@ -144,10 +145,9 @@ export function parseImport(text: string): Imported {
   if (Array.isArray(obj.consumables)) {
     return { kind: 'consumables', name: str(obj.name), consumables: arr(obj.consumables).map(normalizeConsu) }
   }
-  throw new Error('Không nhận ra định dạng file (cần có "consumables" hoặc "profiles")')
+  throw new Error('importErr.format')
 }
 
-// Gộp consu nhập vào danh sách sẵn có: trùng id → ghi đè, mới → thêm
 export function mergeConsumables(current: Consu[], incoming: Consu[]): Consu[] {
   const out = [...current]
   for (const c of incoming) {

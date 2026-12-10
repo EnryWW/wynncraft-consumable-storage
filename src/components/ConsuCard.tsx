@@ -1,34 +1,38 @@
-// Thẻ hiển thị 1 consu
+/*
+ * Thẻ hiển thị 1 consu: loại, level, nút craft / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
+ * materials, ingredients, ghi chú, charges, thời gian và hash bấm để copy.
+ */
 import { MATERIALS, TYPES } from '../config'
-import { fmtDuration, matPerCraft, splitStat } from '../lib/format'
+import { useI18n } from '../i18n/i18nContext'
+import { fmtDuration, splitStat } from '../lib/format'
 import type { Consu, Effect } from '../types'
 import { Breakable, ItemRow, Stars, StatLabel } from './Bits'
 
 interface Props {
   consu: Consu
-  speed: boolean
   onCraft: () => void
   onEdit: () => void
   onDelete: () => void
   onCopyHash: () => void
 }
 
-export function ConsuCard({ consu: c, speed, onCraft, onEdit, onDelete, onCopyHash }: Props) {
-  const t = TYPES[c.type]
+export function ConsuCard({ consu: c, onCraft, onEdit, onDelete, onCopyHash }: Props) {
+  const { t } = useI18n()
+  const type = TYPES[c.type]
   return (
     <article className={`card t-${c.type}`}>
       <header className="card-head">
         <div className="card-top">
-          <span className="badge">{t.label}</span>
+          <span className="badge">{type.label}</span>
           <span className="lv">Lv {c.level || '?'}</span>
           <div className="card-actions">
-            <button className="icon-btn" title="Thêm 1 vào Craft" onClick={onCraft}>🛠</button>
-            <button className="icon-btn" title="Sửa" onClick={onEdit}>✏️</button>
-            <button className="icon-btn" title="Xoá" onClick={onDelete}>🗑️</button>
+            <button className="icon-btn" title={t('card.addCraft')} onClick={onCraft}>🛠</button>
+            <button className="icon-btn" title={t('card.edit')} onClick={onEdit}>✏️</button>
+            <button className="icon-btn" title={t('card.delete')} onClick={onDelete}>🗑️</button>
           </div>
         </div>
         <div className="card-name">
-          <div className="card-icon">{t.icon}</div>
+          <div className="card-icon">{type.icon}</div>
           <h3 title={c.name}>
             <Breakable text={c.name} />
           </h3>
@@ -45,15 +49,17 @@ export function ConsuCard({ consu: c, speed, onCraft, onEdit, onDelete, onCopyHa
 
       <div className="recipe">
         <section>
-          <h4>Materials {speed && <span className="speed-tag">⚡ ½</span>}</h4>
+          <h4>
+            {t('card.materials')}
+          </h4>
           <ul className="item-list">
             {MATERIALS[c.type].map((m) => (
-              <ItemRow key={m.name} name={m.name} qty={matPerCraft(m.qty, speed)} extra={<Stars tier={m.tier} />} />
+              <ItemRow key={m.name} name={m.name} qty={m.qty} extra={<Stars tier={m.tier} />} />
             ))}
           </ul>
         </section>
         <section>
-          <h4>Ingredients</h4>
+          <h4>{t('card.ingredients')}</h4>
           <ul className="item-list">
             {c.ingredients.length ? (
               c.ingredients.map((i) => <ItemRow key={i.name} name={i.name} qty={i.qty} />)
@@ -67,10 +73,10 @@ export function ConsuCard({ consu: c, speed, onCraft, onEdit, onDelete, onCopyHa
       {c.note && <p className="note">{c.note}</p>}
 
       <footer className="card-foot">
-        <span title="Số lần dùng của 1 consu">🔋 {c.charges ?? '?'} charges</span>
-        <span title={`${c.duration} giây`}>⏱ {fmtDuration(c.duration)}</span>
+        <span title={t('card.chargesTitle')}>🔋 {t('card.charges', { n: c.charges ?? '?' })}</span>
+        <span title={t('card.durationTitle', { d: c.duration })}>⏱ {fmtDuration(c.duration)}</span>
         {c.hash && (
-          <button className="hash" title="Bấm để copy hash" onClick={onCopyHash}>
+          <button className="hash" title={t('card.copyHash')} onClick={onCopyHash}>
             📋 {c.hash}
           </button>
         )}
@@ -79,7 +85,6 @@ export function ConsuCard({ consu: c, speed, onCraft, onEdit, onDelete, onCopyHa
   )
 }
 
-// Giống WynnBuilder: không ghi dấu "+", số âm có "-" (màu xanh/đỏ phân biệt)
 function EffectRow({ effect: e }: { effect: Effect }) {
   const { name, unit } = splitStat(e.stat)
   const cls = (v: number) => (v < 0 ? 'neg' : 'pos')

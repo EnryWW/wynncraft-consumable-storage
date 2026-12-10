@@ -1,18 +1,12 @@
-/* ==========================================================
- *  ocr.ts — "Thêm bằng ảnh"
- *  Đọc ảnh chụp trang Crafter của WynnBuilder bằng Tesseract.js
- *  (chạy ngay trong trình duyệt; thư viện chỉ tải khi dùng lần đầu).
- *
- *  readImage(file, onProgress, knownNames) → { draft, text, check }
- *
- *  Các bước:
- *    1. findColumns    – tách ảnh theo các panel (cột) của trang
- *    2. findBoxColumns – trong cột Recipe Stats, tách 2 cột khung ingredient
- *    3. parse          – lấy dữ liệu từ chữ (sửa regex ở đây nếu cần)
- *    4. validate       – kiểm tra ảnh có đúng trang Crafter không
- * ========================================================== */
+/*
+ * Đọc ảnh chụp trang Crafter của WynnBuilder bằng Tesseract.js (thư viện chỉ tải khi dùng lần đầu).
+ * Tách ảnh theo cột panel, tách 2 cột khung ingredient trong Recipe Stats, đọc chữ từng phần rồi lấy ra loại, level,
+ * ingredients (gộp tên trùng), hiệu ứng (bỏ ký tự rác của icon, ghép dòng bị xuống dòng), charges, duration, hash.
+ * Cuối cùng kiểm tra ảnh có đúng trang Crafter không; lỗi và cảnh báo trả về dạng mã để giao diện dịch.
+ */
 import type { Worker } from 'tesseract.js'
 import { MATERIALS, TYPES, TYPE_KEYS } from '../config'
+import type { Msg } from '../i18n/i18nContext'
 import type { ConsuType, Effect, Ingredient } from '../types'
 
 export interface Draft {
@@ -26,7 +20,7 @@ export interface Draft {
   hash: string
   note: string
 }
-export type Check = { ok: true; warnings: string[] } | { ok: false; error: string }
+export type Check = { ok: true; warnings: Msg[] } | { ok: false; error: Msg }
 export interface OcrResult {
   draft: Draft
   text: string
@@ -46,8 +40,7 @@ interface ParseInfo {
 type Pixels = { px: Uint8ClampedArray; W: number; H: number }
 type Range = [number, number]
 
-const SCALE = 2 // phóng to ảnh trước khi đọc (chữ nhỏ đọc chuẩn hơn)
-// Dấu "[100%]" ở cuối mỗi khung ingredient (OCR có thể đọc thành "(100%]", "100%)")
+const SCALE = 2
 const BOX_MARK = /[[(]?\s*\d{2,3}\s*%\s*[\])]/g
 
 let worker: Worker | null = null
@@ -61,7 +54,6 @@ async function getWorker(): Promise<Worker> {
   return worker
 }
 
-/* ---------- Đọc ảnh ---------- */
 export async function readImage(
   file: Blob,
   progress?: (m: OcrProgress) => void,
@@ -77,7 +69,6 @@ export async function readImage(
   for (const col of findColumns(pix)) {
     const text = await recognize(w, img, col)
     texts.push(text)
-    // Cột có ≥ 2 dấu "[100%]" là cột Recipe Stats → đọc riêng từng cột khung
     if ((text.match(BOX_MARK) ?? []).length >= 2) {
       const boxes = findBoxColumns(pix, col)
       for (const run of boxes?.runs ?? []) boxTexts.push(await recognize(w, img, run, boxes!.y0))
@@ -105,7 +96,6 @@ function pixels(img: ImageBitmap): Pixels {
   return { px: ctx.getImageData(0, 0, W, H).data, W, H }
 }
 
-// [true,true,false,true] → các đoạn liên tiếp true: [[0,2],[3,4]]
 function runs(flags: boolean[]): Range[] {
   const out: Range[] = []
   let start: number | null = null
@@ -119,9 +109,6 @@ function runs(flags: boolean[]): Range[] {
   return out
 }
 
-/* 1. Tách cột: khe dọc gần như toàn màu nền trang.
- * Ảnh chụp đầy đủ có 4 cột (Ing lẻ | Ing chẵn | Recipe Stats | kết quả).
- * Không tách được (ảnh cắt nhỏ) → trả về nguyên ảnh. */
 function findColumns({ px, W, H }: Pixels): Range[] {
   const at = (x: number, y: number) => (y * W + x) * 4
   const tally = new Map<string, number>()
@@ -147,8 +134,6 @@ function findColumns({ px, W, H }: Pixels): Range[] {
   return ok ? cols : [[0, W]]
 }
 
-/* 2. Trong cột Recipe Stats: tìm hàng bắt đầu có khung (viền ngang dài),
- * rồi tách các cột khung — mỗi khung có viền nên là 1 dải "có nét" liền. */
 function findBoxColumns({ px, W, H }: Pixels, [x0, x1]: Range): { y0: number; runs: Range[] } | null {
   const ink = (x: number, y: number) => {
     const i = (y * W + x) * 4
@@ -174,7 +159,6 @@ function findBoxColumns({ px, W, H }: Pixels, [x0, x1]: Range): { y0: number; ru
   return cols.length ? { y0, runs: cols } : null
 }
 
-/* Cắt vùng, phóng to, chữ màu (trắng/xanh/đỏ) → chữ đen trên nền trắng */
 function prepare(img: ImageBitmap, [x0, x1]: Range, y0 = 0): HTMLCanvasElement {
   const pad = 20
   const w = x1 - x0
@@ -195,7 +179,6 @@ function prepare(img: ImageBitmap, [x0, x1]: Range, y0 = 0): HTMLCanvasElement {
   return canvas
 }
 
-/* ---------- 3. Tách dữ liệu từ chữ ---------- */
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const toNum = (s: string) => Number(s.replace(/,/g, ''))
 
@@ -203,7 +186,6 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
   const text = raw.replace(/[—–−~]/g, '-')
   const flat = text.replace(/\s+/g, ' ')
 
-  // Loại: "Type: Food" / "Crafted food" / suy ra từ materials
   let type = ((text.match(/Type\W*(Food|Potion|Scroll)/i) ?? text.match(/Crafted\s+(food|potion|scroll)/i))?.[1]?.toLowerCase() ??
     '') as ConsuType | ''
   const info: ParseInfo = {
@@ -218,7 +200,6 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
 
   const level = (flat.match(/Level Min\W*(\d+\s*-\s*\d+)/i) ?? flat.match(/Lv\W*(\d+\s*-\s*\d+)/i))?.[1]?.replace(/\s/g, '') ?? ''
 
-  // Ingredients: ưu tiên khung Recipe Stats (tên đầy đủ); không có thì dùng ô Ing 1-6
   let slots = boxSlots(boxTexts)
   if (!slots.length) {
     info.ingSource = 'fields'
@@ -237,7 +218,6 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
   info.chargesRead = !!charges
   const dur = flat.match(/Duration\W*(\d+)\s*-\s*(\d+)/i)
 
-  // Hash: trang có 2 chỗ ghi hash (link trên cùng bị xuống dòng + dòng dưới) → lấy bản xuất hiện nhiều nhất
   const joined = text.replace(/(CR-[A-Za-z0-9]+)\s*\n\s*([A-Za-z0-9]{2,8})\s*\n/g, '$1$2\n')
   const hashes = joined.match(/CR-[A-Za-z0-9]{10,}/g) ?? []
   const longest = Math.max(0, ...hashes.map((h) => h.length))
@@ -259,8 +239,6 @@ export function parse(raw: string, boxTexts: string[] = [], knownNames: string[]
   return { draft, info }
 }
 
-/* Mỗi khung ingredient kết thúc bằng "[100%]" → chữ giữa 2 dấu đó là 1 tên
- * (tên dài xuống dòng như "Oddly Untouched / Marshmallow" vẫn ghép đúng). */
 function boxSlots(boxTexts: string[]): string[] {
   const slots: string[] = []
   for (const t of boxTexts) {
@@ -272,10 +250,7 @@ function boxSlots(boxTexts: string[]): string[] {
   return slots
 }
 
-/* Hiệu ứng, mỗi dòng dạng: "10 Strength: 15", "-1008 Raw Health Regen: -756",
- * "20% ✹ Fire Damage %: 25%" (icon bị đọc thành ký tự rác → bỏ đi). */
 function parseEffects(text: string): Effect[] {
-  // "Thunder Damage 35%" + dòng sau chỉ có "%:" (bị xuống dòng) → ghép lại
   const lines: string[] = []
   for (const l of text.split('\n').map((s) => s.trim()).filter(Boolean)) {
     if (/^[%:\s]+$/.test(l) && lines.length) {
@@ -290,18 +265,17 @@ function parseEffects(text: string): Effect[] {
   for (const line of lines) {
     const m = line.match(re)
     if (!m) continue
-    const start = m[3].search(/[A-Z][A-Za-z]/) // bỏ ký tự rác (icon) phía trước
+    const start = m[3].search(/[A-Z][A-Za-z]/)
     if (start < 0) continue
     let stat = m[3].slice(start).replace(/\s+/g, ' ').replace(/\s*%$/, ' %').trim()
     if (/^(lv|type|hash|tier|ing)\b|level|charges|duration|^health$/i.test(stat)) continue
     const unit = m[2] || m[5]
-    if (unit && !stat.endsWith(unit)) stat += ` ${unit}` // "Mana Regen" + "/5s"
+    if (unit && !stat.endsWith(unit)) stat += ` ${unit}`
     if (!effects.some((e) => e.stat === stat)) effects.push({ stat, min: toNum(m[1]), max: toNum(m[4]) })
   }
   return effects
 }
 
-// Ô Ing có thể cắt chữ → nếu khớp phần cuối/đầu của tên đã lưu thì dùng tên đã lưu
 function knownName(name: string, knownNames: string[]): string {
   const n = name.toLowerCase()
   return (
@@ -311,7 +285,6 @@ function knownName(name: string, knownNames: string[]): string {
   )
 }
 
-// Bỏ ký tự rác OCR hay dính ở đầu/cuối tên
 function cleanName(s: string): string {
   return s
     .replace(/^[^A-Za-z]+/, '')
@@ -320,7 +293,6 @@ function cleanName(s: string): string {
     .trim()
 }
 
-/* ---------- 4. Xác thực ảnh ---------- */
 function validate(text: string, draft: Draft, info: ParseInfo): Check {
   const signals = [
     /Recipe Stats/i,
@@ -333,27 +305,24 @@ function validate(text: string, draft: Draft, info: ParseInfo): Check {
     /CR-[A-Za-z0-9]{6,}/,
     /\d{2,3}\s*%\s*[\])]/,
   ].filter((r) => r.test(text)).length
-  if (signals < 2) return { ok: false, error: 'Ảnh không giống trang Crafter của WynnBuilder.' }
-  if (!draft.ingredients.length && !draft.effects.length) {
-    return { ok: false, error: 'Ảnh là trang Crafter nhưng không có ingredient hay hiệu ứng nào.' }
-  }
+  if (signals < 2) return { ok: false, error: { key: 'ocr.notCrafter' } }
+  if (!draft.ingredients.length && !draft.effects.length) return { ok: false, error: { key: 'ocr.emptyRecipe' } }
 
   const label = (t: ConsuType) => TYPES[t].label
-  const warnings: string[] = []
-  if (!draft.type) warnings.push('Không đọc được loại consu, hãy chọn tay.')
+  const warnings: Msg[] = []
+  if (!draft.type) warnings.push({ key: 'ocrw.noType' })
   if (info.materialType && draft.type && info.materialType !== draft.type) {
-    warnings.push(`Materials trong ảnh là của ${label(info.materialType)} nhưng loại đọc được là ${label(draft.type)}.`)
+    warnings.push({ key: 'ocrw.typeMismatch', params: { mat: label(info.materialType), type: label(draft.type) } })
   } else if (info.materialsSeen && !info.materialType) {
-    warnings.push('Materials trong ảnh không khớp với materials cố định của web (khác level?).')
+    warnings.push({ key: 'ocrw.matUnknown' })
   }
   const n = draft.ingredients.reduce((s, i) => s + i.qty, 0)
-  if (!n) warnings.push('Không đọc được ingredient nào.')
-  else if (n > 6) warnings.push(`Đọc được ${n} ingredient (tối đa 6), hãy kiểm tra lại.`)
-  if (n && info.ingSource === 'fields')
-    warnings.push('Không thấy khung Recipe Stats, tên ingredient lấy từ ô Ing 1-6 nên có thể bị cắt chữ.')
-  if (!draft.effects.length) warnings.push('Không đọc được hiệu ứng nào.')
-  if (!info.chargesRead) warnings.push('Không đọc được charges (đang để 3).')
-  if (!draft.duration) warnings.push('Không đọc được duration.')
-  if (!draft.hash) warnings.push('Không đọc được hash.')
+  if (!n) warnings.push({ key: 'ocrw.noIng' })
+  else if (n > 6) warnings.push({ key: 'ocrw.tooManyIng', params: { n } })
+  if (n && info.ingSource === 'fields') warnings.push({ key: 'ocrw.fromFields' })
+  if (!draft.effects.length) warnings.push({ key: 'ocrw.noEffects' })
+  if (!info.chargesRead) warnings.push({ key: 'ocrw.noCharges' })
+  if (!draft.duration) warnings.push({ key: 'ocrw.noDuration' })
+  if (!draft.hash) warnings.push({ key: 'ocrw.noHash' })
   return { ok: true, warnings }
 }

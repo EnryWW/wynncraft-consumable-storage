@@ -1,5 +1,8 @@
-// Tính tổng nguyên liệu cho danh sách craft
+/*
+ * Tính tổng materials (có Speed), ingredients và charges cho danh sách Craft; tạo bản chữ để copy.
+ */
 import { CONFIG, MATERIALS } from '../config'
+import type { TFn } from '../i18n/i18nContext'
 import type { Consu, CraftRow } from '../types'
 import { matPerCraft, stackText } from './format'
 
@@ -35,19 +38,18 @@ export function craftTotals(craft: CraftRow[], consumables: Consu[], speed: bool
   return { rows, mats: [...mats.values()], ings: [...ings.values()], charges }
 }
 
-// Bản chữ để dán vào Discord / ghi chú
-export function craftText(t: Totals, speed: boolean): string {
+export function craftText(totals: Totals, speed: boolean, t: TFn): string {
   const raw = (n: number) => (n >= CONFIG.stackSize ? ` (${n})` : '')
   return [
     '🛠 Craft' + (speed ? ' (⚡ Speed)' : ''),
-    ...t.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${(consu.charges ?? 0) * count} charges`),
+    ...totals.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${(consu.charges ?? 0) * count} charges`),
     '',
     'Materials:',
-    ...t.mats.map((m) => `- ${stackText(m.qty)} ${m.name} [${m.tier}★]${raw(m.qty)}`),
+    ...totals.mats.map((m) => `- ${stackText(m.qty)} ${m.name} [${m.tier}★]${raw(m.qty)}`),
     '',
     'Ingredients:',
-    ...t.ings.map((i) => `- ${stackText(i.qty)} ${i.name}${raw(i.qty)}`),
+    ...totals.ings.map((i) => `- ${stackText(i.qty)} ${i.name}${raw(i.qty)}`),
     '',
-    `Tổng: ${t.charges} charges`,
+    t('craft.textTotal', { n: totals.charges }),
   ].join('\n')
 }

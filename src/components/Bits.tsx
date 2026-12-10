@@ -1,9 +1,11 @@
-// Các mảnh giao diện nhỏ dùng ở nhiều nơi
+/*
+ * Mảnh giao diện nhỏ dùng nhiều nơi: sao tier, số lượng theo stack, nhãn stat có màu nguyên tố,
+ * dòng nguyên liệu (tên trái, số lượng phải), tên dài được ngắt dòng sau dấu "/".
+ */
 import { Fragment, type ReactNode } from 'react'
 import { CONFIG, ELEMENTS } from '../config'
 import { toStacks } from '../lib/format'
 
-// [★☆☆]
 export function Stars({ tier = 1 }: { tier?: number }) {
   return (
     <span className="stars">
@@ -13,7 +15,6 @@ export function Stars({ tier = 1 }: { tier?: number }) {
   )
 }
 
-// 84 → [1stx] + 20
 export function StackQty({ n }: { n: number }) {
   const { stacks, rest } = toStacks(n)
   if (!stacks) return <b className="qty">{n}</b>
@@ -30,7 +31,6 @@ export function StackQty({ n }: { n: number }) {
   )
 }
 
-// "Fire Damage" → "✹ Fire" tô đỏ + " Damage"
 export function StatLabel({ name }: { name: string }) {
   const m = name.match(/\b(Fire|Water|Air|Thunder|Earth)\b/)
   if (!m || m.index === undefined) return <>{name}</>
@@ -46,7 +46,6 @@ export function StatLabel({ name }: { name: string }) {
   )
 }
 
-// 1 dòng nguyên liệu: tên (+ sao) bên trái, số lượng bên phải
 export function ItemRow({ name, qty, extra }: { name: string; qty: number; extra?: ReactNode }) {
   return (
     <li>
@@ -58,7 +57,6 @@ export function ItemRow({ name, qty, extra }: { name: string; qty: number; extra
   )
 }
 
-// Cho phép ngắt dòng sau dấu "/" trong tên dài: "Spell Damage/Raw Health Regen"
 export function Breakable({ text }: { text: string }) {
   const parts = text.split('/')
   return (

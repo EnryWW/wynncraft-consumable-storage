@@ -1,11 +1,15 @@
-// Kiểu dữ liệu dùng chung cho cả web
-
+/*
+ * Kiểu dữ liệu dùng chung: Material (tier = số sao 1-3), Ingredient, Effect (stat % ghi "%" cuối tên),
+ * Consu (category = null là Uncategorized, profKind = mục Gathering Speed / XP khi thuộc Prof, level dạng "117-119", duration tính bằng giây dạng "810-816"), dòng Craft, Profile và toàn bộ dữ liệu lưu trong trình duyệt.
+ */
 export type ConsuType = 'food' | 'potion' | 'scroll'
+export type CategoryId = 'raid' | 'prof' | 'annihilation'
+export type ProfKind = 'speed' | 'xp'
 
 export interface Material {
   name: string
   qty: number
-  tier: number // số sao 1-3
+  tier: number
 }
 
 export interface Ingredient {
@@ -13,7 +17,6 @@ export interface Ingredient {
   qty: number
 }
 
-// Stat dạng % ghi "%" ở cuối tên: "Fire Damage %"; "/5s" tương tự: "Mana Regen /5s"
 export interface Effect {
   stat: string
   min: number
@@ -24,18 +27,20 @@ export interface Consu {
   id: string
   name: string
   type: ConsuType
-  level: string // "117-119"
+  category: CategoryId | null
+  profKind: ProfKind | null
+  level: string
   ingredients: Ingredient[]
   effects: Effect[]
   charges: number | null
-  duration: string // giây, dạng "810-816"
+  duration: string
   hash: string
   note: string
 }
 
 export interface CraftRow {
-  id: string // id consu
-  count: number // số lần craft
+  id: string
+  count: number
 }
 
 export interface Profile {
@@ -45,7 +50,6 @@ export interface Profile {
   craft: CraftRow[]
 }
 
-// Toàn bộ dữ liệu lưu trong trình duyệt
 export interface AppData {
   version: 2
   currentId: string

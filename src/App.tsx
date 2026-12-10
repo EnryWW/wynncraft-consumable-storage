@@ -1,16 +1,26 @@
-// Trang chính: thanh trên, thanh profile, tab lọc, danh sách thẻ, footer
+/*
+ * Trang chính: thanh trên (logo, tìm kiếm, Craft, thêm bằng ảnh, thêm tay, ngôn ngữ, nền sáng/tối),
+ * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
+ * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP),
+ * footer xuất / sao lưu / nhập JSON.
+ * Mở form thêm/sửa và hộp thoại Craft; mọi câu hỏi xác nhận dùng hộp thoại của web.
+ */
 import { useMemo, useState } from 'react'
 import { ItemRow, Stars } from './components/Bits'
 import { ConsuCard } from './components/ConsuCard'
 import { CraftDialog } from './components/CraftDialog'
 import { EditorDialog, type ConsuInput, type OcrInfo } from './components/EditorDialog'
+import { ProfSections } from './components/ProfSections'
+import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
-import { MATERIALS, TYPES, TYPE_KEYS } from './config'
+import { CATEGORIES, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
 import { useAppData } from './hooks/useAppData'
+import { useTheme } from './hooks/useTheme'
+import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
-import { downloadFile, matPerCraft, slug } from './lib/format'
+import { downloadFile, slug } from './lib/format'
 import { parseImport } from './lib/storage'
-import type { Consu, ConsuType } from './types'
+import type { CategoryId, Consu, ConsuType } from './types'
 
 type Editor = { key: number; initial: Partial<Consu> | null; ocr?: OcrInfo } | null
 
@@ -18,133 +28,215 @@ export default function App() {
   const app = useAppData()
   const { profile } = app
   const toast = useToast()
+  const dialog = useDialog()
+  const { t, lang, setLang } = useI18n()
+  const { theme, toggle: toggleTheme } = useTheme()
 
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<ConsuType | 'all'>('all')
+  const [cat, setCat] = useState<CategoryId | 'none' | 'all'>('all')
   const [speed, setSpeed] = useState(false)
   const [craftOpen, setCraftOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
 
+  const newCategory = cat === 'all' || cat === 'none' ? null : cat
   const openEditor = (initial: Partial<Consu> | null, ocr?: OcrInfo) => setEditor({ key: Date.now(), initial, ocr })
 
-  // Tên ingredient đã lưu → giúp OCR sửa tên bị cắt chữ
   const knownNames = useMemo(() => profile.consumables.flatMap((c) => c.ingredients.map((i) => i.name)), [profile])
   const image = useImageInput(knownNames, ({ draft, text, check }, img) => {
     const { type, ...rest } = draft
-    openEditor({ ...rest, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [] })
+    openEditor({ ...rest, category: newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [] })
   })
 
   const shown = profile.consumables.filter((c) => {
     if (tab !== 'all' && c.type !== tab) return false
     if (!query) return true
-    const text = [c.name, c.type, c.level, c.note, ...c.ingredients.map((i) => i.name), ...c.effects.map((e) => e.stat)]
+    const catName = CATEGORIES.find((x) => x.id === c.category)?.name ?? ''
+    const text = [c.name, c.type, catName, c.level, c.note, ...c.ingredients.map((i) => i.name), ...c.effects.map((e) => e.stat)]
     return text.join(' ').toLowerCase().includes(query.toLowerCase())
   })
 
-  /* ---------- Thao tác ---------- */
+  const inCat = (c: Consu, key: CategoryId | 'none') => (key === 'none' ? !c.category : c.category === key)
+  const allGroups = [
+    ...CATEGORIES.map((x) => ({ key: x.id as CategoryId | 'none', icon: x.icon, name: x.name })),
+    { key: 'none' as const, icon: UNCATEGORIZED.icon, name: UNCATEGORIZED.name },
+  ]
+  const groups = allGroups
+    .filter((g) => cat === 'all' || cat === g.key)
+    .map((g) => ({ ...g, items: shown.filter((c) => inCat(c, g.key)) }))
+    .filter((g) => g.items.length)
+
+  const renderGrid = (items: Consu[]) => (
+    <div className="grid">
+      {items.map((c) => (
+        <ConsuCard
+          key={c.id}
+          consu={c}
+          onCraft={() => {
+            app.craftAdd(c.id)
+            toast(t('toast.craftAdded', { name: c.name }))
+          }}
+          onEdit={() => openEditor(c)}
+          onDelete={async () => {
+            const ok = await dialog.confirm({
+              title: t('confirm.deleteConsu', { name: c.name }),
+              message: t('confirm.deleteConsuMsg'),
+              okText: t('dialog.delete'),
+              danger: true,
+            })
+            if (ok) app.deleteConsu(c.id)
+          }}
+          onCopyHash={() => copyHash(c.hash)}
+        />
+      ))}
+    </div>
+  )
+
   const save = (c: ConsuInput) => {
     app.saveConsu(c)
     setEditor(null)
-    toast(`Đã lưu "${c.name}"`)
+    toast(t('toast.saved', { name: c.name }))
   }
 
   const copyHash = async (hash: string) => {
     try {
       await navigator.clipboard.writeText(hash)
-      toast('Đã copy hash')
+      toast(t('toast.hashCopied'))
     } catch {
-      prompt('Copy hash:', hash)
+      await dialog.prompt({ title: t('prompt.copyHash'), message: t('dialog.copyManual'), defaultValue: hash, readOnly: true, icon: '📋' })
     }
   }
 
-  const newProfile = () => {
-    const name = prompt('Tên profile mới:', '')?.trim()
+  const newProfile = async () => {
+    const name = await dialog.prompt({
+      title: t('profile.promptNew'),
+      placeholder: t('profile.namePh'),
+      okText: t('dialog.create'),
+      icon: '👤',
+    })
     if (name) {
       app.createProfile(name)
-      toast(`Đã tạo profile "${name}"`)
+      toast(t('profile.created', { name }))
     }
   }
-  const renameProfile = () => {
-    const name = prompt('Đổi tên profile:', profile.name)?.trim()
+  const renameProfile = async () => {
+    const name = await dialog.prompt({
+      title: t('profile.promptRename'),
+      defaultValue: profile.name,
+      placeholder: t('profile.namePh'),
+      okText: t('dialog.save'),
+    })
     if (name && name !== profile.name) app.renameProfile(name)
   }
-  const deleteProfile = () => {
-    if (confirm(`Xoá profile "${profile.name}" và ${profile.consumables.length} consu trong đó?\nNên ⬇ Xuất profile trước nếu cần giữ.`)) {
-      app.deleteProfile()
-      toast(`Đã xoá profile "${profile.name}"`)
+  const deleteProfile = async () => {
+    const ok = await dialog.confirm({
+      title: t('profile.confirmDelete', { name: profile.name }),
+      message: t('profile.confirmDeleteMsg', { n: profile.consumables.length }),
+      okText: t('dialog.delete'),
+      danger: true,
+    })
+    if (ok) {
+      app.deleteProfile(t('profile.defaultName'))
+      toast(t('profile.deleted', { name: profile.name }))
     }
   }
 
   const exportProfile = () => {
     const json = { name: profile.name, consumables: profile.consumables }
     downloadFile(`${slug(profile.name)}.json`, JSON.stringify(json, null, 2) + '\n')
-    toast(`Đã xuất profile "${profile.name}"`)
+    toast(t('toast.exportedProfile', { name: profile.name }))
   }
   const exportAll = () => {
     const json = { version: 2, profiles: app.data.profiles }
     downloadFile(`wynn-consu-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(json, null, 2) + '\n')
-    toast('Đã sao lưu tất cả profile')
+    toast(t('toast.backup'))
   }
   const importFile = async (file: File | undefined) => {
     if (!file) return
     try {
-      toast(app.applyImport(parseImport(await file.text())), { ms: 3000 })
+      const msg = app.applyImport(parseImport(await file.text()))
+      toast(t(msg.key, msg.params), { ms: 3000 })
     } catch (e) {
-      toast('❌ File không hợp lệ: ' + (e as Error).message, { ms: 4500 })
+      const err = (e as Error).message
+      toast(t('toast.importFail', { msg: isMsgKey(err) ? t(err) : err }), { ms: 4500 })
     }
   }
 
   return (
     <>
-      {/* Thanh trên */}
       <header className="topbar">
-        <h1>
-          <span className="logo">⚗️</span> Wynn Consu
+        <h1 className="brand" aria-label="Wynn Consumable Storage">
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}wynncraft-logo.png`} alt="Wynncraft" />
+          <span className="brand-name">
+            <span>Consumable</span>
+            <span>Storage</span>
+          </span>
         </h1>
         <div className="controls">
-          <input type="search" className="search" placeholder="Tìm tên, ingredient, stat…" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <label className="toggle" title="Speed: materials giảm một nửa, ingredients giữ nguyên">
-            <input type="checkbox" checked={speed} onChange={(e) => setSpeed(e.target.checked)} />
-            <span>⚡ Speed</span>
-          </label>
+          <input type="search" className="search" placeholder={t('search.placeholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
           <button className="btn craft-btn" onClick={() => setCraftOpen(true)}>
-            🛠 Craft {profile.craft.length > 0 && <span className="count">{profile.craft.length}</span>}
+            {t('craft.button')} {profile.craft.length > 0 && <span className="count">{profile.craft.length}</span>}
           </button>
-          <div className="btn-group" title="Thêm consu bằng ảnh chụp WynnBuilder">
-            <button className="btn" onClick={image.pasteFromClipboard}>📋 Dán ảnh</button>
-            <label className="btn" title="Chọn file ảnh">
+          <div className="btn-group" title={t('image.groupTitle')}>
+            <button className="btn" onClick={image.pasteFromClipboard}>{t('image.paste')}</button>
+            <label className="btn" title={t('image.file')}>
               📁
               <input type="file" accept="image/*" hidden onChange={(e) => { image.addFromImage(e.target.files?.[0]); e.target.value = '' }} />
             </label>
           </div>
-          <button className="btn primary" onClick={() => openEditor(null)}>+ Thêm</button>
+          <button className="btn primary" onClick={() => openEditor({ category: newCategory })}>{t('add')}</button>
+        </div>
+
+        <div className="prefs">
+          <button className="lang-btn" title={t('lang.title')} onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}>
+            <span className={lang === 'vi' ? 'on' : ''}>VI</span>
+            <span className={lang === 'en' ? 'on' : ''}>EN</span>
+          </button>
+          <button
+            className="theme-btn"
+            title={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+            aria-label={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
         </div>
       </header>
 
-      {/* Thanh profile */}
       <section className="profile-bar">
-        <label className="profile-pick" title="Chọn profile">
+        <label className="profile-pick" title={t('profile.pick')}>
           👤
           <select value={profile.id} onChange={(e) => app.selectProfile(e.target.value)}>
             {app.data.profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({p.consumables.length})
+                {p.name}
               </option>
             ))}
           </select>
         </label>
-        <button className="btn small" onClick={newProfile}>＋ Profile mới</button>
-        <button className="icon-btn" title="Đổi tên profile" onClick={renameProfile}>✏️</button>
-        <button className="icon-btn" title="Xoá profile" onClick={deleteProfile}>🗑️</button>
+        <button className="btn small" onClick={newProfile}>{t('profile.new')}</button>
+        <button className="icon-btn" title={t('profile.rename')} onClick={renameProfile}>✏️</button>
+        <button className="icon-btn" title={t('profile.delete')} onClick={deleteProfile}>🗑️</button>
       </section>
 
-      {/* Tab lọc theo loại */}
+      <nav className="cats" aria-label={t('cat.filterTitle')}>
+        <button className={`cat-chip ${cat === 'all' ? 'active' : ''}`} onClick={() => setCat('all')}>
+          {t('cat.all')} <small>{profile.consumables.length}</small>
+        </button>
+        {allGroups.map((g) => (
+          <button key={g.key} className={`cat-chip c-${g.key} ${cat === g.key ? 'active' : ''}`} onClick={() => setCat(g.key)}>
+            <span className="cat-icon">{g.icon}</span> {g.name}{' '}
+            <small>{profile.consumables.filter((c) => inCat(c, g.key)).length}</small>
+          </button>
+        ))}
+      </nav>
+
       <nav className="tabs">
         {(['all', ...TYPE_KEYS] as const).map((k) => {
           const n = k === 'all' ? profile.consumables.length : profile.consumables.filter((c) => c.type === k).length
           return (
             <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
-              {k === 'all' ? '✨ Tất cả' : `${TYPES[k].icon} ${TYPES[k].label}`} <small>{n}</small>
+              {k === 'all' ? t('tab.all') : `${TYPES[k].icon} ${TYPES[k].label}`} <small>{n}</small>
             </button>
           )
         })}
@@ -152,7 +244,7 @@ export default function App() {
 
       <main>
         <details className="presets">
-          <summary>📦 Materials theo loại (cố định)</summary>
+          <summary>{t('materials.summary')}</summary>
           <div className="preset-row">
             {TYPE_KEYS.map((t) => (
               <div className="preset" key={t}>
@@ -161,7 +253,7 @@ export default function App() {
                 </strong>
                 <ul className="item-list">
                   {MATERIALS[t].map((m) => (
-                    <ItemRow key={m.name} name={m.name} qty={matPerCraft(m.qty, speed)} extra={<Stars tier={m.tier} />} />
+                    <ItemRow key={m.name} name={m.name} qty={m.qty} extra={<Stars tier={m.tier} />} />
                   ))}
                 </ul>
               </div>
@@ -169,37 +261,29 @@ export default function App() {
           </div>
         </details>
 
-        <section className="grid">
-          {shown.map((c) => (
-            <ConsuCard
-              key={c.id}
-              consu={c}
-              speed={speed}
-              onCraft={() => {
-                app.craftAdd(c.id)
-                toast(`🛠 +1 ${c.name} vào Craft`)
-              }}
-              onEdit={() => openEditor(c)}
-              onDelete={() => confirm(`Xoá "${c.name}"?`) && app.deleteConsu(c.id)}
-              onCopyHash={() => copyHash(c.hash)}
-            />
-          ))}
-        </section>
-        {!shown.length && (
+        {groups.map((g) => (
+          <section key={g.key} className={`cat-group c-${g.key}`}>
+            <h2 className="cat-head">
+              <span className="cat-icon">{g.icon}</span> {g.name} <small>{g.items.length}</small>
+            </h2>
+            {g.key === 'prof' ? <ProfSections items={g.items} renderGrid={renderGrid} /> : renderGrid(g.items)}
+          </section>
+        ))}
+        {!groups.length && (
           <p className="empty">
-            {profile.consumables.length ? 'Không có consu nào khớp.' : 'Profile này chưa có consu nào, hãy bấm 📋 Dán ảnh hoặc + Thêm.'}
+            {profile.consumables.length ? t('empty.noMatch') : t('empty.profile')}
           </p>
         )}
       </main>
 
-      {/* Footer: sao lưu dữ liệu */}
       <footer className="bottombar">
-        <button className="btn" onClick={exportProfile}>⬇ Xuất profile</button>
-        <button className="btn" onClick={exportAll}>💾 Sao lưu tất cả</button>
+        <button className="btn" onClick={exportProfile}>{t('footer.exportProfile')}</button>
+        <button className="btn" onClick={exportAll}>{t('footer.backup')}</button>
         <label className="btn">
-          ⬆ Nhập JSON
+          {t('footer.import')}
           <input type="file" accept=".json,.js" hidden onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = '' }} />
         </label>
+        <p className="fan-note">{t('footer.fanMade')}</p>
       </footer>
 
       {editor && (
@@ -219,7 +303,7 @@ export default function App() {
         onClear={app.craftClear}
       />
 
-      <div className={`drop-hint ${image.dragging ? 'show' : ''}`}>📷 Thả ảnh vào đây</div>
+      <div className={`drop-hint ${image.dragging ? 'show' : ''}`}>{t('drop.hint')}</div>
     </>
   )
 }

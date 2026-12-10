@@ -1,6 +1,6 @@
-# ⚗️ Wynn Consu: Hướng dẫn sử dụng
+# ⚗️ Wynn Consumable Storage: Hướng dẫn sử dụng
 
-Wynn Consu là web lưu công thức craft **consu** (consumable: Food, Potion, Scroll) trong Wynncraft,
+Wynn Consumable Storage (gọi tắt Wynn Consu) là web lưu công thức craft **consu** (consumable: Food, Potion, Scroll) trong Wynncraft,
 chia theo **profile**, và tính sẵn tổng nguyên liệu khi bạn muốn craft nhiều món cùng lúc.
 Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần tài khoản.
 
@@ -21,14 +21,21 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 | Vị trí | Nút / ô | Dùng để |
 |---|---|---|
 | Thanh trên | 🔍 Ô tìm kiếm | Tìm consu theo tên, ingredient hoặc chỉ số (vd `Defense`, `Psych`) |
-| Thanh trên | ⚡ **Speed** | Bật thì materials giảm một nửa (xem [mục 2](#speed)) |
 | Thanh trên | 🛠 **Craft** | Mở hộp thoại tính nguyên liệu. Số nhỏ màu vàng là số loại consu đang chọn |
 | Thanh trên | 📋 **Dán ảnh** / 📁 | Thêm consu từ ảnh chụp WynnBuilder |
 | Thanh trên | **+ Thêm** | Thêm consu bằng tay |
+| Góc phải | **VI / EN** | Đổi ngôn ngữ giữa tiếng Việt và tiếng Anh |
+| Góc phải | ☀️ / 🌙 | Đổi nền sáng / tối |
 | Thanh profile | 👤 Ô chọn profile · ＋ ✏️ 🗑️ | Chọn, tạo, đổi tên, xoá profile |
+| Dưới thanh profile | Nút **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** | Lọc theo category (xem [mục 2](#category)) |
 | Dưới thanh profile | Tab **Tất cả / Food / Potion / Scroll** | Lọc theo loại |
 | Dưới thanh profile | 📦 **Materials theo loại** | Bấm để xem materials cố định của từng loại |
 | Cuối trang | ⬇ Xuất · 💾 Sao lưu · ⬆ Nhập | Sao lưu và nhập dữ liệu (xem [mục 6](#6-profile-sao-lưu-và-nhập-file)) |
+
+**Ngôn ngữ và nền sáng/tối:** bấm **VI / EN** để đổi ngôn ngữ, bấm ☀️ / 🌙 để đổi nền
+(☀️ = chuyển sang nền sáng, 🌙 = chuyển sang nền tối). Web nhớ lựa chọn cho lần mở sau.
+Lần đầu mở, web tự theo ngôn ngữ và chế độ sáng/tối của máy bạn.
+Tên profile và tên consu là dữ liệu của bạn nên giữ nguyên khi đổi ngôn ngữ.
 
 ---
 
@@ -52,9 +59,36 @@ Mỗi consu là một thẻ (card), gồm:
 - **Chân thẻ:** 🔋 số charges (số lần dùng), ⏱ thời gian hiệu lực (phút:giây), và **📋 hash**.
   Bấm vào hash để copy, rồi dán vào WynnBuilder để xem lại công thức.
 
-<a id="speed"></a>
-**⚡ Speed:** khi bật, materials giảm còn một nửa, **làm tròn xuống** (14 thành 7, 7 thành 3).
-Ingredients **không** giảm. Speed áp dụng cho cả thẻ lẫn hộp thoại Craft.
+Thẻ luôn hiện số materials đầy đủ cho 1 lần craft. Muốn tính với Speed thì bật trong hộp thoại Craft ([mục 5](#speed)).
+
+<a id="category"></a>
+### Category
+
+Consu được chia theo các category có sẵn (tên giữ nguyên tiếng Anh ở cả 2 ngôn ngữ):
+
+| Category | Dùng cho |
+|---|---|
+| 💀 **Raid Consumables** | Consu dùng khi đi raid |
+| ⛏️ **Prof Consumables** | Consu cho nghề (profession): tăng Gathering Speed hoặc Gathering XP |
+| 🔥 **Annihilation Consumables** | Consu dùng cho sự kiện Annihilation |
+| 📂 **Uncategorized** | Consu chưa được xếp vào category nào |
+
+- **Gán category:** mở form ✏️ sửa (hoặc + Thêm) và chọn ở ô **Category**. Consu mới thêm mà không chọn sẽ nằm ở **Uncategorized**.
+- **Lọc:** bấm nút category ở dưới thanh profile. **🗂️ Tất cả category** hiện mọi consu, xếp thành từng nhóm có tiêu đề.
+  Có thể lọc cùng lúc theo category và theo loại (Food / Potion / Scroll).
+- **Mẹo:** đang lọc một category mà bấm **+ Thêm** hoặc **📋 Dán ảnh**, consu mới sẽ tự được chọn sẵn category đó.
+- Ô tìm kiếm cũng tìm theo tên category, vd gõ `raid`.
+
+**Chi tiết của Prof Consumables:** consu trong Prof được xếp theo loại (🍖 Food, 📜 Scroll, 🧪 Potion),
+mỗi loại chia thành 2 mục đặt cạnh nhau:
+
+| Mục | Dùng cho |
+|---|---|
+| ⏩ **Gathering Speed** | Consu tăng tốc độ thu thập |
+| 📈 **Gathering XP** | Consu tăng kinh nghiệm thu thập |
+
+Khi chọn category **Prof Consumables** trong form, ô **Mục Prof** hiện ra để chọn mục.
+Nếu hiệu ứng có chữ `Gathering Speed` hoặc `Gathering XP`, web tự chọn sẵn mục tương ứng.
 
 ---
 
@@ -112,7 +146,7 @@ Ingredients **không** giảm. Speed áp dụng cho cả thẻ lẫn hộp tho�
 
 ## 4. Thêm, sửa, xoá bằng tay
 
-- **Thêm:** bấm **+ Thêm**, chọn loại (materials tự đổi theo loại), rồi điền:
+- **Thêm:** bấm **+ Thêm**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
   - **Ingredients:** số lượng và tên. Bấm **+ Ingredient** để thêm dòng, **✕** để xoá dòng.
   - **Hiệu ứng:** tên chỉ số, min, max. Chỉ số dạng phần trăm thì ghi thêm `%` ở cuối tên,
     ví dụ `Fire Damage %` với min `20` và max `25`. Thẻ sẽ hiện **20% … 25%**.
@@ -158,8 +192,13 @@ Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile c
   | 128 | <kbd>2stx</kbd> |
   | 133 | <kbd>2stx</kbd> + **5** |
 
-- Dòng cuối là **tổng charges** nhận được.
-- Bật **⚡ Speed** ngay trong hộp thoại để xem materials đã giảm một nửa.
+- Dòng cuối là **tổng charges** nhận được, ví dụ **27** charges.
+
+<a id="speed"></a>
+### ⚡ Speed
+
+Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, materials giảm còn một nửa,
+**làm tròn xuống** (14 thành 7, 7 thành 3). Ingredients **không** giảm.
 
 ### Nút dưới cùng
 
@@ -187,7 +226,6 @@ Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile c
 ### Profile
 
 Mỗi **profile** là một bộ consu có tên riêng, ví dụ `Mặc định`, `Build Warrior`, `Build Mage`.
-Ô chọn profile ghi kèm số consu trong ngoặc, ví dụ `Mặc định (4)`.
 
 - **Chọn profile:** dùng ô 👤 ở thanh profile.
 - **＋ Profile mới:** nhập tên, profile mới bắt đầu trống.
@@ -258,6 +296,7 @@ Lần đầu mở bản mới, các consu cũ trong trình duyệt và danh sác
 ## 8. Dành cho người sửa code
 
 Web viết bằng **React + TypeScript**, đóng gói bằng **Vite**. Đọc ảnh dùng **Tesseract.js**.
+Mỗi file code có 1 đoạn comment ở đầu tóm tắt file đó làm gì.
 
 ### Chạy trên máy
 
@@ -279,8 +318,11 @@ npm run lint     # kiểm tra lỗi code
 ### Cấu trúc thư mục
 
 ```
+public/
+  wynncraft-logo.png     Logo Wynncraft ở thanh trên
+  favicon.svg            Icon trên tab trình duyệt
 src/
-  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS cố định, màu nguyên tố
+  config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS cố định, CATEGORIES, màu nguyên tố
   types.ts               Kiểu dữ liệu: Consu, Profile, …
   data/seed.json         Dữ liệu mẫu cho người mở web lần đầu
   lib/
@@ -294,12 +336,29 @@ src/
   components/
     ConsuCard.tsx        Thẻ consu
     EditorDialog.tsx     Form thêm/sửa (cả kiểm tra dữ liệu từ ảnh)
+    ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
     CraftDialog.tsx      Hộp thoại Craft
     Bits.tsx             Mảnh nhỏ: sao, số stack, nhãn nguyên tố…
-    Modal.tsx, Toast.tsx Hộp thoại và thông báo
+    Modal.tsx            Khung hộp thoại
+    DialogProvider.tsx   Hộp thoại xác nhận / nhập tên của web (dùng qua useDialog() trong dialogContext.ts)
+    Toast.tsx            Thông báo nhỏ ở đáy màn hình
+  i18n/
+    vi.ts, en.ts         Toàn bộ chữ trên web bằng tiếng Việt / tiếng Anh
+    i18nContext.ts       Hàm dịch t() + hook useI18n()
+    I18nProvider.tsx     Nhớ ngôn ngữ đang chọn
+  hooks/useTheme.ts      Nền sáng / tối
   App.tsx                Trang chính
   index.css              Giao diện (đổi màu ở khối :root đầu file)
 ```
+
+**Thêm hoặc sửa chữ trên web:** sửa trong `src/i18n/vi.ts`, rồi thêm bản tiếng Anh cùng tên trong `src/i18n/en.ts`
+(thiếu là `npm run build` báo lỗi). Trong code dùng `t('ten.cau')`, có giá trị thì `t('toast.saved', { name })`.
+Câu có đuôi `_one` là dạng số ít, dùng khi `n = 1`.
+
+**Đổi màu:** trong `src/index.css`, khối `:root` là nền tối, khối `:root[data-theme="light"]` là nền sáng.
+
+**Thêm / đổi category:** sửa danh sách `CATEGORIES` trong `src/config.ts` và kiểu `CategoryId` trong `src/types.ts`.
+Hai mục của Prof nằm ở `PROF_KINDS`, thứ tự loại trong Prof ở `PROF_TYPE_ORDER`.
 
 **Chỉnh nhanh trong `src/config.ts`:** `speedFactor` (Speed giảm còn bao nhiêu), `round` (`Math.floor` làm tròn xuống,
 `Math.ceil` làm tròn lên), `stackSize` (số món 1 stack), `MATERIALS` (materials cố định từng loại).

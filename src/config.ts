@@ -1,11 +1,16 @@
-// Thông số dễ chỉnh của web
-import type { ConsuType, Material } from './types'
+/*
+ * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack,
+ * các loại consu, materials cố định cho 1 lần craft theo loại, các category và Uncategorized (tên tiếng Anh, không dịch),
+ * 2 mục của Prof Consumables (Gathering Speed / Gathering XP) kèm cách tự đoán mục từ hiệu ứng,
+ * icon và màu nguyên tố.
+ */
+import type { CategoryId, ConsuType, Effect, Material, ProfKind } from './types'
 
 export const CONFIG = {
-  storageKey: 'wynn-consu-v2', // khoá lưu dữ liệu trong localStorage
-  speedFactor: 0.5, // Speed: materials còn 1/2
-  round: Math.floor, // làm tròn xuống khi giảm (7 → 3)
-  stackSize: 64, // 1 stack (stx) = 64 món
+  storageKey: 'wynn-consu-v2',
+  speedFactor: 0.5,
+  round: Math.floor,
+  stackSize: 64,
   maxTier: 3,
 }
 
@@ -16,7 +21,27 @@ export const TYPES: Record<ConsuType, { label: string; icon: string }> = {
 }
 export const TYPE_KEYS = Object.keys(TYPES) as ConsuType[]
 
-// Materials CỐ ĐỊNH theo loại (cho 1 lần craft)
+export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
+  { id: 'raid', name: 'Raid Consumables', icon: '💀' },
+  { id: 'prof', name: 'Prof Consumables', icon: '⛏️' },
+  { id: 'annihilation', name: 'Annihilation Consumables', icon: '🔥' },
+]
+export const UNCATEGORIZED = { name: 'Uncategorized', icon: '📂' }
+export const categoryOf = (id: CategoryId | null) => CATEGORIES.find((c) => c.id === id) ?? UNCATEGORIZED
+
+export const PROF_KINDS: { id: ProfKind; name: string; icon: string }[] = [
+  { id: 'speed', name: 'Gathering Speed', icon: '⏩' },
+  { id: 'xp', name: 'Gathering XP', icon: '📈' },
+]
+export const PROF_TYPE_ORDER: ConsuType[] = ['food', 'scroll', 'potion']
+
+export function guessProfKind(effects: Effect[]): ProfKind | null {
+  const stats = effects.map((e) => e.stat.toLowerCase()).join('|')
+  if (/gathering xp|gxp|gathering experience/.test(stats)) return 'xp'
+  if (/gathering speed|gspd/.test(stats)) return 'speed'
+  return null
+}
+
 export const MATERIALS: Record<ConsuType, Material[]> = {
   food: [
     { name: 'Mahseer Meat', qty: 14, tier: 1 },
@@ -32,11 +57,10 @@ export const MATERIALS: Record<ConsuType, Material[]> = {
   ],
 }
 
-// Tô màu + icon nguyên tố giống WynnBuilder
 export const ELEMENTS: Record<string, { icon: string; color: string }> = {
-  Fire: { icon: '✹', color: '#ff5555' },
-  Water: { icon: '❉', color: '#55ffff' },
-  Air: { icon: '❋', color: '#ffffff' },
-  Thunder: { icon: '✦', color: '#ffff55' },
-  Earth: { icon: '✤', color: '#00aa00' },
+  Fire: { icon: '✹', color: 'var(--el-fire)' },
+  Water: { icon: '❉', color: 'var(--el-water)' },
+  Air: { icon: '❋', color: 'var(--el-air)' },
+  Thunder: { icon: '✦', color: 'var(--el-thunder)' },
+  Earth: { icon: '✤', color: 'var(--el-earth)' },
 }

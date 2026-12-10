@@ -1,14 +1,18 @@
-// Thêm consu bằng ảnh: nút Dán ảnh (đọc clipboard), Ctrl+V, kéo thả, chọn file
+/*
+ * Thêm consu bằng ảnh: nút Dán ảnh (đọc clipboard), Ctrl+V, kéo thả, chọn file → đọc ảnh, báo tiến độ,
+ * từ chối ảnh không hợp lệ, trả kết quả để mở form kiểm tra.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useToast } from '../components/toastContext'
+import { useI18n } from '../i18n/i18nContext'
 import { readImage, type OcrResult } from '../lib/ocr'
 
 export function useImageInput(knownNames: string[], onResult: (r: OcrResult, image: string) => void) {
   const toast = useToast()
+  const { t } = useI18n()
   const busy = useRef(false)
   const [dragging, setDragging] = useState(false)
 
-  // Giữ bản mới nhất của tham số để các listener toàn trang không bị cũ
   const latest = useRef({ knownNames, onResult })
   useEffect(() => {
     latest.current = { knownNames, onResult }
@@ -16,49 +20,46 @@ export function useImageInput(knownNames: string[], onResult: (r: OcrResult, ima
 
   const addFromImage = useCallback(
     async (file: Blob | null | undefined) => {
-      if (!file || !file.type.startsWith('image/')) return toast('Hãy chọn một file ảnh')
-      if (busy.current) return toast('Đang đọc ảnh khác, chờ chút…')
+      if (!file || !file.type.startsWith('image/')) return toast(t('img.notImage'))
+      if (busy.current) return toast(t('img.busy'))
       busy.current = true
-      toast('📷 Đang chuẩn bị đọc ảnh…', { stay: true })
+      toast(t('img.preparing'), { stay: true })
       try {
         const result = await readImage(
           file,
           (m) => {
-            if (m.status === 'recognizing text') toast(`📷 Đang đọc ảnh… ${Math.round(m.progress * 100)}%`, { stay: true })
-            else if (m.status.startsWith('loading')) toast('📷 Đang tải bộ đọc chữ (lần đầu hơi lâu)…', { stay: true })
+            if (m.status === 'recognizing text') toast(t('img.reading', { p: Math.round(m.progress * 100) }), { stay: true })
+            else if (m.status.startsWith('loading')) toast(t('img.loading'), { stay: true })
           },
           latest.current.knownNames,
         )
-        // Bước xác thực: ảnh không hợp lệ thì dừng, không mở form
-        if (!result.check.ok) return toast('❌ ' + result.check.error, { ms: 4500 })
-        toast(result.check.warnings.length ? 'Đọc xong, có vài chỗ cần kiểm tra' : 'Đọc xong ✅')
+        if (!result.check.ok) return toast('❌ ' + t(result.check.error.key, result.check.error.params), { ms: 4500 })
+        toast(result.check.warnings.length ? t('img.doneWarn') : t('img.done'))
         latest.current.onResult(result, URL.createObjectURL(file))
       } catch (e) {
         console.error(e)
-        toast('Không đọc được ảnh: ' + (e as Error).message, { ms: 4500 })
+        toast(t('img.fail', { msg: (e as Error).message }), { ms: 4500 })
       } finally {
         busy.current = false
       }
     },
-    [toast],
+    [toast, t],
   )
 
-  // Nút "📋 Dán ảnh": đọc ảnh đã copy (trình duyệt hỏi quyền lần đầu)
   const pasteFromClipboard = useCallback(async () => {
-    if (!navigator.clipboard?.read) return toast('Trình duyệt không hỗ trợ, hãy bấm Ctrl+V trên trang')
+    if (!navigator.clipboard?.read) return toast(t('img.noClipboardApi'))
     try {
       for (const item of await navigator.clipboard.read()) {
         const type = item.types.find((t) => t.startsWith('image/'))
         if (type) return addFromImage(await item.getType(type))
       }
-      toast('Clipboard chưa có ảnh, hãy chụp hoặc copy ảnh trước')
+      toast(t('img.clipboardEmpty'))
     } catch (e) {
       console.error(e)
-      toast('Không đọc được clipboard, hãy cho phép quyền hoặc bấm Ctrl+V')
+      toast(t('img.clipboardDenied'))
     }
-  }, [addFromImage, toast])
+  }, [addFromImage, toast, t])
 
-  // Ctrl+V và kéo thả ảnh vào trang
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement).closest?.('input, textarea')) return

@@ -1,13 +1,16 @@
-// Hộp thoại 🛠 Craft
-//  - Cột trái: tìm + chọn consu (bấm để thêm 1 lần craft, Enter thêm món đầu tiên)
-//  - Cột phải: consu đã chọn (−/+), số charges nhận được, tổng nguyên liệu theo stack 64
+/*
+ * Hộp thoại Craft: cột trái tìm và chọn consu; cột phải là danh sách đã chọn với nút −/+ và số charges nhận được,
+ * tổng materials (có nút Speed) và ingredients tính theo stack 64, copy danh sách, xoá hết.
+ */
 import { useMemo, useState } from 'react'
-import { CONFIG, MATERIALS, TYPES } from '../config'
+import { categoryOf, CONFIG, MATERIALS, PROF_KINDS, TYPES } from '../config'
 import { craftText, craftTotals } from '../lib/craft'
 import { fmtDuration, matPerCraft } from '../lib/format'
+import { useI18n } from '../i18n/i18nContext'
 import type { Consu, CraftRow } from '../types'
 import { StackQty, Stars } from './Bits'
 import { Modal } from './Modal'
+import { useDialog } from './dialogContext'
 import { useToast } from './toastContext'
 
 interface Props {
@@ -26,6 +29,8 @@ interface Props {
 export function CraftDialog(props: Props) {
   const { open, onClose, consumables, craft, speed, onSpeed, onAdd, onSet, onRemove, onClear } = props
   const toast = useToast()
+  const dialog = useDialog()
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
 
   const totals = useMemo(() => craftTotals(craft, consumables, speed), [craft, consumables, speed])
@@ -34,13 +39,13 @@ export function CraftDialog(props: Props) {
   )
 
   const copy = async () => {
-    if (!totals.rows.length) return toast('Danh sách đang trống')
-    const text = craftText(totals, speed)
+    if (!totals.rows.length) return toast(t('craft.listEmpty'))
+    const text = craftText(totals, speed, t)
     try {
       await navigator.clipboard.writeText(text)
-      toast('Đã copy danh sách craft')
+      toast(t('craft.copied'))
     } catch {
-      prompt('Copy danh sách:', text)
+      await dialog.prompt({ title: t('craft.copyPrompt'), message: t('dialog.copyManual'), defaultValue: text, readOnly: true, multiline: true, icon: '📋' })
     }
   }
 
@@ -48,21 +53,20 @@ export function CraftDialog(props: Props) {
     <Modal open={open} onClose={onClose} className="craft-dialog">
       <header className="craft-head">
         <h2>🛠 Craft</h2>
-        <label className="toggle" title="Speed: materials giảm một nửa">
+        <label className="toggle" title={t('craft.speedTitle')}>
           <input type="checkbox" checked={speed} onChange={(e) => onSpeed(e.target.checked)} />
           <span>⚡ Speed</span>
         </label>
-        <button className="icon-btn close" title="Đóng" onClick={onClose}>✕</button>
+        <button className="icon-btn close" title={t('craft.close')} onClick={onClose}>✕</button>
       </header>
 
       <div className="craft-body">
-        {/* Cột trái: chọn consu */}
         <section className="picker">
-          <h3>Thêm consu</h3>
+          <h3>{t('craft.addTitle')}</h3>
           <input
             type="search"
             className="craft-search"
-            placeholder="🔍 Tìm consu… (Enter để thêm)"
+            placeholder={t('craft.searchPh')}
             value={query}
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
@@ -78,11 +82,15 @@ export function CraftDialog(props: Props) {
               options.map((c) => {
                 const chosen = craft.find((r) => r.id === c.id)
                 return (
-                  <li key={c.id} className={`opt t-${c.type}`} title="Bấm để thêm 1 lần craft" onClick={() => onAdd(c.id)}>
+                  <li key={c.id} className={`opt t-${c.type}`} title={t('craft.optTitle')} onClick={() => onAdd(c.id)}>
                     <span className="opt-icon">{TYPES[c.type].icon}</span>
                     <div className="opt-main">
                       <div className="opt-name">
-                        {c.name} <small>{TYPES[c.type].label} · Lv {c.level || '?'}</small>
+                        {c.name}{' '}
+                        <small>
+                          {categoryOf(c.category).icon} {TYPES[c.type].label}
+                          {c.profKind && ` · ${PROF_KINDS.find((k) => k.id === c.profKind)?.name}`} · Lv {c.level || '?'}
+                        </small>
                       </div>
                       <div className="opt-line">🧩 {c.ingredients.map((i) => `${i.qty}x ${i.name}`).join(' · ') || '—'}</div>
                       <div className="opt-line muted">
@@ -90,25 +98,24 @@ export function CraftDialog(props: Props) {
                       </div>
                     </div>
                     <div className="opt-side">
-                      <span title="Thời gian">⏱ {fmtDuration(c.duration)}</span>
-                      <span title="Charges mỗi consu">🔋 {c.charges ?? '?'}</span>
+                      <span title={t('craft.time')}>⏱ {fmtDuration(c.duration)}</span>
+                      <span title={t('craft.chargesEach')}>🔋 {c.charges ?? '?'}</span>
                     </div>
                     <span className="opt-add">{chosen ? `×${chosen.count}` : '＋'}</span>
                   </li>
                 )
               })
             ) : (
-              <li className="empty small">Không tìm thấy consu nào.</li>
+              <li className="empty small">{t('craft.noResult')}</li>
             )}
           </ul>
         </section>
 
-        {/* Cột phải: đã chọn + tổng */}
         <section className="craft-right">
           <h3>
-            Đã chọn {totals.rows.length > 0 && <small className="muted">({totals.rows.length} loại)</small>}
+            {t('craft.chosen')} {totals.rows.length > 0 && <small className="muted">{t('craft.kinds', { n: totals.rows.length })}</small>}
           </h3>
-          {totals.rows.length === 0 && <p className="empty small">Chưa chọn consu nào, hãy bấm vào danh sách bên trái.</p>}
+          {totals.rows.length === 0 && <p className="empty small">{t('craft.empty')}</p>}
           <ul className="sel-list">
             {totals.rows.map(({ consu: c, count }) => {
               const per = c.charges ?? 0
@@ -119,19 +126,19 @@ export function CraftDialog(props: Props) {
                     <b>{c.name}</b>
                     <small>⏱ {fmtDuration(c.duration)} · 🔋 {per}/consu</small>
                   </div>
-                  <div className="stepper" title="Số lần craft">
+                  <div className="stepper" title={t('craft.countTitle')}>
                     <button disabled={count <= 1} onClick={() => onSet(c.id, count - 1)}>−</button>
                     <input type="number" min={1} value={count} onChange={(e) => onSet(c.id, Number(e.target.value))} />
                     <button onClick={() => onSet(c.id, count + 1)}>＋</button>
                   </div>
-                  <div className="yield" title={`${count} consu × ${per} charges`}>
+                  <div className="yield" title={t('craft.yieldTitle', { count, per })}>
                     <span className="yield-big">{per * count}</span>
                     <span className="yield-unit">charges</span>
                     <small>
                       {count} {TYPES[c.type].label.toLowerCase()} × {per}
                     </small>
                   </div>
-                  <button className="icon-btn" title="Bỏ khỏi danh sách" onClick={() => onRemove(c.id)}>✕</button>
+                  <button className="icon-btn" title={t('craft.remove')} onClick={() => onRemove(c.id)}>✕</button>
                 </li>
               )
             })}
@@ -158,7 +165,7 @@ export function CraftDialog(props: Props) {
                 </ul>
               </div>
               <div className="tot-sum">
-                Tổng nhận được: <span className="yield-big">{totals.charges}</span> charges
+                <span className="yield-big">{totals.charges}</span> charges
               </div>
             </div>
           )}
@@ -168,11 +175,20 @@ export function CraftDialog(props: Props) {
       <footer className="craft-foot">
         <button
           className="btn danger"
-          onClick={() => totals.rows.length && confirm('Xoá hết danh sách craft?') && onClear()}
+          onClick={async () => {
+            if (!totals.rows.length) return
+            const ok = await dialog.confirm({
+              title: t('craft.confirmClear'),
+              message: t('craft.confirmClearMsg'),
+              okText: t('dialog.clear'),
+              danger: true,
+            })
+            if (ok) onClear()
+          }}
         >
-          🗑 Xoá hết
+          {t('craft.clear')}
         </button>
-        <button className="btn primary" onClick={copy}>📋 Copy danh sách</button>
+        <button className="btn primary" onClick={copy}>{t('craft.copy')}</button>
       </footer>
     </Modal>
   )

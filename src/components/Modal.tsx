@@ -1,4 +1,6 @@
-// Hộp thoại dùng thẻ <dialog> có sẵn của trình duyệt (Esc để đóng)
+/*
+ * Khung hộp thoại dùng thẻ <dialog> của trình duyệt (Esc để đóng).
+ */
 import { useEffect, useRef, type ReactNode } from 'react'
 
 interface Props {

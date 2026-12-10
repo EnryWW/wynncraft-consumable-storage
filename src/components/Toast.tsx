@@ -1,7 +1,6 @@
-// Thông báo nhỏ ở đáy màn hình
-//   toast("Đã lưu")                    → hiện 1.8 giây
-//   toast("Lỗi…", { ms: 4500 })        → hiện lâu hơn
-//   toast("Đang đọc…", { stay: true }) → hiện đến lần gọi sau
+/*
+ * Thông báo nhỏ ở đáy màn hình: tự ẩn sau vài giây, hoặc hiện đến lần gọi sau (stay).
+ */
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { ToastContext, type ToastFn } from './toastContext'
 
