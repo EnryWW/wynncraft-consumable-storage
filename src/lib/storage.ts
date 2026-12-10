@@ -2,12 +2,14 @@
  * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ,
  * consu cũ chưa có cấp material thì mặc định 1 sao).
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
- * danh sách consu, data.js cũ) và gộp consu theo id. Lỗi ném ra là mã thông báo để giao diện dịch.
+ * danh sách consu, data.js cũ) và gộp consu: consu giống 100% consu đã có thì bỏ qua, còn lại luôn thêm mới (id trùng thì đặt id khác, không ghi đè).
+ * Lỗi ném ra là mã thông báo để giao diện dịch.
  * Profile mang tên mặc định ("Mặc định" / "Default") được hiện theo ngôn ngữ đang chọn và coi là cùng 1 profile khi nhập file.
  */
 import { CATEGORIES, clampTier, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
 import seed from '../data/seed.json'
 import type { AppData, CategoryId, Consu, ConsuType, CraftRow, LastCraft, Profile, ProfKind } from '../types'
+import { isSame } from './duplicate'
 import { uniqueId } from './format'
 
 type Raw = Record<string, unknown>
@@ -15,12 +17,12 @@ const str = (v: unknown) => (v == null ? '' : String(v))
 const num = (v: unknown, def = 0) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : def)
 const arr = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : [])
 
-export function normalizeConsu(r: Raw): Consu {
+function normalizeConsu(r: Raw): Consu {
   const category = CATEGORIES.some((c) => c.id === r.category) ? (r.category as CategoryId) : null
   const type = (TYPE_KEYS as string[]).includes(str(r.type)) ? (str(r.type) as ConsuType) : 'potion'
   const consu: Consu = {
     id: str(r.id),
-    name: str(r.name) || 'Chưa đặt tên',
+    name: str(r.name).trim() || 'Consumable',
     type,
     category,
     profKind: null,
@@ -70,9 +72,10 @@ function normalizeLast(v: unknown): LastCraft | null {
   return r && craft.length ? { craft, speed: r.speed === true, at: num(r.at) } : null
 }
 
-const DEFAULT_PROFILE_NAMES = ['Mặc định', 'Default']
-export const isDefaultProfileName = (name: string) => DEFAULT_PROFILE_NAMES.includes(name.trim())
+const DEFAULT_PROFILE_NAMES = ['mặc định', 'default']
+const isDefaultProfileName = (name: string) => DEFAULT_PROFILE_NAMES.includes(name.trim().toLowerCase())
 export const profileLabel = (name: string, defaultName: string) => (isDefaultProfileName(name) ? defaultName : name)
+export const profileKey = (name: string) => (isDefaultProfileName(name) ? '\u0000default' : name.trim().toLowerCase())
 
 export function newProfile(name: string, consumables: Consu[] = [], taken: string[] = []): Profile {
   return { id: uniqueId(name, taken), name, consumables: withIds(consumables), craft: [] }
@@ -142,7 +145,12 @@ export function parseImport(text: string): Imported {
   const start = Math.min(...['{', '['].map((c) => text.indexOf(c)).filter((i) => i >= 0))
   const end = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'))
   if (!Number.isFinite(start) || end < start) throw new Error('importErr.noJson')
-  const json = JSON.parse(text.slice(start, end + 1)) as unknown
+  let json: unknown
+  try {
+    json = JSON.parse(text.slice(start, end + 1))
+  } catch {
+    throw new Error('importErr.badJson')
+  }
 
   if (Array.isArray(json)) return { kind: 'consumables', name: '', consumables: json.map((c) => normalizeConsu(c as Raw)) }
   const obj = json as Raw
@@ -162,12 +170,12 @@ export function parseImport(text: string): Imported {
   throw new Error('importErr.format')
 }
 
-export function mergeConsumables(current: Consu[], incoming: Consu[]): Consu[] {
-  const out = [...current]
+export function mergeConsumables(current: Consu[], incoming: Consu[]) {
+  const list = [...current]
+  let skipped = 0
   for (const c of incoming) {
-    const i = c.id ? out.findIndex((x) => x.id === c.id) : -1
-    if (i >= 0) out[i] = c
-    else out.push(...withIds([c], out.map((x) => x.id)))
+    if (list.some((x) => isSame(x, c))) skipped++
+    else list.push(...withIds([c], list.map((x) => x.id)))
   }
-  return out
+  return { list, added: incoming.length - skipped, skipped }
 }

@@ -1,7 +1,8 @@
 /*
  * Hộp thoại Craft: cột trái tìm và chọn consu (ô chọn category nằm cùng hàng với ô tìm, mỗi lần mở lại về Tất cả;
- * ô tìm cũng khớp tên category);
- * cột phải là danh sách đã chọn với nút −/+ và số charges nhận được,
+ * ô tìm dùng chung cách tìm với trang chính, Esc trong ô tìm đang có chữ thì chỉ xoá chữ);
+ * cột phải là danh sách đã chọn với nút −/+ và ô số (xoá trống để gõ số mới, rời ô thì trả lại số đang dùng), số charges nhận được
+ * (consu chưa có charges hiện "?"),
  * tổng materials (có nút Speed) và ingredients tính theo stack 64, copy danh sách, xoá hết.
  * Nút ↩ Lần craft trước nạp lại danh sách đã lưu khi Copy / Xoá hết (đang có consu thì hỏi trước khi thay).
  * Ô Sắp xếp (mặc định Scroll → Potion → Food) áp dụng cho cả 2 cột và bản copy, web nhớ lựa chọn cho lần sau.
@@ -9,7 +10,7 @@
 import { useMemo, useState } from 'react'
 import { CATEGORIES, categoryOf, CONFIG, materialsOf, PROF_KIND_OPTIONS, TYPES, UNCATEGORIZED } from '../config'
 import { CRAFT_SORTS, craftText, craftTotals, sortConsu, type CraftSort } from '../lib/craft'
-import { fmtDuration, matPerCraft } from '../lib/format'
+import { fmtDuration, matchQuery, matPerCraft } from '../lib/format'
 import { useI18n } from '../i18n/i18nContext'
 import type { CategoryId, Consu, CraftRow, LastCraft } from '../types'
 import { StackQty, Stars } from './Bits'
@@ -77,12 +78,7 @@ export function CraftDialog(props: Props) {
     onClose()
   }
   const options = sortConsu(
-    consumables.filter(
-      (c) =>
-        (cat === 'all' || catKey(c) === cat) &&
-        (!query ||
-          [c.name, c.type, categoryOf(c.category).name, ...c.ingredients.map((i) => i.name)].join(' ').toLowerCase().includes(query.toLowerCase())),
-    ),
+    consumables.filter((c) => (cat === 'all' || catKey(c) === cat) && matchQuery(c, query)),
     sort,
     (c) => c,
   )
@@ -159,6 +155,10 @@ export function CraftDialog(props: Props) {
                   e.preventDefault()
                   onAdd(options[0].id)
                 }
+                if (e.key === 'Escape' && query) {
+                  e.preventDefault()
+                  setQuery('')
+                }
               }}
             />
             <select
@@ -183,7 +183,7 @@ export function CraftDialog(props: Props) {
                   <li key={c.id} className={`opt t-${c.type}`} title={t('craft.optTitle')} onClick={() => onAdd(c.id)}>
                     <span className="opt-icon">{TYPES[c.type].icon}</span>
                     <div className="opt-main">
-                      <div className="opt-name">
+                      <div className="opt-name" title={c.name}>
                         {c.name}{' '}
                         <small>
                           {categoryOf(c.category).icon} {TYPES[c.type].label}
@@ -231,21 +231,21 @@ export function CraftDialog(props: Props) {
           )}
           <ul className="sel-list">
             {totals.rows.map(({ consu: c, count }) => {
-              const per = c.charges ?? 0
+              const per = c.charges ?? '?'
               return (
                 <li key={c.id} className={`sel t-${c.type}`}>
                   <span className="opt-icon">{TYPES[c.type].icon}</span>
                   <div className="sel-main">
-                    <b>{c.name}</b>
+                    <b title={c.name}>{c.name}</b>
                     <small>⏱ {fmtDuration(c.duration)} · 🔋 {per}/consu</small>
                   </div>
                   <div className="stepper" title={t('craft.countTitle')}>
                     <button disabled={count <= 1} onClick={() => onSet(c.id, count - 1)}>−</button>
-                    <input type="number" min={1} value={count} onChange={(e) => onSet(c.id, Number(e.target.value))} />
+                    <CountInput count={count} onSet={(n) => onSet(c.id, n)} />
                     <button onClick={() => onSet(c.id, count + 1)}>＋</button>
                   </div>
                   <div className="yield" title={t('craft.yieldTitle', { count, per })}>
-                    <span className="yield-big">{per * count}</span>
+                    <span className="yield-big">{c.charges == null ? '?' : c.charges * count}</span>
                     <span className="yield-unit">charges</span>
                     <small>
                       {count} {TYPES[c.type].label.toLowerCase()} × {per}
@@ -327,5 +327,28 @@ function TotalLine({ name, qty, tier }: { name: string; qty: number; tier?: numb
       </span>
       {qty >= CONFIG.stackSize && <small className="t-raw">{qty}</small>}
     </li>
+  )
+}
+
+function CountInput({ count, onSet }: { count: number; onSet: (n: number) => void }) {
+  const [text, setText] = useState(String(count))
+  const [shown, setShown] = useState(count)
+  if (shown !== count) {
+    setShown(count)
+    setText(String(count))
+  }
+  return (
+    <input
+      type="number"
+      min={1}
+      step={1}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        const n = Math.floor(Number(e.target.value))
+        if (e.target.value.trim() && n >= 1) onSet(n)
+      }}
+      onBlur={() => setText(String(count))}
+    />
   )
 }

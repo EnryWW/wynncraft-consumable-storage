@@ -1,5 +1,6 @@
 /*
- * Khung hộp thoại dùng thẻ <dialog> của trình duyệt (Esc để đóng).
+ * Khung hộp thoại dùng thẻ <dialog> của trình duyệt. Esc (kể cả khi đang chọn trong ô select) chỉ gọi onClose,
+ * việc đóng thật do component cha quyết định (ví dụ form hỏi trước khi bỏ thay đổi). Ô bên trong có thể chặn Esc bằng preventDefault.
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 
@@ -21,7 +22,19 @@ export function Modal({ open, onClose, className, children }: Props) {
   }, [open])
 
   return (
-    <dialog ref={ref} className={className} onClose={onClose}>
+    <dialog
+      ref={ref}
+      className={className}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return
+        e.preventDefault()
+        onClose()
+      }}
+    >
       {open && children}
     </dialog>
   )

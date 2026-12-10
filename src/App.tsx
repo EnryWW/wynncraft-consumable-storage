@@ -1,6 +1,6 @@
 /*
  * Trang chính: thanh trên (logo, tìm kiếm, Craft, nút + Thêm gộp mọi cách thêm: dán ảnh, file ảnh, link WynnBuilder, nhập tay, thêm tay, ngôn ngữ, nền sáng/tối),
- * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại, danh sách thẻ consu xếp nhóm theo category
+ * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại (số đếm trên mỗi nút theo bộ lọc và ô tìm đang dùng), danh sách thẻ consu xếp nhóm theo category
  * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
  * Mở form thêm/sửa và hộp thoại Craft; consu trùng 100% với consu đã có thì báo và không lưu;
@@ -25,7 +25,7 @@ import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
 import { differences, findDuplicate, findSimilar } from './lib/duplicate'
-import { downloadFile, slug } from './lib/format'
+import { downloadFile, matchQuery, slug } from './lib/format'
 import { parseImport, profileLabel } from './lib/storage'
 import type { CategoryId, Consu, ConsuType } from './types'
 
@@ -53,20 +53,31 @@ export default function App() {
   const openEditor = (initial: Partial<Consu> | null, ocr?: OcrInfo) => setEditor({ key: Date.now(), initial, ocr })
 
   const knownNames = useMemo(() => profile.consumables.flatMap((c) => c.ingredients.map((i) => i.name)), [profile])
-  const image = useImageInput(knownNames, ({ draft, text, check, notes }, img) => {
-    const { type, ...rest } = draft
-    openEditor({ ...rest, category: autoProfKind(rest.effects) ? 'prof' : newCategory, ...(type ? { type } : {}) }, { image: img, text, warnings: check.ok ? check.warnings : [], notes })
-  }, (text) => setLinks({ key: Date.now(), text }))
+  const image = useImageInput(
+    knownNames,
+    async ({ draft, text, check, notes }, img) => {
+      if (editor || links || craftOpen) {
+        const ok = await dialog.confirm({ title: t('img.replaceTitle'), message: t('img.replaceMsg'), okText: t('img.replaceOk'), icon: '🖼️' })
+        if (!ok) return
+        setLinks(null)
+        setCraftOpen(false)
+      }
+      const { type, ...rest } = draft
+      openEditor(
+        { ...rest, category: autoProfKind(rest.effects) ? 'prof' : newCategory, ...(type ? { type } : {}) },
+        { image: img, text, warnings: check.ok ? check.warnings : [], notes },
+      )
+    },
+    (text) => setLinks({ key: Date.now(), text }),
+    () => !!editor || !!links || craftOpen,
+  )
 
-  const shown = profile.consumables.filter((c) => {
-    if (tab !== 'all' && c.type !== tab) return false
-    if (!query) return true
-    const catName = CATEGORIES.find((x) => x.id === c.category)?.name ?? ''
-    const text = [c.name, c.type, catName, c.level, c.note, ...c.ingredients.map((i) => i.name), ...c.effects.map((e) => e.stat)]
-    return text.join(' ').toLowerCase().includes(query.toLowerCase())
-  })
-
-  const inCat = (c: Consu, key: CategoryId | 'none') => (key === 'none' ? !c.category : c.category === key)
+  const inCat = (c: Consu, key: CategoryId | 'none' | 'all') => key === 'all' || (key === 'none' ? !c.category : c.category === key)
+  const inTab = (c: Consu, key: ConsuType | 'all') => key === 'all' || c.type === key
+  const found = profile.consumables.filter((c) => matchQuery(c, query))
+  const shown = found.filter((c) => inTab(c, tab))
+  const catCount = (key: CategoryId | 'none' | 'all') => shown.filter((c) => inCat(c, key)).length
+  const tabCount = (key: ConsuType | 'all') => found.filter((c) => inCat(c, cat) && inTab(c, key)).length
   const allGroups = [
     ...CATEGORIES.map((x) => ({ key: x.id as CategoryId | 'none', icon: x.icon, name: x.name })),
     { key: 'none' as const, icon: UNCATEGORIZED.icon, name: UNCATEGORIZED.name },
@@ -145,10 +156,10 @@ export default function App() {
       okText: t('dialog.create'),
       icon: '👤',
     })
-    if (name) {
-      app.createProfile(name)
-      toast(t('profile.created', { name }))
-    }
+    if (!name) return
+    if (app.profileExists(name)) return toast(t('profile.exists', { name }), { ms: 3500 })
+    app.createProfile(name)
+    toast(t('profile.created', { name }))
   }
   const label = (name: string) => profileLabel(name, t('profile.defaultName'))
   const renameProfile = async () => {
@@ -158,7 +169,9 @@ export default function App() {
       placeholder: t('profile.namePh'),
       okText: t('dialog.save'),
     })
-    if (name && name !== label(profile.name)) app.renameProfile(name)
+    if (!name || name === label(profile.name)) return
+    if (app.profileExists(name, profile.id)) return toast(t('profile.exists', { name }), { ms: 3500 })
+    app.renameProfile(name)
   }
   const deleteProfile = async () => {
     const ok = await dialog.confirm({
@@ -187,8 +200,8 @@ export default function App() {
     if (!file) return
     if (file.size > CONFIG.maxImportMB * 1e6) return toast(t('toast.importFail', { msg: t('importErr.tooBig', { mb: CONFIG.maxImportMB }) }), { ms: 4500 })
     try {
-      const msg = app.applyImport(parseImport(await file.text()))
-      toast(t(msg.key, msg.params), { ms: 3000 })
+      const msgs = app.applyImport(parseImport(await file.text()))
+      toast(msgs.map((m) => t(m.key, m.params)).join(' · '), { ms: 3500 })
     } catch (e) {
       const err = (e as Error).message
       toast(t('toast.importFail', { msg: isMsgKey(err) ? t(err) : err }), { ms: 4500 })
@@ -263,25 +276,21 @@ export default function App() {
 
       <nav className="cats" aria-label={t('cat.filterTitle')}>
         <button className={`cat-chip ${cat === 'all' ? 'active' : ''}`} onClick={() => setCat('all')}>
-          {t('cat.all')} <small>{profile.consumables.length}</small>
+          {t('cat.all')} <small>{catCount('all')}</small>
         </button>
         {allGroups.map((g) => (
           <button key={g.key} className={`cat-chip c-${g.key} ${cat === g.key ? 'active' : ''}`} onClick={() => setCat(g.key)}>
-            <span className="cat-icon">{g.icon}</span> {g.name}{' '}
-            <small>{profile.consumables.filter((c) => inCat(c, g.key)).length}</small>
+            <span className="cat-icon">{g.icon}</span> {g.name} <small>{catCount(g.key)}</small>
           </button>
         ))}
       </nav>
 
       <nav className="tabs">
-        {(['all', ...TYPE_KEYS] as const).map((k) => {
-          const n = k === 'all' ? profile.consumables.length : profile.consumables.filter((c) => c.type === k).length
-          return (
-            <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
-              {k === 'all' ? t('tab.all') : `${TYPES[k].icon} ${TYPES[k].label}`} <small>{n}</small>
-            </button>
-          )
-        })}
+        {(['all', ...TYPE_KEYS] as const).map((k) => (
+          <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
+            {k === 'all' ? t('tab.all') : `${TYPES[k].icon} ${TYPES[k].label}`} <small>{tabCount(k)}</small>
+          </button>
+        ))}
       </nav>
 
       <main>

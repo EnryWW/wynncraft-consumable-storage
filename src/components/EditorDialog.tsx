@@ -2,13 +2,17 @@
  * Form thêm / sửa consu, cũng dùng để kiểm tra dữ liệu đọc từ ảnh (hiện ảnh, cảnh báo, ghi chú cấp material, chữ đọc được).
  * Có id là sửa, không có id là thêm mới; materials có số lượng cố định theo loại, bấm sao để chọn cấp 1-3 cho từng material; category chọn từ danh sách có sẵn,
  * chọn Prof Consumables thì có thêm mục Gathering Speed / Gathering XP / cả hai (tự chọn sẵn theo hiệu ứng).
+ * Kiểm tra khi lưu: tên không được trống, duration là giây hoặc phút:giây, số lượng ingredient ≥ 1, min / max hiệu ứng tự xếp nhỏ → lớn.
+ * Đóng form (Esc, Huỷ) khi đã sửa gì đó thì hỏi trước để không mất dữ liệu đang nhập.
  */
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { CATEGORIES, guessProfKind, materialsOf, PROF_KIND_OPTIONS, TYPES, TYPE_KEYS, UNCATEGORIZED } from '../config'
 import { useI18n, type Msg } from '../i18n/i18nContext'
+import { parseDuration } from '../lib/format'
 import type { CategoryId, Consu, ConsuType, ProfKind } from '../types'
 import { Modal } from './Modal'
 import { TierPicker } from './Bits'
+import { useDialog } from './dialogContext'
 
 export type ConsuInput = Omit<Consu, 'id'> & { id?: string }
 export interface OcrInfo {
@@ -30,9 +34,13 @@ type IngRow = { qty: string; name: string }
 type EffRow = { stat: string; min: string; max: string }
 const s = (v: unknown) => (v == null ? '' : String(v))
 const n = (v: string, def = 0) => (v.trim() === '' || isNaN(Number(v)) ? def : Number(v))
+const clearError = (e: ChangeEvent<HTMLInputElement>) => e.target.setCustomValidity('')
 
 export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
   const { t } = useI18n()
+  const dialog = useDialog()
+  const nameRef = useRef<HTMLInputElement>(null)
+  const durationRef = useRef<HTMLInputElement>(null)
   const c = initial ?? {}
   const [name, setName] = useState(s(c.name))
   const [type, setType] = useState<ConsuType>(c.type || 'potion')
@@ -51,8 +59,26 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
     c.effects?.length ? c.effects.map((e) => ({ stat: e.stat, min: s(e.min), max: s(e.max) })) : [{ stat: '', min: '', max: '' }],
   )
 
+  const snapshot = JSON.stringify([name, type, category, profKind, level, matTiers, charges, duration, hash, note, ings, effs])
+  const [initialSnapshot] = useState(snapshot)
+  const requestClose = async () => {
+    if (snapshot !== initialSnapshot) {
+      const ok = await dialog.confirm({ title: t('editor.discardTitle'), message: t('editor.discardMsg'), okText: t('editor.discard'), danger: true, icon: '⚠️' })
+      if (!ok) return
+    }
+    onClose()
+  }
+
+  const reject = (input: HTMLInputElement | null, msg: string) => {
+    input?.setCustomValidity(msg)
+    input?.reportValidity()
+  }
+
   const submit = (ev: FormEvent) => {
     ev.preventDefault()
+    if (!name.trim()) return reject(nameRef.current, t('editor.nameRequired'))
+    const dur = parseDuration(duration)
+    if (duration.trim() && dur === null) return reject(durationRef.current, t('editor.durationInvalid'))
     onSave({
       id: c.id,
       name: name.trim(),
@@ -62,11 +88,13 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
       level: level.trim(),
       matTiers,
       charges: charges.trim() === '' ? null : n(charges),
-      duration: duration.trim(),
+      duration: dur ?? '',
       hash: hash.trim(),
       note: note.trim(),
-      ingredients: ings.filter((i) => i.name.trim()).map((i) => ({ name: i.name.trim(), qty: n(i.qty, 1) })),
-      effects: effs.filter((e) => e.stat.trim()).map((e) => ({ stat: e.stat.trim(), min: n(e.min), max: n(e.max) })),
+      ingredients: ings.filter((i) => i.name.trim()).map((i) => ({ name: i.name.trim(), qty: Math.max(1, Math.round(n(i.qty, 1))) })),
+      effects: effs
+        .filter((e) => e.stat.trim())
+        .map((e) => ({ stat: e.stat.trim(), min: Math.min(n(e.min), n(e.max)), max: Math.max(n(e.min), n(e.max)) })),
     })
   }
 
@@ -76,7 +104,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
   const title = c.id ? t('editor.titleEdit', { name: c.name ?? '' }) : ocr ? t('editor.titleOcr') : t('editor.titleAdd')
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal open={open} onClose={requestClose}>
       <form onSubmit={submit}>
         <h2>{title}</h2>
 
@@ -105,7 +133,16 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
 
         <div className="form-grid">
           <label>
-            {t('field.name')} <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Def/Agi" autoFocus={!!ocr} />
+            {t('field.name')} <input
+              ref={nameRef}
+              value={name}
+              onChange={(e) => {
+                clearError(e)
+                setName(e.target.value)
+              }}
+              placeholder="Def/Agi"
+              autoFocus={!!ocr}
+            />
           </label>
           <label>
             {t('field.type')}
@@ -159,7 +196,16 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
             {t('field.charges')} <input type="number" min={0} value={charges} onChange={(e) => setCharges(e.target.value)} placeholder="3" />
           </label>
           <label>
-            {t('field.duration')} <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="810-816" />
+            {t('field.duration')} <input
+              ref={durationRef}
+              value={duration}
+              onChange={(e) => {
+                clearError(e)
+                setDuration(e.target.value)
+              }}
+              placeholder="810-816"
+              title={t('editor.durationInvalid')}
+            />
           </label>
           <label>
             {t('field.hash')} <input value={hash} onChange={(e) => setHash(e.target.value)} placeholder="CR-..." />
@@ -191,7 +237,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
           <div className="rows">
             {ings.map((row, i) => (
               <div className="row" key={i}>
-                <input type="number" placeholder={t('editor.qty')} value={row.qty} onChange={(e) => edit(ings, setIngs, i, { qty: e.target.value })} />
+                <input type="number" min={1} step={1} placeholder={t('editor.qty')} value={row.qty} onChange={(e) => edit(ings, setIngs, i, { qty: e.target.value })} />
                 <input className="grow" placeholder="Rock-Hard Beak" value={row.name} onChange={(e) => edit(ings, setIngs, i, { name: e.target.value })} />
                 <button type="button" className="icon-btn" title={t('editor.removeRow')} onClick={() => setIngs(ings.filter((_, k) => k !== i))}>✕</button>
               </div>
@@ -224,7 +270,7 @@ export function EditorDialog({ open, initial, ocr, onSave, onClose }: Props) {
         </label>
 
         <menu>
-          <button type="button" className="btn" onClick={onClose}>{t('editor.cancel')}</button>
+          <button type="button" className="btn" onClick={requestClose}>{t('editor.cancel')}</button>
           <button type="submit" className="btn primary">{t('editor.save')}</button>
         </menu>
       </form>

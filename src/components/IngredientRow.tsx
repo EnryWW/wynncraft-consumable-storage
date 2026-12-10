@@ -2,7 +2,7 @@
  * 1 dòng ingredient trên thẻ consu. Nếu ingredient có trong dữ liệu nơi drop thì rê chuột (hoặc chạm / Tab)
  * sẽ hiện khung thông tin: nơi drop, toạ độ, link Wiki. Khung vẽ ra ngoài thẻ (portal) để không bị cắt,
  * tự lật lên trên khi gần đáy màn hình, và vẫn mở khi rê chuột từ dòng sang khung để bấm link.
- * Trên điện thoại: chạm để mở, chạm lại để đóng.
+ * Trên điện thoại: chạm để mở, chạm lại để đóng. Esc cũng đóng khung.
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -63,6 +63,12 @@ export function IngredientRow({ name, qty }: { name: string; qty: number }) {
       onFocus={(e) => open(e.currentTarget)}
       onBlur={closeSoon}
       onClick={(e) => toggle(e.currentTarget)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && rect) {
+          e.preventDefault()
+          setRect(null)
+        }
+      }}
     >
       <span className="i-name">
         {name} <span className="info-dot" aria-hidden>ⓘ</span>

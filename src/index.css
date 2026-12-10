@@ -241,7 +241,6 @@ main { padding: 18px 24px 28px; max-width: 1400px; margin: 0 auto; }
 }
 .presets summary { cursor: pointer; font-weight: 500; }
 .presets .preset-row { margin-top: 12px; }
-.preset-level h4 { margin: 14px 0 8px; color: var(--muted); font-weight: 500; }
 .preset-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .preset { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
 .preset .item-list { margin-top: 8px; }
@@ -295,7 +294,6 @@ main { padding: 18px 24px 28px; max-width: 1400px; margin: 0 auto; }
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent);
 }
-.badge.local { background: rgba(255, 85, 85, .15); color: var(--red); cursor: help; }
 
 .effects { list-style: none; margin: 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
 .effects { font-size: .93rem; }
@@ -626,6 +624,14 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
   .sel .yield { grid-column: 2; }
   .totals { grid-template-columns: 1fr; }
 }
+@media (max-width: 420px) {
+  .sel { row-gap: 8px; }
+  .sel .opt-icon { grid-row: 1 / span 3; }
+  .sel .sel-main { grid-column: 2; grid-row: 1; }
+  .sel .stepper { grid-column: 2; grid-row: 2; justify-self: start; }
+  .sel .yield { grid-column: 2; grid-row: 3; }
+  .sel > .icon-btn { grid-column: 3; grid-row: 1; }
+}
 
 .ocr-box {
   background: var(--panel-2); border: 1px solid var(--line);
@@ -689,6 +695,12 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
 @media (max-width: 600px) {
   .craft-head .craft-sort { order: 3; width: 100%; }
   .craft-head .craft-sort select { flex: 1; max-width: none; }
+  .opt { grid-template-columns: auto 1fr auto; row-gap: 4px; }
+  .opt-name, .opt-line { white-space: normal; overflow-wrap: anywhere; }
+  .opt-name small { display: block; margin-left: 0; }
+  .opt-side { grid-column: 2; grid-row: 2; flex-direction: row; gap: 12px; text-align: left; }
+  .opt-icon, .opt-add { grid-row: 1 / span 2; }
+  .opt-add { grid-column: 3; }
 }
 @media (max-width: 600px) {
   .topbar, main, .tabs, .cats { padding-left: 14px; padding-right: 14px; }

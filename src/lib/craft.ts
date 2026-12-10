@@ -3,18 +3,17 @@
  * Sắp xếp consu trong Craft: theo loại Scroll → Potion → Food (mặc định), ngược lại, thứ tự thêm vào, hoặc tên A → Z;
  * consu cùng loại giữ nguyên thứ tự thêm vào.
  */
-import { CONFIG, materialsOf } from '../config'
+import { CONFIG, CRAFT_TYPE_ORDER, materialsOf } from '../config'
 import type { TFn } from '../i18n/i18nContext'
-import type { Consu, ConsuType, CraftRow } from '../types'
+import type { Consu, CraftRow } from '../types'
 import { matPerCraft, stackText } from './format'
 
 export const CRAFT_SORTS = ['type', 'typeRev', 'added', 'name'] as const
 export type CraftSort = (typeof CRAFT_SORTS)[number]
-const TYPE_ORDER: ConsuType[] = ['scroll', 'potion', 'food']
 
 export function sortConsu<T>(list: T[], sort: CraftSort, get: (x: T) => Consu): T[] {
   if (sort === 'added') return list
-  const rank = (c: Consu) => TYPE_ORDER.indexOf(c.type)
+  const rank = (c: Consu) => CRAFT_TYPE_ORDER.indexOf(c.type)
   const cmp = (a: Consu, b: Consu) =>
     sort === 'name' ? a.name.localeCompare(b.name) : sort === 'type' ? rank(a) - rank(b) : rank(b) - rank(a)
   return [...list].sort((a, b) => cmp(get(a), get(b)))
@@ -57,7 +56,7 @@ export function craftText(totals: Totals, speed: boolean, t: TFn): string {
   const raw = (n: number) => (n >= CONFIG.stackSize ? ` (${n})` : '')
   return [
     '🛠 Craft' + (speed ? ' (⚡ Speed)' : ''),
-    ...totals.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${(consu.charges ?? 0) * count} charges`),
+    ...totals.rows.map(({ consu, count }) => `- ${consu.name} ×${count} → ${consu.charges == null ? '?' : consu.charges * count} charges`),
     '',
     'Materials:',
     ...totals.mats.map((m) => `- ${stackText(m.qty)} ${m.name} [${'★'.repeat(m.tier)}${'☆'.repeat(CONFIG.maxTier - m.tier)}]${raw(m.qty)}`),

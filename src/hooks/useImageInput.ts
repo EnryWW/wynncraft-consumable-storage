@@ -1,6 +1,7 @@
 /*
  * Thêm consu bằng ảnh: nút Dán ảnh (đọc clipboard), Ctrl+V, kéo thả, chọn file → đọc ảnh, báo tiến độ (cho thanh tiến trình),
  * từ chối ảnh không hợp lệ, trả kết quả để mở form kiểm tra. Ctrl+V chữ có link Crafter của WynnBuilder thì chuyển sang onLinks.
+ * Khi đang mở form / Craft / hộp thoại link (blocked() trả true) thì Ctrl+V và kéo thả không làm gì, chỉ nhắc đóng hộp thoại trước.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useToast } from '../components/toastContext'
@@ -14,6 +15,7 @@ export function useImageInput(
   knownNames: string[],
   onResult: (r: OcrResult, image: string) => void,
   onLinks: (text: string) => void,
+  blocked: () => boolean,
 ) {
   const toast = useToast()
   const { t } = useI18n()
@@ -21,9 +23,9 @@ export function useImageInput(
   const [dragging, setDragging] = useState(false)
   const [progress, setProgress] = useState<ImageProgress | null>(null)
 
-  const latest = useRef({ knownNames, onResult, onLinks })
+  const latest = useRef({ knownNames, onResult, onLinks, blocked })
   useEffect(() => {
-    latest.current = { knownNames, onResult, onLinks }
+    latest.current = { knownNames, onResult, onLinks, blocked }
   })
 
   const addFromImage = useCallback(
@@ -77,17 +79,21 @@ export function useImageInput(
       if ((e.target as HTMLElement).closest?.('input, textarea')) return
       const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
       const text = e.clipboardData?.getData('text') ?? ''
-      if (file) {
+      const isLink = /wynnbuilder\.github\.io\/crafter|CR-[0-9A-Za-z+-]{16}/.test(text)
+      if ((file || isLink) && latest.current.blocked()) {
+        e.preventDefault()
+        toast(t('img.closeFirst'))
+      } else if (file) {
         e.preventDefault()
         addFromImage(file)
-      } else if (/wynnbuilder\.github\.io\/crafter|CR-[0-9A-Za-z+-]{16}/.test(text)) {
+      } else if (isLink) {
         e.preventDefault()
         latest.current.onLinks(text)
       }
     }
     const onDragOver = (e: DragEvent) => {
       e.preventDefault()
-      setDragging(true)
+      setDragging(!latest.current.blocked())
     }
     const onDragLeave = (e: DragEvent) => {
       if (!e.relatedTarget) setDragging(false)
@@ -95,6 +101,7 @@ export function useImageInput(
     const onDrop = (e: DragEvent) => {
       e.preventDefault()
       setDragging(false)
+      if (latest.current.blocked()) return toast(t('img.closeFirst'))
       addFromImage(e.dataTransfer?.files[0])
     }
     document.addEventListener('paste', onPaste)
@@ -107,7 +114,7 @@ export function useImageInput(
       document.removeEventListener('dragleave', onDragLeave)
       document.removeEventListener('drop', onDrop)
     }
-  }, [addFromImage])
+  }, [addFromImage, toast, t])
 
   return { addFromImage, pasteFromClipboard, dragging, progress }
 }

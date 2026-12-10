@@ -3,6 +3,7 @@
  * giải mã ID 6 ingredient, recipe và tier 2 material (cả kiểu hash mới lẫn kiểu cũ bắt đầu bằng "1"),
  * rồi tính hiệu ứng (có hiệu lực theo vị trí ingredient), charges, duration giống trang Crafter.
  * Dữ liệu nằm ở src/data/crafter.json (cập nhật bằng npm run update-crafter) và chỉ tải khi dùng lần đầu.
+ * Link Crafter có mã hỏng / thiếu ký tự được báo riêng với chữ không phải link Crafter.
  */
 import type { Msg } from '../i18n/i18nContext'
 import type { ConsuType, Effect, Ingredient } from '../types'
@@ -33,7 +34,7 @@ const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-
 const NO_INGREDIENT = 4000
 const TIER_MULT = [0, 1, 1.25, 1.4]
 
-export const STAT_NAMES: Record<string, string> = {
+const STAT_NAMES: Record<string, string> = {
   str: 'Strength', dex: 'Dexterity', int: 'Intelligence', def: 'Defense', agi: 'Agility',
   hpBonus: 'Health Bonus', hprRaw: 'Raw Health Regen', hprPct: 'Health Regen %', healPct: 'Heal Effectiveness %',
   sdRaw: 'Spell Damage Raw', sdPct: 'Spell Damage %', mdRaw: 'Melee Damage Raw', mdPct: 'Melee Damage %',
@@ -72,7 +73,7 @@ export function splitLinks(text: string): string[] {
   return text.split(/[;\s,]+/).filter((s) => /[\d#/]/.test(s))
 }
 
-export function hashOf(input: string): string | null {
+function hashOf(input: string): string | null {
   const hash = (input.includes('#') ? input.slice(input.lastIndexOf('#') + 1) : input).replace(/^CR-/i, '')
   return /^[0-9A-Za-z+-]{16,}$/.test(hash) ? hash : null
 }
@@ -185,7 +186,7 @@ export async function readLinks(text: string): Promise<LinkResult[]> {
   return splitLinks(text).map((input) => {
     const hash = hashOf(input)
     const decoded = hash ? decode(hash) : null
-    if (!hash || !decoded) return { input, error: { key: 'link.badHash' } }
+    if (!hash || !decoded) return { input, error: { key: /crafter|CR-/i.test(input) ? 'link.brokenHash' : 'link.badHash' } }
     const out = craft(hash, decoded, db)
     return 'key' in out ? { input, error: out } : { input, draft: out }
   })

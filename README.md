@@ -239,7 +239,9 @@ và **tier của material** (ảnh hưởng duration). Cấp sao của 2 materia
   - **Ingredients:** số lượng và tên. Bấm **+ Ingredient** để thêm dòng, **✕** để xoá dòng.
   - **Hiệu ứng:** tên chỉ số, min, max. Chỉ số dạng phần trăm thì ghi thêm `%` ở cuối tên,
     ví dụ `Fire Damage %` với min `20` và max `25`. Thẻ sẽ hiện **20% … 25%**.
-  - **Duration** ghi bằng **giây**, dạng `nhỏ-lớn`, ví dụ `810-816`. Thẻ sẽ hiện **13:30–13:36**.
+  - **Duration** ghi bằng **giây** (`810-816`) hoặc **phút:giây** (`13:30-13:36`). Thẻ sẽ hiện **13:30–13:36**.
+  - Tên không được để trống, số lượng ingredient phải từ 1 trở lên; min lớn hơn max thì web tự đổi chỗ.
+  - Đã nhập gì đó mà bấm **Huỷ** / **Esc** thì web hỏi trước khi bỏ thay đổi.
 - **Sửa:** bấm ✏️ trên thẻ.
 - **Xoá:** bấm 🗑️ trên thẻ, rồi xác nhận.
 
@@ -361,7 +363,7 @@ Mỗi **profile** là một bộ consu có tên riêng, ví dụ `Mặc định`
 Profile mặc định (tạo sẵn khi mở web lần đầu) hiện là `Mặc định` hay `Default` tuỳ ngôn ngữ đang chọn.
 
 - **Chọn profile:** dùng ô 👤 ở thanh profile.
-- **＋ Profile mới:** nhập tên, profile mới bắt đầu trống.
+- **＋ Profile mới:** nhập tên, profile mới bắt đầu trống. Tên không được trùng với profile đã có (không phân biệt hoa thường).
 - **✏️ Đổi tên** / **🗑️ Xoá:** áp dụng cho profile đang mở.
   ⚠️ Xoá profile là xoá luôn mọi consu trong đó, nên hãy **⬇ Xuất profile** trước nếu cần giữ.
 
@@ -389,7 +391,8 @@ Toàn bộ profile và consu được lưu **trong trình duyệt** bạn đang 
 | File chỉ có danh sách consu `[ … ]` | Gộp vào **profile đang mở** |
 | `data.js` của bản web cũ | Gộp vào **profile đang mở** |
 
-Khi gộp: consu **trùng id** thì được thay bằng bản trong file, consu **mới** thì được thêm vào.
+Khi gộp: consu **giống 100%** consu đã có thì bỏ qua (toast báo số consu bỏ qua), còn lại đều được **thêm mới**.
+Web **không bao giờ ghi đè** consu đang có, kể cả khi trùng tên.
 Tên profile so sánh không phân biệt hoa thường (`build mage` = `Build Mage`); `Default` và `Mặc định` được coi là cùng 1 profile.
 
 **Chuyển dữ liệu sang máy khác:** bấm 💾 Sao lưu tất cả ở máy cũ, gửi file sang máy mới,

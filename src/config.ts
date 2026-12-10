@@ -1,6 +1,6 @@
 /*
  * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack, giới hạn an toàn (cỡ ảnh, file nhập, số link),
- * các loại consu, materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
+ * các loại consu và thứ tự loại (trong Craft: Scroll → Potion → Food; trong Prof Consumables: Food → Scroll → Potion), materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
  * 2 mục của Prof Consumables (Gathering Speed / Gathering XP, consu đạt cả 2 thì nằm ở cả 2 mục),
  * ngưỡng tự xếp vào Prof (so với số nhỏ nhất của hiệu ứng) và cách đoán mục từ hiệu ứng,
  * icon và màu nguyên tố.
@@ -43,7 +43,8 @@ export const PROF_KIND_OPTIONS: { id: ProfKind; name: string; icon: string }[] =
   ...PROF_KINDS,
   { id: 'both', name: 'Gathering Speed + XP', icon: '⏩📈' },
 ]
-export const PROF_MIN: Record<ProfSection, number> = { speed: 14, xp: 12 }
+const PROF_MIN: Record<ProfSection, number> = { speed: 14, xp: 12 }
+export const CRAFT_TYPE_ORDER: ConsuType[] = ['scroll', 'potion', 'food']
 export const PROF_TYPE_ORDER: ConsuType[] = ['food', 'scroll', 'potion']
 
 const PROF_STAT: Record<ProfSection, RegExp> = { xp: /gathering xp|gxp|gathering experience/i, speed: /gathering speed|gspd/i }

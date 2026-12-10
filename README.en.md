@@ -251,7 +251,9 @@ saved from the link.
   - **Ingredients:** amount and name. Click **+ Ingredient** to add a row, **✕** to remove one.
   - **Effects:** stat name, min, max. For percentage stats add `%` at the end of the name,
     e.g. `Fire Damage %` with min `20` and max `25`. The card shows **20% … 25%**.
-  - **Duration** is in **seconds**, as `min-max`, e.g. `810-816`. The card shows **13:30–13:36**.
+  - **Duration** is in **seconds** (`810-816`) or **minutes:seconds** (`13:30-13:36`). The card shows **13:30–13:36**.
+  - The name cannot be empty and ingredient amounts must be 1 or more; if min is larger than max the site swaps them.
+  - If you typed something and press **Cancel** / **Esc**, the site asks before discarding your changes.
 - **Edit:** click ✏️ on the card.
 - **Delete:** click 🗑️ on the card, then confirm.
 
@@ -375,7 +377,7 @@ Each **profile** is a named set of consu, e.g. `Default`, `Warrior build`, `Mage
 The default profile (created on your first visit) is shown as `Default` in English and `Mặc định` in Vietnamese.
 
 - **Choose a profile:** use the 👤 box in the profile bar.
-- **＋ New profile:** enter a name; the new profile starts empty.
+- **＋ New profile:** enter a name; the new profile starts empty. The name must not match an existing profile (case-insensitive).
 - **✏️ Rename** / **🗑️ Delete:** apply to the open profile.
   ⚠️ Deleting a profile also deletes all its consu, so **⬇ Export profile** first if you want to keep them.
 
@@ -403,7 +405,8 @@ All profiles and consu are stored **in the browser** you are using (localStorage
 | A file with just a list of consu `[ … ]` | Merged into the **open profile** |
 | `data.js` from the old version of the site | Merged into the **open profile** |
 
-When merging, consu with the **same id** are replaced by the version in the file and **new** consu are added.
+When merging, consu that are **100% identical** to one you already have are skipped (the toast shows how many), and everything else is **added**.
+The site **never overwrites** your existing consu, even when the names match.
 Profile names are compared case-insensitively (`warrior build` = `Warrior build`); `Default` and `Mặc định` count as the same profile.
 
 **Moving data to another computer:** click 💾 Back up all on the old one, send the file to the new one,

@@ -1,12 +1,13 @@
 /*
  * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu,
- * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile). Mọi thay đổi tự lưu vào localStorage.
+ * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile,
+ * consu giống 100% thì bỏ qua và báo số consu bỏ qua). Tên profile không phân biệt hoa / thường, 2 tên mặc định coi là 1. Mọi thay đổi tự lưu vào localStorage.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useToast } from '../components/toastContext'
 import { useI18n, type Msg } from '../i18n/i18nContext'
 import { uniqueId } from '../lib/format'
-import { isDefaultProfileName, loadData, mergeConsumables, newProfile, profileLabel, saveData, type Imported } from '../lib/storage'
+import { loadData, mergeConsumables, newProfile, profileKey, profileLabel, saveData, type Imported } from '../lib/storage'
 import type { AppData, Consu, Profile } from '../types'
 
 export function useAppData() {
@@ -87,25 +88,33 @@ export function useAppData() {
     })
 
   const label = (name: string) => profileLabel(name, t('profile.defaultName'))
-  const applyImport = (imp: Imported): Msg => {
+  const profileExists = (name: string, exceptId?: string) =>
+    data.profiles.some((p) => p.id !== exceptId && profileKey(p.name) === profileKey(name))
+
+  const applyImport = (imp: Imported): Msg[] => {
+    const skippedMsg = (k: number): Msg[] => (k ? [{ key: 'import.skipped', params: { k } }] : [])
     if (imp.kind === 'consumables' && !imp.name) {
-      updateProfile((p) => ({ ...p, consumables: mergeConsumables(p.consumables, imp.consumables) }))
-      return { key: 'import.intoCurrent', params: { n: imp.consumables.length, name: label(profile.name) } }
+      const merged = mergeConsumables(profile.consumables, imp.consumables)
+      updateProfile((p) => ({ ...p, consumables: merged.list }))
+      return [{ key: 'import.intoCurrent', params: { n: merged.added, name: label(profile.name) } }, ...skippedMsg(merged.skipped)]
     }
     const incoming = imp.kind === 'backup' ? imp.profiles : [newProfile(imp.name, imp.consumables)]
-    const key = (name: string) => (isDefaultProfileName(name) ? '\u0000default' : name.trim().toLowerCase())
     let profiles = [...data.profiles]
     let currentId = data.currentId
     let created = 0
+    let added = 0
+    let skipped = 0
     for (const inc of incoming) {
-      const same = profiles.find((p) => key(p.name) === key(inc.name))
+      const same = profiles.find((p) => profileKey(p.name) === profileKey(inc.name))
       if (same) {
-        profiles = profiles.map((p) =>
-          p.id === same.id ? { ...p, consumables: mergeConsumables(p.consumables, inc.consumables) } : p,
-        )
+        const merged = mergeConsumables(same.consumables, inc.consumables)
+        added += merged.added
+        skipped += merged.skipped
+        profiles = profiles.map((p) => (p.id === same.id ? { ...p, consumables: merged.list } : p))
         currentId = same.id
       } else {
         created++
+        added += inc.consumables.length
         const id = uniqueId(inc.name, profiles.map((p) => p.id))
         profiles.push({ ...inc, id })
         currentId = id
@@ -113,11 +122,11 @@ export function useAppData() {
     }
     setData({ ...data, currentId, profiles })
 
-    const n = incoming.reduce((sum, p) => sum + p.consumables.length, 0)
     if (incoming.length === 1) {
-      return { key: created ? 'import.intoNewProfile' : 'import.intoProfile', params: { n, name: label(incoming[0].name) } }
+      const key = created ? 'import.intoNewProfile' : 'import.intoProfile'
+      return [{ key, params: { n: added, name: label(incoming[0].name) } }, ...skippedMsg(skipped)]
     }
-    return { key: 'import.many', params: { p: incoming.length, n, c: created } }
+    return [{ key: 'import.many', params: { p: incoming.length, n: added, c: created } }, ...skippedMsg(skipped)]
   }
 
   return {
@@ -136,6 +145,7 @@ export function useAppData() {
     craftSnapshot,
     craftRestore,
     applyImport,
+    profileExists,
   }
 }
 
