@@ -1,5 +1,5 @@
 /*
- * Icon nét mảnh tự vẽ (SVG) cho menu Thêm: dán ảnh, chọn file, link, nhập tay, hướng dẫn, mũi tên mở menu. Cùng cỡ, cùng nét,
+ * Icon nét mảnh tự vẽ (SVG) cho menu Thêm (dán ảnh, chọn file, link, nhập tay, cơ sở dữ liệu, hướng dẫn), mũi tên mở menu và nút Lọc. Cùng cỡ, cùng nét,
  * màu theo màu chữ của nút (currentColor) nên tự hợp nền sáng / tối.
  */
 import type { ReactNode } from 'react'
@@ -45,6 +45,20 @@ export const PenIcon = () => (
   <Icon>
     <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z" />
     <path d="M14 6l4 4" />
+  </Icon>
+)
+
+export const BookIcon = () => (
+  <Icon>
+    <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+    <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" />
+    <path d="M9 7.5h6M9 11h4" />
+  </Icon>
+)
+
+export const FilterIcon = () => (
+  <Icon>
+    <path d="M4 6h16M7 12h10M10 18h4" />
   </Icon>
 )
 

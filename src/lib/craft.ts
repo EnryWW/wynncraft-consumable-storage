@@ -1,23 +1,15 @@
 /*
  * Tính tổng materials (có Speed, tách riêng theo cấp sao), ingredients và charges cho danh sách Craft; tạo bản chữ để copy.
- * Sắp xếp consu trong Craft: theo loại Scroll → Potion → Food (mặc định), ngược lại, thứ tự thêm vào, hoặc tên A → Z;
- * consu cùng loại giữ nguyên thứ tự thêm vào.
+ * Các cách sắp xếp dùng trong Craft (mặc định Scroll → Potion → Food); hàm sắp xếp nằm chung ở filter.ts.
  */
-import { CONFIG, CRAFT_TYPE_ORDER, materialsOf } from '../config'
+import { CONFIG, materialsOf } from '../config'
 import type { TFn } from '../i18n/i18nContext'
 import type { Consu, CraftRow } from '../types'
+import type { Sort } from './filter'
 import { matPerCraft, stackText } from './format'
 
-export const CRAFT_SORTS = ['type', 'typeRev', 'added', 'name'] as const
+export const CRAFT_SORTS = ['type', 'typeRev', 'added', 'name'] as const satisfies readonly Sort[]
 export type CraftSort = (typeof CRAFT_SORTS)[number]
-
-export function sortConsu<T>(list: T[], sort: CraftSort, get: (x: T) => Consu): T[] {
-  if (sort === 'added') return list
-  const rank = (c: Consu) => CRAFT_TYPE_ORDER.indexOf(c.type)
-  const cmp = (a: Consu, b: Consu) =>
-    sort === 'name' ? a.name.localeCompare(b.name) : sort === 'type' ? rank(a) - rank(b) : rank(b) - rank(a)
-  return [...list].sort((a, b) => cmp(get(a), get(b)))
-}
 
 export interface Totals {
   rows: { consu: Consu; count: number }[]

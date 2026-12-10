@@ -3,7 +3,7 @@
  * consu cũ chưa có cấp material thì mặc định 1 sao).
  * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu: consu giống 100% consu đã có thì bỏ qua, còn lại luôn thêm mới (id trùng thì đặt id khác, không ghi đè).
- * Lỗi ném ra là mã thông báo để giao diện dịch.
+ * Lỗi ném ra là mã thông báo để giao diện dịch. readImport() cũng dùng để đọc cơ sở dữ liệu consu có sẵn (src/data/library.json, cùng dạng file Xuất profile).
  * Profile mang tên mặc định ("Mặc định" / "Default") được hiện theo ngôn ngữ đang chọn và coi là cùng 1 profile khi nhập file.
  */
 import { CATEGORIES, clampTier, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
@@ -151,7 +151,10 @@ export function parseImport(text: string): Imported {
   } catch {
     throw new Error('importErr.badJson')
   }
+  return readImport(json)
+}
 
+export function readImport(json: unknown): Imported {
   if (Array.isArray(json)) return { kind: 'consumables', name: '', consumables: json.map((c) => normalizeConsu(c as Raw)) }
   const obj = json as Raw
   if (Array.isArray(obj.profiles)) {

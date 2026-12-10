@@ -11,11 +11,12 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 2. [Xem và tìm consu](#2-xem-và-tìm-consu)
 3. [Thêm consu bằng ảnh](#3-thêm-consu-bằng-ảnh)
 4. [Thêm consu bằng link WynnBuilder](#4-thêm-consu-bằng-link-wynnbuilder)
-5. [Thêm, sửa, xoá bằng tay](#5-thêm-sửa-xoá-bằng-tay)
-6. [Tính nguyên liệu với 🛠 Craft](#6-tính-nguyên-liệu-với--craft)
-7. [Profile, sao lưu và nhập file](#7-profile-sao-lưu-và-nhập-file)
-8. [Câu hỏi thường gặp](#8-câu-hỏi-thường-gặp)
-9. [Dành cho người sửa code](#9-dành-cho-người-sửa-code)
+5. [Thêm consu có sẵn trong cơ sở dữ liệu](#5-thêm-consu-có-sẵn-trong-cơ-sở-dữ-liệu)
+6. [Thêm, sửa, xoá bằng tay](#6-thêm-sửa-xoá-bằng-tay)
+7. [Tính nguyên liệu với 🛠 Craft](#7-tính-nguyên-liệu-với--craft)
+8. [Profile, sao lưu và nhập file](#8-profile-sao-lưu-và-nhập-file)
+9. [Câu hỏi thường gặp](#9-câu-hỏi-thường-gặp)
+10. [Dành cho người sửa code](#10-dành-cho-người-sửa-code)
 
 ---
 
@@ -25,14 +26,15 @@ Dữ liệu được lưu ngay trong trình duyệt của bạn, không cần t�
 |---|---|---|
 | Thanh trên | 🔍 Ô tìm kiếm | Tìm consu theo tên, ingredient hoặc chỉ số (vd `Defense`, `Psych`) |
 | Thanh trên | 🛠 **Craft** | Mở hộp thoại tính nguyên liệu. Số nhỏ màu vàng là số loại consu đang chọn |
-| Thanh trên | **+ Thêm** ▾ | Mở menu chọn cách thêm consu, mỗi cách có hướng dẫn ngắn: **Dán ảnh chụp**, **Chọn file ảnh**, **Từ link WynnBuilder** (xem [mục 4](#4-thêm-consu-bằng-link-wynnbuilder)), **Nhập tay**, và **Ảnh như thế nào là phù hợp?** |
+| Thanh trên | **+ Thêm** ▾ | Mở menu chọn cách thêm consu, mỗi cách có hướng dẫn ngắn: **Dán ảnh chụp**, **Chọn file ảnh**, **Từ link WynnBuilder** (xem [mục 4](#4-thêm-consu-bằng-link-wynnbuilder)), **Nhập tay**, **Consu có sẵn trong cơ sở dữ liệu** (xem [mục 5](#5-thêm-consu-có-sẵn-trong-cơ-sở-dữ-liệu)), và **Ảnh như thế nào là phù hợp?** |
 | Góc phải | **VI / EN** | Đổi ngôn ngữ giữa tiếng Việt và tiếng Anh |
 | Góc phải | ☀️ / 🌙 | Đổi nền sáng / tối |
 | Thanh profile | 👤 Ô chọn profile · ＋ ✏️ 🗑️ | Chọn, tạo, đổi tên, xoá profile |
-| Dưới thanh profile | Nút **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** | Lọc theo category (xem [mục 2](#category)) |
-| Dưới thanh profile | Tab **Tất cả / Food / Potion / Scroll** | Lọc theo loại |
+| Dưới thanh profile | Nút **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** | Lọc theo category, **chọn được nhiều nút cùng lúc** (xem [mục 2](#category)) |
+| Dưới thanh profile | Nút **Tất cả / Food / Potion / Scroll** | Lọc theo loại, **chọn được nhiều nút cùng lúc** |
+| Bên phải hàng loại | **Lọc & sắp xếp** | Sắp xếp danh sách và lọc theo hiệu ứng (xem [mục 2](#loc-sap-xep)) |
 | Dưới thanh profile | 📦 **Materials theo loại** | Bấm để xem số lượng materials của từng loại |
-| Cuối trang | ⬇ Xuất · 💾 Sao lưu · ⬆ Nhập | Sao lưu và nhập dữ liệu (xem [mục 7](#7-profile-sao-lưu-và-nhập-file)) |
+| Cuối trang | ⬇ Xuất · 💾 Sao lưu · ⬆ Nhập | Sao lưu và nhập dữ liệu (xem [mục 8](#8-profile-sao-lưu-và-nhập-file)) |
 
 **Ngôn ngữ và nền sáng/tối:** bấm **VI / EN** để đổi ngôn ngữ, bấm ☀️ / 🌙 để đổi nền
 (☀️ = chuyển sang nền sáng, 🌙 = chuyển sang nền tối). Web nhớ lựa chọn cho lần mở sau.
@@ -67,7 +69,7 @@ Mỗi consu là một thẻ (card), gồm:
 - **Chân thẻ:** 🔋 số charges (số lần dùng), ⏱ thời gian hiệu lực (phút:giây), và **📋 hash**.
   Bấm vào hash để copy, rồi dán vào WynnBuilder để xem lại công thức.
 
-Thẻ luôn hiện số materials đầy đủ cho 1 lần craft. Muốn tính với Speed thì bật trong hộp thoại Craft ([mục 6](#speed)).
+Thẻ luôn hiện số materials đầy đủ cho 1 lần craft. Muốn tính với Speed thì bật trong hộp thoại Craft ([mục 7](#speed)).
 
 <a id="category"></a>
 ### Category
@@ -82,9 +84,12 @@ Consu được chia theo các category có sẵn (tên giữ nguyên tiếng Anh
 | 📂 **Uncategorized** | Consu chưa được xếp vào category nào |
 
 - **Gán category:** mở form ✏️ sửa (hoặc + Thêm) và chọn ở ô **Category**. Consu mới thêm mà không chọn sẽ nằm ở **Uncategorized**.
-- **Lọc:** bấm nút category ở dưới thanh profile. **🗂️ Tất cả category** hiện mọi consu, xếp thành từng nhóm có tiêu đề.
-  Có thể lọc cùng lúc theo category và theo loại (Food / Potion / Scroll).
-- **Mẹo:** đang lọc một category mà thêm consu (bất kỳ cách nào trong **+ Thêm**), consu mới sẽ tự được chọn sẵn category đó.
+- **Lọc:** bấm nút category ở dưới thanh profile. **Chọn được nhiều category cùng lúc**: bấm Raid rồi bấm Annihilation
+  là hiện cả 2 nhóm; bấm lại một nút để bỏ chọn nút đó. **🗂️ Tất cả category** bỏ hết lựa chọn và hiện mọi consu,
+  xếp thành từng nhóm có tiêu đề (chọn đủ cả 4 category cũng tự quay về Tất cả).
+  Hàng loại (**Food / Potion / Scroll**) cũng chọn nhiều được theo cách y hệt, và lọc cùng lúc với category.
+  Số trên mỗi nút là số consu khớp với các bộ lọc khác và ô tìm đang dùng.
+- **Mẹo:** đang lọc **đúng 1** category mà thêm consu (bất kỳ cách nào trong **+ Thêm**), consu mới sẽ tự được chọn sẵn category đó.
 - Ô tìm kiếm cũng tìm theo tên category, vd gõ `raid`.
 
 **Chi tiết của Prof Consumables:** consu trong Prof được xếp theo loại (🍖 Food, 📜 Scroll, 🧪 Potion),
@@ -112,6 +117,23 @@ tính theo **số nhỏ nhất (min)** của hiệu ứng:
 Ví dụ Gathering XP `9…12` có min là 9 nên **không** tự vào Prof. Bạn vẫn tự chọn Prof trong form được.
 
 ---
+
+
+<a id="loc-sap-xep"></a>
+### Lọc & sắp xếp
+
+Nút **Lọc & sắp xếp** nằm bên phải hàng Food / Potion / Scroll. Bấm vào để mở khung gồm:
+
+- **Sắp xếp:** Thứ tự thêm vào (mặc định), Tên A → Z, Scroll → Potion → Food, Food → Potion → Scroll,
+  Duration dài → ngắn, Charges nhiều → ít, hoặc **Theo hiệu ứng (cao → thấp)**: chọn thêm hiệu ứng ở ô bên cạnh,
+  vd `Gathering Speed Bonus %` để consu tăng tốc nhiều nhất lên đầu. Web nhớ cách sắp xếp cho lần mở sau.
+- **Lọc theo hiệu ứng:** bấm các hiệu ứng muốn có (**chọn được nhiều**), số bên cạnh là số consu có hiệu ứng đó.
+  Ô bên phải chọn cách khớp: **Có tất cả** (consu phải có đủ mọi hiệu ứng đã chọn) hoặc **Có ít nhất 1**.
+  Chỉ tính hiệu ứng **có lợi** (số dương): consu bị trừ Gathering Speed sẽ không hiện khi lọc Gathering Speed.
+- **Đặt lại:** bỏ chọn hiệu ứng và trả cách sắp xếp về thứ tự thêm vào.
+
+Số nhỏ trên nút là số hiệu ứng đang chọn. Không có consu nào khớp thì trang hiện nút **Xoá bộ lọc**
+(xoá ô tìm, category, loại và hiệu ứng đang chọn).
 
 ## 3. Thêm consu bằng ảnh
 
@@ -225,14 +247,29 @@ Web tự xử lý:
 | Consu **trùng 100%** với consu đã có, hoặc với link phía trên | Hiện ⚠️ và **khoá**, không thêm. Đổi category của dòng đó là mở khoá ngay ([xem kiểm tra trùng](#kiem-tra-trung)) |
 | Giống hiệu ứng nhưng khác category / cấp material / ingredients… | Vẫn thêm, kèm dòng ℹ️ *Giống hiệu ứng với … nhưng khác: …* |
 | Link sai, không phải Food / Potion / Scroll | Hiện ❌ và bỏ qua dòng đó |
-| Ingredient quá mới, chưa có trong dữ liệu | Hiện ❌ “cần cập nhật dữ liệu” (xem [mục 9](#9-dành-cho-người-sửa-code)) |
+| Ingredient quá mới, chưa có trong dữ liệu | Hiện ❌ “cần cập nhật dữ liệu” (xem [mục 10](#10-dành-cho-người-sửa-code)) |
 
 Hiệu ứng được tính giống trang Crafter: có tính **hiệu lực theo vị trí** của ingredient (above, under, touching…)
 và **tier của material** (ảnh hưởng duration). Cấp sao của 2 material cũng được lưu theo link.
 
 ---
 
-## 5. Thêm, sửa, xoá bằng tay
+## 5. Thêm consu có sẵn trong cơ sở dữ liệu
+
+Web có sẵn một **cơ sở dữ liệu** các consu thường dùng (Raid, Prof, Annihilation…), đã kiểm tra khớp với WynnBuilder.
+
+1. Bấm **+ Thêm → Consu có sẵn trong cơ sở dữ liệu** (profile đang trống thì có nút này ngay giữa trang).
+2. Tìm theo tên / hiệu ứng / ingredient, hoặc chọn category ở ô bên cạnh.
+3. Tick các consu muốn lấy. **Chọn tất cả** tick hết những consu đang hiện (theo ô tìm và category đang chọn).
+4. Bấm **Thêm n consu**. Consu được chép vào **profile đang mở**, giữ nguyên category, cấp sao và hash.
+
+- Consu **giống 100%** với consu đã có trong profile hiện **✓ Đã có** và không chọn được, nên mở lại bao nhiêu lần cũng không bị trùng.
+- Cơ sở dữ liệu **chỉ để đọc**: consu bạn thêm chỉ lưu **trong trình duyệt của bạn**. Sửa hay xoá chúng sau đó
+  không làm thay đổi cơ sở dữ liệu của web, và người khác không thấy dữ liệu của bạn.
+
+---
+
+## 6. Thêm, sửa, xoá bằng tay
 
 - **Thêm:** bấm **+ Thêm → Nhập tay**, chọn loại (materials tự đổi theo loại) và [category](#category), rồi điền:
   - **Materials:** bấm sao để chọn cấp cho từng material.
@@ -267,7 +304,7 @@ Chỉ cần khác **một** mục là vẫn thêm được, kèm dòng ℹ️ ch
 
 ---
 
-## 6. Tính nguyên liệu với 🛠 Craft
+## 7. Tính nguyên liệu với 🛠 Craft
 
 Bấm **🛠 Craft** trên thanh trên để mở hộp thoại. Mỗi profile có danh sách Craft riêng.
 
@@ -355,7 +392,7 @@ Nút **⚡ Speed** nằm ở góc trên hộp thoại Craft. Khi bật, material
 
 ---
 
-## 7. Profile, sao lưu và nhập file
+## 8. Profile, sao lưu và nhập file
 
 ### Profile
 
@@ -400,7 +437,7 @@ rồi bấm ⬆ Nhập JSON ở máy mới.
 
 ---
 
-## 8. Câu hỏi thường gặp
+## 9. Câu hỏi thường gặp
 
 **Bấm + Thêm → Dán ảnh chụp nhưng báo "Không đọc được clipboard"?**
 Trình duyệt đã chặn quyền. Bấm biểu tượng cài đặt trang ở đầu thanh địa chỉ, cho phép **Clipboard**,
@@ -418,7 +455,7 @@ Tên sai thì sửa tay trong form trước khi lưu. Cách chắc ăn hơn là 
 
 **Link báo "Không có ingredient mã … trong dữ liệu"?**
 Game vừa thêm ingredient mới mà dữ liệu trong web chưa có. Người quản lý web chạy `npm run update-crafter`
-rồi đưa lên GitHub là xong ([mục 9](#9-dành-cho-người-sửa-code)).
+rồi đưa lên GitHub là xong ([mục 10](#10-dành-cho-người-sửa-code)).
 
 **Consu mình thêm biến mất?**
 Kiểm tra xem bạn có đang mở **đúng profile** không. Nếu vẫn không thấy, có thể bạn đã đổi trình duyệt,
@@ -433,7 +470,7 @@ Lần đầu mở bản mới, các consu cũ trong trình duyệt và danh sác
 
 ---
 
-## 9. Dành cho người sửa code
+## 10. Dành cho người sửa code
 
 Web viết bằng **React + TypeScript**, đóng gói bằng **Vite**. Đọc ảnh dùng **Tesseract.js**.
 Dữ liệu ingredient / recipe để đọc link lấy từ [WynnBuilder](https://github.com/wynnbuilder/wynnbuilder.github.io).
@@ -469,10 +506,12 @@ src/
   data/seed.json         Profile "Mặc định" (trống) cho người mở web lần đầu
   data/ingredients.json  Nơi drop của ingredient (name, source, wiki) — sửa / thêm trực tiếp ở đây
   data/crafter.json      Ingredient + recipe của Food/Potion/Scroll để đọc link (tạo bằng npm run update-crafter, không sửa tay)
+  data/library.json      Cơ sở dữ liệu consu có sẵn (cùng dạng file ⬇ Xuất profile), chỉ đọc, tải khi mở hộp thoại
   lib/
     format.ts            Định dạng thời gian, stack, id…
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
-    craft.ts             Tính tổng nguyên liệu, sắp xếp, tạo bản chữ để copy
+    craft.ts             Tính tổng nguyên liệu, tạo bản chữ để copy
+    filter.ts            Tìm kiếm, lọc theo hiệu ứng, sắp xếp (dùng chung cho trang chính, Craft, cơ sở dữ liệu)
     ingredients.ts       Tra cứu nơi drop theo tên ingredient
     duplicate.ts         Kiểm tra consu trùng 100% và tìm consu giống hiệu ứng (báo khác ở mục nào)
     ocr.ts               Đọc ảnh WynnBuilder + xác thực ảnh, báo tiến độ, đối chiếu cấp material (hash + màu sao)
@@ -481,12 +520,17 @@ src/
   hooks/
     useAppData.ts        Toàn bộ dữ liệu + thao tác (profile, consu, craft, nhập file)
     useImageInput.ts     Dán ảnh / Ctrl+V / kéo thả → đọc ảnh
+    useStored.ts         Nhớ giá trị nhỏ trong localStorage (cách sắp xếp)
   components/
     ConsuCard.tsx        Thẻ consu
     EditorDialog.tsx     Form thêm/sửa (cả kiểm tra dữ liệu từ ảnh)
     LinkDialog.tsx       Hộp thoại thêm từ link WynnBuilder (nhiều link một lần)
     ImageProgress.tsx    Thanh tiến trình khi đọc ảnh
     AddMenu.tsx          Nút + Thêm và menu các cách thêm consu (kèm hướng dẫn ngắn)
+    Popover.tsx          Khung nổi dùng chung cho menu + Thêm và Lọc & sắp xếp
+    FilterMenu.tsx       Nút Lọc & sắp xếp (lọc theo hiệu ứng, cách sắp xếp)
+    LibraryDialog.tsx    Hộp thoại chọn consu có sẵn trong cơ sở dữ liệu
+    CategorySelect.tsx   Ô chọn 1 category kèm số consu (Craft, cơ sở dữ liệu)
     Icons.tsx            Icon nét mảnh (SVG) dùng trong menu Thêm
     ImageGuide.tsx       Hộp hướng dẫn "Ảnh như thế nào là phù hợp?" (ảnh mẫu public/ocr-example.png)
     ProfSections.tsx     Phần chi tiết của Prof: loại → Gathering Speed / Gathering XP
@@ -529,6 +573,9 @@ Câu có đuôi `_one` là dạng số ít, dùng khi `n = 1`.
 
 **Cập nhật dữ liệu ingredient cho 🔗 Link** (khi game ra ingredient mới): chạy `npm run update-crafter`
 (cần mạng, Node 18 trở lên), rồi commit file `src/data/crafter.json`.
+
+**Cập nhật cơ sở dữ liệu consu có sẵn:** dựng 1 profile chứa đúng các consu muốn đưa vào, bấm **⬇ Xuất profile**,
+rồi chép file tải về đè lên `src/data/library.json` và commit. Người dùng đã thêm consu trước đó không bị ảnh hưởng.
 
 **Thêm / đổi category:** sửa danh sách `CATEGORIES` trong `src/config.ts` và kiểu `CategoryId` trong `src/types.ts`.
 Hai mục của Prof nằm ở `PROF_KINDS`, thứ tự loại trong Prof ở `PROF_TYPE_ORDER`.

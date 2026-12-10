@@ -1,9 +1,12 @@
 /*
- * Trang chính: thanh trên (logo, tìm kiếm, Craft, nút + Thêm gộp mọi cách thêm: dán ảnh, file ảnh, link WynnBuilder, nhập tay, thêm tay, ngôn ngữ, nền sáng/tối),
- * thanh profile, nút lọc theo category (kể cả Uncategorized) và theo loại (số đếm trên mỗi nút theo bộ lọc và ô tìm đang dùng), danh sách thẻ consu xếp nhóm theo category
+ * Trang chính: thanh trên (logo, tìm kiếm, Craft, nút + Thêm gộp mọi cách thêm: dán ảnh, file ảnh, link WynnBuilder, nhập tay,
+ * consu có sẵn trong cơ sở dữ liệu; ngôn ngữ, nền sáng/tối), thanh profile, danh sách thẻ consu xếp nhóm theo category
  * (Prof Consumables chia tiếp theo loại → Gathering Speed / Gathering XP; consu mới từ ảnh / link tự vào Prof khi Gathering đạt ngưỡng),
  * footer xuất / sao lưu / nhập JSON.
- * Mở form thêm/sửa và hộp thoại Craft; consu trùng 100% với consu đã có thì báo và không lưu;
+ * Bộ lọc: hàng category và hàng loại consu đều chọn được nhiều nút cùng lúc (bấm lại để bỏ, "Tất cả" bỏ hết; chọn đủ mọi nút = Tất cả),
+ * nút Lọc & sắp xếp bên phải hàng loại (lọc theo hiệu ứng, cách sắp xếp được nhớ cho lần sau);
+ * số trên mỗi nút đếm theo các bộ lọc khác và ô tìm đang dùng. Không có consu nào khớp thì có nút xoá bộ lọc.
+ * Mở form thêm/sửa, hộp thoại Craft và cơ sở dữ liệu; consu trùng 100% với consu đã có thì báo và không lưu;
  * giống hiệu ứng nhưng khác category, cấp material, ingredients… thì vẫn lưu, kèm thông báo khác ở mục nào.
  * Mọi câu hỏi xác nhận dùng hộp thoại của web.
  */
@@ -12,24 +15,37 @@ import { ItemRow } from './components/Bits'
 import { ConsuCard } from './components/ConsuCard'
 import { CraftDialog } from './components/CraftDialog'
 import { EditorDialog, type ConsuInput, type OcrInfo } from './components/EditorDialog'
+import { FilterMenu } from './components/FilterMenu'
 import { AddMenu } from './components/AddMenu'
 import { ImageGuide } from './components/ImageGuide'
 import { ImageProgress } from './components/ImageProgress'
+import { LibraryDialog } from './components/LibraryDialog'
 import { LinkDialog } from './components/LinkDialog'
 import { ProfSections } from './components/ProfSections'
 import { useDialog } from './components/dialogContext'
 import { useToast } from './components/toastContext'
-import { autoProfKind, categoryOf, CATEGORIES, CONFIG, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED } from './config'
+import { autoProfKind, CAT_KEYS, catKeyOf, categoryOf, CONFIG, MATERIALS, TYPES, TYPE_KEYS, UNCATEGORIZED, type CatKey } from './config'
 import { useAppData } from './hooks/useAppData'
 import { useTheme } from './hooks/useTheme'
 import { isMsgKey, useI18n } from './i18n/i18nContext'
 import { useImageInput } from './hooks/useImageInput'
+import { useStored } from './hooks/useStored'
 import { differences, findDuplicate, findSimilar } from './lib/duplicate'
-import { downloadFile, matchQuery, slug } from './lib/format'
+import { effectStats, matchEffects, matchQuery, sortConsu, SORTS, type EffectMode, type Sort } from './lib/filter'
+import { downloadFile, slug } from './lib/format'
 import { parseImport, profileLabel } from './lib/storage'
-import type { CategoryId, Consu, ConsuType } from './types'
+import type { Consu, ConsuType } from './types'
 
 type Editor = { key: number; initial: Partial<Consu> | null; ocr?: OcrInfo } | null
+
+const readOrder = (v: unknown): { sort: Sort; stat: string } => {
+  const o = (v && typeof v === 'object' ? v : {}) as { sort?: unknown; stat?: unknown }
+  return { sort: SORTS.find((k) => k === o.sort) ?? 'added', stat: typeof o.stat === 'string' ? o.stat : '' }
+}
+const togglePick = <T,>(list: T[], value: T, all: readonly T[]): T[] => {
+  const next = list.includes(value) ? list.filter((x) => x !== value) : [...list, value]
+  return next.length === all.length ? [] : next
+}
 
 export default function App() {
   const app = useAppData()
@@ -40,8 +56,12 @@ export default function App() {
   const { theme, toggle: toggleTheme } = useTheme()
 
   const [query, setQuery] = useState('')
-  const [tab, setTab] = useState<ConsuType | 'all'>('all')
-  const [cat, setCat] = useState<CategoryId | 'none' | 'all'>('all')
+  const [cats, setCats] = useState<CatKey[]>([])
+  const [types, setTypes] = useState<ConsuType[]>([])
+  const [effects, setEffects] = useState<string[]>([])
+  const [effectMode, setEffectMode] = useState<EffectMode>('all')
+  const [order, setOrder] = useStored(CONFIG.sortKey, readOrder)
+  const [library, setLibrary] = useState(false)
   const [speed, setSpeed] = useState(false)
   const [craftOpen, setCraftOpen] = useState(false)
   const [editor, setEditor] = useState<Editor>(null)
@@ -49,18 +69,19 @@ export default function App() {
   const [guide, setGuide] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  const newCategory = cat === 'all' || cat === 'none' ? null : cat
+  const newCategory = cats.length === 1 && cats[0] !== 'none' ? cats[0] : null
   const openEditor = (initial: Partial<Consu> | null, ocr?: OcrInfo) => setEditor({ key: Date.now(), initial, ocr })
 
   const knownNames = useMemo(() => profile.consumables.flatMap((c) => c.ingredients.map((i) => i.name)), [profile])
   const image = useImageInput(
     knownNames,
     async ({ draft, text, check, notes }, img) => {
-      if (editor || links || craftOpen) {
+      if (editor || links || craftOpen || library) {
         const ok = await dialog.confirm({ title: t('img.replaceTitle'), message: t('img.replaceMsg'), okText: t('img.replaceOk'), icon: '🖼️' })
         if (!ok) return
         setLinks(null)
         setCraftOpen(false)
+        setLibrary(false)
       }
       const { type, ...rest } = draft
       openEditor(
@@ -69,23 +90,27 @@ export default function App() {
       )
     },
     (text) => setLinks({ key: Date.now(), text }),
-    () => !!editor || !!links || craftOpen,
+    () => !!editor || !!links || craftOpen || library,
   )
 
-  const inCat = (c: Consu, key: CategoryId | 'none' | 'all') => key === 'all' || (key === 'none' ? !c.category : c.category === key)
-  const inTab = (c: Consu, key: ConsuType | 'all') => key === 'all' || c.type === key
-  const found = profile.consumables.filter((c) => matchQuery(c, query))
-  const shown = found.filter((c) => inTab(c, tab))
-  const catCount = (key: CategoryId | 'none' | 'all') => shown.filter((c) => inCat(c, key)).length
-  const tabCount = (key: ConsuType | 'all') => found.filter((c) => inCat(c, cat) && inTab(c, key)).length
-  const allGroups = [
-    ...CATEGORIES.map((x) => ({ key: x.id as CategoryId | 'none', icon: x.icon, name: x.name })),
-    { key: 'none' as const, icon: UNCATEGORIZED.icon, name: UNCATEGORIZED.name },
-  ]
+  const inCats = (c: Consu) => !cats.length || cats.includes(catKeyOf(c))
+  const inTypes = (c: Consu) => !types.length || types.includes(c.type)
+  const found = profile.consumables.filter((c) => matchQuery(c, query) && matchEffects(c, effects, effectMode))
+  const shown = sortConsu(found.filter((c) => inCats(c) && inTypes(c)), order.sort, (c) => c, order.stat)
+  const catCount = (key?: CatKey) => found.filter((c) => inTypes(c) && (!key || catKeyOf(c) === key)).length
+  const typeCount = (key?: ConsuType) => found.filter((c) => inCats(c) && (!key || c.type === key)).length
+  const allGroups = CAT_KEYS.map((key) => ({ key, ...(key === 'none' ? UNCATEGORIZED : categoryOf(key)) }))
   const groups = allGroups
-    .filter((g) => cat === 'all' || cat === g.key)
-    .map((g) => ({ ...g, items: shown.filter((c) => inCat(c, g.key)) }))
+    .filter((g) => !cats.length || cats.includes(g.key))
+    .map((g) => ({ ...g, items: shown.filter((c) => catKeyOf(c) === g.key) }))
     .filter((g) => g.items.length)
+  const filtered = !!(query.trim() || cats.length || types.length || effects.length)
+  const clearFilters = () => {
+    setQuery('')
+    setCats([])
+    setTypes([])
+    setEffects([])
+  }
 
   const renderGrid = (items: Consu[]) => (
     <div className="grid">
@@ -228,6 +253,7 @@ export default function App() {
             onFile={() => fileInput.current?.click()}
             onLink={() => setLinks({ key: Date.now(), text: '' })}
             onManual={() => openEditor({ category: newCategory })}
+            onLibrary={() => setLibrary(true)}
             onGuide={() => setGuide(true)}
           />
           <input
@@ -275,22 +301,47 @@ export default function App() {
       </section>
 
       <nav className="cats" aria-label={t('cat.filterTitle')}>
-        <button className={`cat-chip ${cat === 'all' ? 'active' : ''}`} onClick={() => setCat('all')}>
-          {t('cat.all')} <small>{catCount('all')}</small>
+        <button className={`cat-chip ${cats.length ? '' : 'active'}`} aria-pressed={!cats.length} onClick={() => setCats([])}>
+          {t('cat.all')} <small>{catCount()}</small>
         </button>
         {allGroups.map((g) => (
-          <button key={g.key} className={`cat-chip c-${g.key} ${cat === g.key ? 'active' : ''}`} onClick={() => setCat(g.key)}>
+          <button
+            key={g.key}
+            className={`cat-chip c-${g.key} ${cats.includes(g.key) ? 'active' : ''}`}
+            aria-pressed={cats.includes(g.key)}
+            title={t('filter.multiTitle')}
+            onClick={() => setCats(togglePick(cats, g.key, CAT_KEYS))}
+          >
             <span className="cat-icon">{g.icon}</span> {g.name} <small>{catCount(g.key)}</small>
           </button>
         ))}
       </nav>
 
       <nav className="tabs">
-        {(['all', ...TYPE_KEYS] as const).map((k) => (
-          <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)}>
-            {k === 'all' ? t('tab.all') : `${TYPES[k].icon} ${TYPES[k].label}`} <small>{tabCount(k)}</small>
+        <button className={`tab ${types.length ? '' : 'active'}`} aria-pressed={!types.length} onClick={() => setTypes([])}>
+          {t('tab.all')} <small>{typeCount()}</small>
+        </button>
+        {TYPE_KEYS.map((k) => (
+          <button
+            key={k}
+            className={`tab ${types.includes(k) ? 'active' : ''}`}
+            aria-pressed={types.includes(k)}
+            title={t('filter.multiTitle')}
+            onClick={() => setTypes(togglePick(types, k, TYPE_KEYS))}
+          >
+            {TYPES[k].icon} {TYPES[k].label} <small>{typeCount(k)}</small>
           </button>
         ))}
+        <FilterMenu
+          stats={effectStats(profile.consumables)}
+          effects={effects}
+          onEffects={setEffects}
+          mode={effectMode}
+          onMode={setEffectMode}
+          sort={order.sort}
+          stat={order.stat}
+          onSort={(sort, stat) => setOrder({ sort, stat })}
+        />
       </nav>
 
       <main>
@@ -321,9 +372,19 @@ export default function App() {
           </section>
         ))}
         {!groups.length && (
-          <p className="empty">
-            {profile.consumables.length ? t('empty.noMatch') : t('empty.profile')}
-          </p>
+          <div className="empty">
+            <p>{profile.consumables.length ? t('empty.noMatch') : t('empty.profile')}</p>
+            {profile.consumables.length > 0 && filtered && (
+              <button className="btn" onClick={clearFilters}>
+                {t('filter.clearAll')}
+              </button>
+            )}
+            {!profile.consumables.length && (
+              <button className="btn primary" onClick={() => setLibrary(true)}>
+                📚 {t('lib.openEmpty')}
+              </button>
+            )}
+          </div>
         )}
       </main>
 
@@ -353,6 +414,18 @@ export default function App() {
             openEditor({ ...draft, category: autoProfKind(draft.effects) ? 'prof' : newCategory })
           }}
           onClose={() => setLinks(null)}
+        />
+      )}
+
+      {library && (
+        <LibraryDialog
+          existing={profile.consumables}
+          onAdd={(list) => {
+            const r = app.addConsumables(list)
+            setLibrary(false)
+            toast(t('lib.added', { n: r.added, name: label(profile.name) }), { ms: 3500 })
+          }}
+          onClose={() => setLibrary(false)}
         />
       )}
 

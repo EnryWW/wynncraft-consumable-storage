@@ -8,12 +8,15 @@
  * Ô Sắp xếp (mặc định Scroll → Potion → Food) áp dụng cho cả 2 cột và bản copy, web nhớ lựa chọn cho lần sau.
  */
 import { useMemo, useState } from 'react'
-import { CATEGORIES, categoryOf, CONFIG, materialsOf, PROF_KIND_OPTIONS, TYPES, UNCATEGORIZED } from '../config'
-import { CRAFT_SORTS, craftText, craftTotals, sortConsu, type CraftSort } from '../lib/craft'
-import { fmtDuration, matchQuery, matPerCraft } from '../lib/format'
+import { categoryOf, CONFIG, materialsOf, PROF_KIND_OPTIONS, TYPES } from '../config'
+import { CRAFT_SORTS, craftText, craftTotals, type CraftSort } from '../lib/craft'
+import { inCatPick, matchQuery, sortConsu, type CatPick } from '../lib/filter'
+import { fmtDuration, matPerCraft } from '../lib/format'
+import { useStored } from '../hooks/useStored'
 import { useI18n } from '../i18n/i18nContext'
-import type { CategoryId, Consu, CraftRow, LastCraft } from '../types'
+import type { Consu, CraftRow, LastCraft } from '../types'
 import { StackQty, Stars } from './Bits'
+import { CategorySelect } from './CategorySelect'
 import { Modal } from './Modal'
 import { useDialog } from './dialogContext'
 import { useToast } from './toastContext'
@@ -40,45 +43,18 @@ export function CraftDialog(props: Props) {
   const dialog = useDialog()
   const { t } = useI18n()
   const [query, setQuery] = useState('')
-  const [cat, setCat] = useState<CategoryId | 'none' | 'all'>('all')
-  const [sort, setSort] = useState<CraftSort>(() => {
-    try {
-      const v = localStorage.getItem(CONFIG.craftSortKey)
-      return CRAFT_SORTS.find((k) => k === v) ?? 'type'
-    } catch {
-      return 'type'
-    }
-  })
-  const changeSort = (v: CraftSort) => {
-    setSort(v)
-    try {
-      localStorage.setItem(CONFIG.craftSortKey, v)
-    } catch {
-      return
-    }
-  }
-
+  const [cat, setCat] = useState<CatPick>('all')
+  const [sort, setSort] = useStored<CraftSort>(CONFIG.craftSortKey, (v) => CRAFT_SORTS.find((k) => k === v) ?? 'type')
   const totals = useMemo(() => {
     const all = craftTotals(craft, consumables, speed)
     return { ...all, rows: sortConsu(all.rows, sort, (r) => r.consu) }
   }, [craft, consumables, speed, sort])
-  const catKey = (c: Consu) => c.category ?? 'none'
-  const chips = [
-    { key: 'all' as const, icon: '🗂️', name: t('craft.catAll'), full: t('cat.all'), count: consumables.length },
-    ...[...CATEGORIES, { ...UNCATEGORIZED, id: 'none' as const }].map((g) => ({
-      key: g.id,
-      icon: g.icon,
-      name: g.name.replace(/ Consumables$/, ''),
-      full: g.name,
-      count: consumables.filter((c) => catKey(c) === g.id).length,
-    })),
-  ]
   const close = () => {
     setCat('all')
     onClose()
   }
   const options = sortConsu(
-    consumables.filter((c) => (cat === 'all' || catKey(c) === cat) && matchQuery(c, query)),
+    consumables.filter((c) => inCatPick(c, cat) && matchQuery(c, query)),
     sort,
     (c) => c,
   )
@@ -123,10 +99,10 @@ export function CraftDialog(props: Props) {
         <h2>🛠 Craft</h2>
         <label className="craft-sort" title={t('craft.sortTitle')}>
           <span aria-hidden="true">↕</span>
-          <select value={sort} aria-label={t('craft.sortTitle')} onChange={(e) => changeSort(e.target.value as CraftSort)}>
+          <select value={sort} aria-label={t('craft.sortTitle')} onChange={(e) => setSort(e.target.value as CraftSort)}>
             {CRAFT_SORTS.map((k) => (
               <option key={k} value={k}>
-                {t(`craft.sort.${k}`)}
+                {t(`sort.${k}`)}
               </option>
             ))}
           </select>
@@ -161,19 +137,7 @@ export function CraftDialog(props: Props) {
                 }
               }}
             />
-            <select
-              className={`craft-cat c-${cat}`}
-              value={cat}
-              title={t('cat.filterTitle')}
-              aria-label={t('cat.filterTitle')}
-              onChange={(e) => setCat(e.target.value as typeof cat)}
-            >
-              {chips.map((g) => (
-                <option key={g.key} value={g.key} title={g.full}>
-                  {g.icon} {g.name} ({g.count})
-                </option>
-              ))}
-            </select>
+            <CategorySelect value={cat} onChange={setCat} items={consumables} />
           </div>
           <ul className="options">
             {options.length ? (

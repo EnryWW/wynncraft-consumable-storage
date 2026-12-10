@@ -11,11 +11,12 @@ want to craft several at once. Everything is saved in your own browser, no accou
 2. [Viewing and finding consu](#2-viewing-and-finding-consu)
 3. [Adding consu from a screenshot](#3-adding-consu-from-a-screenshot)
 4. [Adding consu from a WynnBuilder link](#4-adding-consu-from-a-wynnbuilder-link)
-5. [Adding, editing and deleting manually](#5-adding-editing-and-deleting-manually)
-6. [Material totals with Craft](#6-material-totals-with-craft)
-7. [Profiles, backup and import](#7-profiles-backup-and-import)
-8. [FAQ](#8-faq)
-9. [For developers](#9-for-developers)
+5. [Adding consu from the built-in database](#5-adding-consu-from-the-built-in-database)
+6. [Adding, editing and deleting manually](#6-adding-editing-and-deleting-manually)
+7. [Material totals with Craft](#7-material-totals-with-craft)
+8. [Profiles, backup and import](#8-profiles-backup-and-import)
+9. [FAQ](#9-faq)
+10. [For developers](#10-for-developers)
 
 ---
 
@@ -25,14 +26,15 @@ want to craft several at once. Everything is saved in your own browser, no accou
 |---|---|---|
 | Top bar | 🔍 Search box | Find consu by name, ingredient or stat (e.g. `Defense`, `Psych`) |
 | Top bar | 🛠 **Craft** | Opens the material calculator. The small gold number is how many consu are selected |
-| Top bar | **+ Add** ▾ | Opens a menu of ways to add consu, each with a short how-to: **Paste a screenshot**, **Choose an image file**, **From a WynnBuilder link** (see [section 4](#4-adding-consu-from-a-wynnbuilder-link)), **Enter manually**, and **What makes a good image?** |
+| Top bar | **+ Add** ▾ | Opens a menu of ways to add consu, each with a short how-to: **Paste a screenshot**, **Choose an image file**, **From a WynnBuilder link** (see [section 4](#4-adding-consu-from-a-wynnbuilder-link)), **Enter manually**, **Consu from the built-in database** (see [section 5](#5-adding-consu-from-the-built-in-database)), and **What makes a good image?** |
 | Top right | **VI / EN** | Switch between Vietnamese and English |
 | Top right | ☀️ / 🌙 | Switch between light and dark theme |
 | Profile bar | 👤 Profile picker · ＋ ✏️ 🗑️ | Choose, create, rename or delete a profile |
-| Below the profile bar | **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** buttons | Filter by category (see [section 2](#category)) |
-| Below the profile bar | **All / Food / Potion / Scroll** tabs | Filter by type |
+| Below the profile bar | **💀 Raid / ⛏️ Prof / 🔥 Annihilation Consumables / 📂 Uncategorized** buttons | Filter by category, **several can be selected at once** (see [section 2](#category)) |
+| Below the profile bar | **All / Food / Potion / Scroll** buttons | Filter by type, **several can be selected at once** |
+| Right of the type row | **Filter & sort** | Sort the list and filter by effect (see [section 2](#filter-sort)) |
 | Below the profile bar | 📦 **Materials by type** | Shows the material amounts for each type |
-| Page footer | ⬇ Export · 💾 Back up · ⬆ Import | Back up and import data (see [section 7](#7-profiles-backup-and-import)) |
+| Page footer | ⬇ Export · 💾 Back up · ⬆ Import | Back up and import data (see [section 8](#8-profiles-backup-and-import)) |
 
 **Language and theme:** click **VI / EN** to change the language and ☀️ / 🌙 to change the theme
 (☀️ = switch to light, 🌙 = switch to dark). Your choice is remembered. On the first visit the site follows your
@@ -68,7 +70,7 @@ Each consu is shown as a card with:
   Click the hash to copy it, then paste it into WynnBuilder to open the recipe again.
 
 Cards always show the full material amounts for 1 craft. To calculate with Speed, turn it on in the Craft dialog
-([section 6](#speed)).
+([section 7](#speed)).
 
 <a id="category"></a>
 ### Categories
@@ -84,9 +86,12 @@ Consu are grouped into fixed categories (their names stay in English in both lan
 
 - **Setting a category:** open the ✏️ edit form (or + Add) and pick one in the **Category** box. New consu without
   a category go to **Uncategorized**.
-- **Filtering:** click a category button below the profile bar. **🗂️ All categories** shows every consu, grouped
-  under headings. You can filter by category and by type (Food / Potion / Scroll) at the same time.
-- **Tip:** if you add a consu (any way in **+ Add**) while a category is filtered, the new consu gets that category.
+- **Filtering:** click a category button below the profile bar. **You can select several categories at once**: click
+  Raid and then Annihilation to show both groups; click a button again to deselect it. **🗂️ All categories** clears the
+  selection and shows every consu, grouped under headings (selecting all 4 categories also goes back to All).
+  The type row (**Food / Potion / Scroll**) works the same way and combines with the category filter.
+  The number on each button is how many consu match the other filters and the search box.
+- **Tip:** if you add a consu (any way in **+ Add**) while **exactly one** category is selected, the new consu gets that category.
 - The search box also matches category names, e.g. type `raid`.
 
 **Prof Consumables in detail:** consu in Prof are grouped by type (🍖 Food, 📜 Scroll, 🧪 Potion), and each type is
@@ -115,6 +120,23 @@ For example Gathering XP `9…12` has a minimum of 9, so it is **not** placed in
 You can still choose Prof yourself in the form.
 
 ---
+
+
+<a id="filter-sort"></a>
+### Filter & sort
+
+The **Filter & sort** button sits to the right of the Food / Potion / Scroll row. It opens a panel with:
+
+- **Sort:** Order added (default), Name A → Z, Scroll → Potion → Food, Food → Potion → Scroll,
+  Duration long → short, Charges most → least, or **By effect (high → low)**: pick the effect in the box next to it,
+  e.g. `Gathering Speed Bonus %` to put the fastest consu first. Your sort choice is remembered.
+- **Filter by effect:** click the effects you want (**several at once**); the number is how many consu have that effect.
+  The box on the right sets how to match: **Has all** (a consu must have every selected effect) or **Has at least 1**.
+  Only **beneficial** (positive) effects count: a consu with negative Gathering Speed does not show when filtering by Gathering Speed.
+- **Reset:** clears the selected effects and sets sorting back to order added.
+
+The small number on the button is how many effects are selected. When nothing matches, the page shows a **Clear filters**
+button (clears the search box, categories, types and effects).
 
 ## 3. Adding consu from a screenshot
 
@@ -235,7 +257,7 @@ Handled automatically:
 | **100% identical** to an existing consu, or to a link above it | Shown with ⚠️ and **locked**, not added. Changing that row's category unlocks it straight away ([see duplicates](#duplicates)) |
 | Same effects but a different category / material tier / ingredients… | Still added, with an ℹ️ line *Same effects as … but different: …* |
 | Invalid link, or not a Food / Potion / Scroll | Shown with ❌ and skipped |
-| An ingredient too new to be in the data | Shown with ❌ "the data needs updating" (see [section 9](#9-for-developers)) |
+| An ingredient too new to be in the data | Shown with ❌ "the data needs updating" (see [section 10](#10-for-developers)) |
 
 Effects are calculated exactly like the Crafter page: including the **position-based effectiveness** of ingredients
 (above, under, touching…) and the **material tiers** (which affect the duration). The material tiers are also
@@ -243,7 +265,23 @@ saved from the link.
 
 ---
 
-## 5. Adding, editing and deleting manually
+## 5. Adding consu from the built-in database
+
+The site ships with a **database** of commonly used consu (Raid, Prof, Annihilation…), checked against WynnBuilder.
+
+1. Click **+ Add → Consu from the built-in database** (an empty profile also shows this button in the middle of the page).
+2. Search by name / effect / ingredient, or pick a category in the box next to the search.
+3. Tick the consu you want. **Select all** ticks every consu currently shown (by the search and category).
+4. Click **Add n consu**. They are copied into the **open profile** with their category, material tiers and hash.
+
+- Consu that are **100% identical** to one already in the profile show **✓ Already saved** and cannot be selected,
+  so opening it again never creates duplicates.
+- The database is **read-only**: consu you add are saved **only in your browser**. Editing or deleting them later
+  does not change the site's database, and nobody else sees your data.
+
+---
+
+## 6. Adding, editing and deleting manually
 
 - **Add:** click **+ Add → Enter manually**, choose the type (the materials follow the type) and a
   [category](#category), then fill in:
@@ -281,7 +319,7 @@ A difference in just **one** of those is enough to add it, with an ℹ️ line s
 
 ---
 
-## 6. Material totals with Craft
+## 7. Material totals with Craft
 
 Click **🛠 Craft** in the top bar to open the dialog. Each profile has its own Craft list.
 
@@ -369,7 +407,7 @@ The **⚡ Speed** button is at the top of the Craft dialog. When it is on, mater
 
 ---
 
-## 7. Profiles, backup and import
+## 8. Profiles, backup and import
 
 ### Profiles
 
@@ -414,7 +452,7 @@ then click ⬆ Import JSON there.
 
 ---
 
-## 8. FAQ
+## 9. FAQ
 
 **"Paste a screenshot" says "Could not read the clipboard"?**
 The browser blocked access. Click the site settings icon at the start of the address bar and allow **Clipboard**,
@@ -435,7 +473,7 @@ Fix wrong names in the form before saving. The more reliable way is **+ Add → 
 
 **A link says "Ingredient #… is not in the data"?**
 The game has added a new ingredient that the site's data does not have yet. The site maintainer runs
-`npm run update-crafter` and pushes it to GitHub ([section 9](#9-for-developers)).
+`npm run update-crafter` and pushes it to GitHub ([section 10](#10-for-developers)).
 
 **A consu I added has disappeared?**
 Check that you have the **right profile** open. If it is still missing, you may have changed browsers, used a
@@ -451,7 +489,7 @@ automatically.
 
 ---
 
-## 9. For developers
+## 10. For developers
 
 The site is built with **React + TypeScript** and bundled with **Vite**. Image reading uses **Tesseract.js**.
 The ingredient / recipe data used for links comes from [WynnBuilder](https://github.com/wynnbuilder/wynnbuilder.github.io).
@@ -487,10 +525,12 @@ src/
   data/seed.json         The empty default profile for first-time visitors (shown as Default / Mặc định)
   data/ingredients.json  Where ingredients drop (name, source, wiki) — edit / add here
   data/crafter.json      Food/Potion/Scroll ingredients + recipes for reading links (generated by npm run update-crafter, do not edit)
+  data/library.json      Built-in consu database (same format as an ⬇ Export profile file), read-only, loaded when the dialog opens
   lib/
     format.ts            Time, stack and id formatting…
     storage.ts           localStorage read/write, JSON import, migration from the old version
-    craft.ts             Material totals, sorting, the copied text
+    craft.ts             Material totals, the copied text
+    filter.ts            Search, effect filter, sorting (shared by the main page, Craft and the database)
     ingredients.ts       Drop-location lookup by ingredient name
     duplicate.ts         100%-identical check and same-effects lookup (reports what differs)
     ocr.ts               Reading WynnBuilder screenshots + validation, progress, material tier cross-check (hash + star colours)
@@ -498,6 +538,7 @@ src/
     wynnbuilder.ts       Decoding Crafter links / hashes, calculating effects, charges, duration
   hooks/
     useAppData.ts        All data + actions (profiles, consu, craft, import)
+    useStored.ts         Remembers small values in localStorage (sort choice)
     useImageInput.ts     Paste / Ctrl+V / drag and drop → read the image
     useTheme.ts          Light / dark theme
   components/
@@ -506,6 +547,10 @@ src/
     LinkDialog.tsx       Add-from-WynnBuilder-links dialog (many links at once)
     ImageProgress.tsx    Progress bar while reading an image
     AddMenu.tsx          The + Add button and its menu of ways to add consu (with short how-tos)
+    Popover.tsx          Shared floating panel for the + Add menu and Filter & sort
+    FilterMenu.tsx       The Filter & sort button (effect filter, sort choice)
+    LibraryDialog.tsx    Dialog for picking consu from the built-in database
+    CategorySelect.tsx   Single-category picker with counts (Craft, database)
     Icons.tsx            Line icons (SVG) used in the + Add menu
     ImageGuide.tsx       The "What makes a good image?" guide (example image public/ocr-example.png)
     ProfSections.tsx     Prof details: type → Gathering Speed / Gathering XP
@@ -548,6 +593,9 @@ light theme.
 
 **Updating the ingredient data for links** (when the game adds new ingredients): run `npm run update-crafter`
 (needs internet, Node 18+), then commit `src/data/crafter.json`.
+
+**Updating the built-in consu database:** build a profile containing exactly the consu you want, click **⬇ Export profile**,
+copy the downloaded file over `src/data/library.json` and commit it. Users who already added consu are not affected.
 
 **Adding / changing categories:** edit the `CATEGORIES` list in `src/config.ts` and the `CategoryId` type in
 `src/types.ts`. The two Prof sections are in `PROF_KINDS`, and the type order inside Prof in `PROF_TYPE_ORDER`.

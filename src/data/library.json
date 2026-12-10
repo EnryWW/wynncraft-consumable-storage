@@ -1,0 +1,3215 @@
+{
+  "name": "Default",
+  "consumables": [
+    {
+      "name": "Str/MD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Earthly Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": 20,
+          "max": 30
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 25,
+          "max": 35
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4WEWEWEWEawWEKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "str-md"
+    },
+    {
+      "name": "Dex",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Kaian Scroll",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Dexterity",
+          "min": 25,
+          "max": 35
+        }
+      ],
+      "charges": 3,
+      "duration": "760-766",
+      "hash": "CR-4OGOGOGOGawOGKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "dex"
+    },
+    {
+      "name": "Int/SD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Watery Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Intelligence",
+          "min": 15,
+          "max": 25
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 30,
+          "max": 40
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-44N4N4N4Naw4NKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "int-sd"
+    },
+    {
+      "name": "Def/HP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Fiery Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Defense",
+          "min": 20,
+          "max": 30
+        },
+        {
+          "stat": "Health Bonus",
+          "min": 2250,
+          "max": 2750
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4yEyEyEyEawyEKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "def-hp"
+    },
+    {
+      "name": "Agi/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Windy Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Agility",
+          "min": 15,
+          "max": 35
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 35,
+          "max": 40
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-48N8N8N8Naw8NKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "agi-ws"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Contraband Hibiscus",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Earth Damage %",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 30,
+          "max": 42
+        }
+      ],
+      "charges": 3,
+      "duration": "350-356",
+      "hash": "CR-4qiqiqiqiqiqiKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "scroll-117-119"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 2
+        },
+        {
+          "name": "Plane of Nonexistence",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Earth Damage %",
+          "min": 54,
+          "max": 66
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 54,
+          "max": 66
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 54,
+          "max": 66
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 54,
+          "max": 66
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 54,
+          "max": 66
+        }
+      ],
+      "charges": 7,
+      "duration": "560-566",
+      "hash": "CR-4awawirKdKdirKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "scroll-117-119-2"
+    },
+    {
+      "name": "MR",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Peacock Plume",
+          "qty": 4
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 27,
+          "max": 35
+        },
+        {
+          "stat": "Earth Defense %",
+          "min": 23,
+          "max": 35
+        },
+        {
+          "stat": "Thunder Defense %",
+          "min": 23,
+          "max": 35
+        },
+        {
+          "stat": "Water Defense %",
+          "min": 23,
+          "max": 35
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 23,
+          "max": 35
+        },
+        {
+          "stat": "Air Defense %",
+          "min": 23,
+          "max": 35
+        }
+      ],
+      "charges": 3,
+      "duration": "410-416",
+      "hash": "CR-44u4uCq4u4uawKg00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "mr"
+    },
+    {
+      "name": "Str/Dex/Int",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        },
+        {
+          "name": "Psych Starfruit",
+          "qty": 5
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Dexterity",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Intelligence",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Defense",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Agility",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Earth Damage %",
+          "min": 25,
+          "max": 30
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 20,
+          "max": 35
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 25,
+          "max": 30
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 20,
+          "max": 25
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 20,
+          "max": 30
+        }
+      ],
+      "charges": 3,
+      "duration": "680-698",
+      "hash": "CR-4awKnKnKnKnKn4h00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "str-dex-int"
+    },
+    {
+      "name": "MR",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Mucoid Matter",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Regen %",
+          "min": -30,
+          "max": -24
+        },
+        {
+          "stat": "Mana Regen /5s",
+          "min": 30,
+          "max": 36
+        }
+      ],
+      "charges": 3,
+      "duration": "1230-1248",
+      "hash": "CR-4GxGxGxGxGxGx4h00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "mr-2"
+    },
+    {
+      "name": "SD/MD",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Serpent Tongue",
+          "qty": 5
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Spell Damage %",
+          "min": 78,
+          "max": 121
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 78,
+          "max": 121
+        }
+      ],
+      "charges": 3,
+      "duration": "150-156",
+      "hash": "CR-4mWmWmWCqmWmWig00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "sd-md"
+    },
+    {
+      "name": "MR",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Tea Tree Mushroom",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Exploding %",
+          "min": -48,
+          "max": -36
+        }
+      ],
+      "charges": 3,
+      "duration": "416-422",
+      "hash": "CR-4eyeyeyeyeyeyig00",
+      "note": "",
+      "category": "raid",
+      "profKind": null,
+      "id": "mr-3"
+    },
+    {
+      "name": "WS/GSpd",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Giant Petal",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 18,
+          "max": 18
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 18,
+          "max": 18
+        }
+      ],
+      "charges": 3,
+      "duration": "2310-2328",
+      "hash": "CR-40q0q0q0q0q0q4h00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "ws-gspd"
+    },
+    {
+      "name": "MS/GXP",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Dernic Parasite",
+          "qty": 4
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Steal /3s",
+          "min": 16,
+          "max": 23
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 12,
+          "max": 16
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": -20,
+          "max": -16
+        }
+      ],
+      "charges": 3,
+      "duration": "1868-1890",
+      "hash": "CR-4eUeUeUCqaweU4ha0",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "ms-gxp"
+    },
+    {
+      "name": "WS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        },
+        {
+          "name": "Giant Petal",
+          "qty": 5
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 15,
+          "max": 15
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 15,
+          "max": 15
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4aw0q0q0q0q0qKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "ws-gspd-2"
+    },
+    {
+      "name": "HPR/LS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Gaze of Darkness",
+          "qty": 2
+        },
+        {
+          "name": "Infected Mass",
+          "qty": 2
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 386,
+          "max": 436
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 384,
+          "max": 444
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 14,
+          "max": 16
+        }
+      ],
+      "charges": 4,
+      "duration": "960-966",
+      "hash": "CR-4Ce4SCq4SCeKaKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-gspd"
+    },
+    {
+      "name": "HPR/LS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Gaze of Darkness",
+          "qty": 2
+        },
+        {
+          "name": "Infected Mass",
+          "qty": 2
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 386,
+          "max": 436
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 384,
+          "max": 444
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 14,
+          "max": 16
+        }
+      ],
+      "charges": 3,
+      "duration": "1250-1256",
+      "hash": "CR-4Ce4SCqawCe4SKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-gspd-2"
+    },
+    {
+      "name": "HPR/LS/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 3
+        },
+        {
+          "name": "Giant Petal",
+          "qty": 1
+        },
+        {
+          "name": "Gaze of Darkness",
+          "qty": 1
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 297,
+          "max": 336
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 296,
+          "max": 342
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 14,
+          "max": 15
+        }
+      ],
+      "charges": 5,
+      "duration": "1490-1496",
+      "hash": "CR-4awaw0qawCeirKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-ws"
+    },
+    {
+      "name": "SD/MD/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Soul Amalgamate",
+          "qty": 2
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Regen %",
+          "min": 14,
+          "max": 18
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 14,
+          "max": 18
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 14,
+          "max": 18
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 14,
+          "max": 18
+        }
+      ],
+      "charges": 7,
+      "duration": "1163-1170",
+      "hash": "CR-4awaweVireVirKga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "sd-md-gspd"
+    },
+    {
+      "name": "HPR/LS/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Giant Petal",
+          "qty": 1
+        },
+        {
+          "name": "Infected Mass",
+          "qty": 3
+        },
+        {
+          "name": "Gaze of Darkness",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 322,
+          "max": 364
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 320,
+          "max": 370
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 15,
+          "max": 17
+        }
+      ],
+      "charges": 3,
+      "duration": "890-896",
+      "hash": "CR-40q4SCe4SCe4SKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-ws-2"
+    },
+    {
+      "name": "HPR/SD/MD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Soul Amalgamate",
+          "qty": 1
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 1
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Gaze of Darkness",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 193,
+          "max": 218
+        },
+        {
+          "stat": "Health Regen %",
+          "min": 8,
+          "max": 10
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 8,
+          "max": 10
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 8,
+          "max": 10
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 192,
+          "max": 222
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 15,
+          "max": 18
+        }
+      ],
+      "charges": 5,
+      "duration": "1100-1106",
+      "hash": "CR-4awaweVirCqCeKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-sd-md"
+    },
+    {
+      "name": "HPR/LS/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Gaze of Darkness",
+          "qty": 1
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 1
+        },
+        {
+          "name": "Giant Petal",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 297,
+          "max": 336
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 296,
+          "max": 342
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 6,
+          "max": 6
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 17,
+          "max": 18
+        }
+      ],
+      "charges": 5,
+      "duration": "970-976",
+      "hash": "CR-4awawCeir0q0qKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-ws-3"
+    },
+    {
+      "name": "HPR/LS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Gaze of Darkness",
+          "qty": 3
+        },
+        {
+          "name": "Infected Mass",
+          "qty": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 483,
+          "max": 546
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 480,
+          "max": 555
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 18,
+          "max": 21
+        }
+      ],
+      "charges": 3,
+      "duration": "710-716",
+      "hash": "CR-4Ce4SCe4SCe4SKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-gspd-3"
+    },
+    {
+      "name": "HPR/LS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Gaze of Darkness",
+          "qty": 3
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 579,
+          "max": 654
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 576,
+          "max": 666
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 21,
+          "max": 24
+        }
+      ],
+      "charges": 3,
+      "duration": "1203-1210",
+      "hash": "CR-4CeawCqCeCeawKga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-gspd-4"
+    },
+    {
+      "name": "HPR/LS/GSpd",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Gaze of Darkness",
+          "qty": 2
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 594,
+          "max": 672
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 592,
+          "max": 684
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 22,
+          "max": 24
+        }
+      ],
+      "charges": 7,
+      "duration": "610-616",
+      "hash": "CR-4awawCeirCeirKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ls-gspd-5"
+    },
+    {
+      "name": "HP/GXP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Pokey Cactus",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 180,
+          "max": 240
+        },
+        {
+          "stat": "Thorns %",
+          "min": 60,
+          "max": 90
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 12,
+          "max": 12
+        }
+      ],
+      "charges": 3,
+      "duration": "573-580",
+      "hash": "CR-4KVKVKVKVKVKVKga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "hp-gxp"
+    },
+    {
+      "name": "XP/GXP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Ancient Scripture",
+          "qty": 3
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Combat XP Bonus %",
+          "min": 24,
+          "max": 30
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 12,
+          "max": 18
+        }
+      ],
+      "charges": 3,
+      "duration": "1220-1226",
+      "hash": "CR-44sawCq4s4sawKg00",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "xp-gxp"
+    },
+    {
+      "name": "XP/GXP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Ancient Scripture",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Combat XP Bonus %",
+          "min": 35,
+          "max": 45
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 20,
+          "max": 25
+        }
+      ],
+      "charges": 3,
+      "duration": "613-620",
+      "hash": "CR-44s4s4s4s4sawKga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "xp-gxp-2"
+    },
+    {
+      "name": "WS/GSpd",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        },
+        {
+          "name": "Giant Petal",
+          "qty": 5
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 15,
+          "max": 15
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 15,
+          "max": 15
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4aw0q0q0q0q0qig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "ws-gspd-3"
+    },
+    {
+      "name": "HPR/WS/GSpd",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        },
+        {
+          "name": "Tropical Honeysuckle",
+          "qty": 3
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 114,
+          "max": 143
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 15,
+          "max": 23
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 15,
+          "max": 20
+        }
+      ],
+      "charges": 3,
+      "duration": "1205-1211",
+      "hash": "CR-4aw0K0KCqCq0Kig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "hpr-ws-gspd"
+    },
+    {
+      "name": "WS/GSpd",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 3
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        },
+        {
+          "name": "Emergency Stimulant",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 20,
+          "max": 24
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 20,
+          "max": 24
+        }
+      ],
+      "charges": 1,
+      "duration": "2123-2130",
+      "hash": "CR-4aw8cawaweueuiga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "ws-gspd-4"
+    },
+    {
+      "name": "WS/GSpd",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        },
+        {
+          "name": "Emergency Stimulant",
+          "qty": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 30,
+          "max": 36
+        },
+        {
+          "stat": "Gathering Speed Bonus %",
+          "min": 30,
+          "max": 36
+        }
+      ],
+      "charges": 1,
+      "duration": "1663-1670",
+      "hash": "CR-4aw8ceuaweueuiga0",
+      "note": "",
+      "category": "prof",
+      "profKind": "speed",
+      "id": "ws-gspd-5"
+    },
+    {
+      "name": "HP/GXP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Undiscovered Plant",
+          "qty": 2
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 2
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 3918,
+          "max": 4340
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 14,
+          "max": 14
+        }
+      ],
+      "charges": 3,
+      "duration": "1450-1456",
+      "hash": "CR-4aoCqCqaoawawig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "hp-gxp-2"
+    },
+    {
+      "name": "SD/GXP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Void Particulates",
+          "qty": 4
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": -12,
+          "max": -12
+        },
+        {
+          "stat": "Dexterity",
+          "min": -12,
+          "max": -12
+        },
+        {
+          "stat": "Intelligence",
+          "min": -12,
+          "max": -12
+        },
+        {
+          "stat": "Defense",
+          "min": -12,
+          "max": -12
+        },
+        {
+          "stat": "Agility",
+          "min": -12,
+          "max": -12
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 55,
+          "max": 55
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 16,
+          "max": 16
+        }
+      ],
+      "charges": 7,
+      "duration": "690-696",
+      "hash": "CR-4qVqVCqqVqVawig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "sd-gxp"
+    },
+    {
+      "name": "Def/GXP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Spreading Fireweed",
+          "qty": 3
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 2
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Defense",
+          "min": 27,
+          "max": 30
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 33,
+          "max": 45
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 18,
+          "max": 21
+        }
+      ],
+      "charges": 3,
+      "duration": "995-1001",
+      "hash": "CR-4mVmVCqCqmVawig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "def-gxp"
+    },
+    {
+      "name": "HP/GXP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Undiscovered Plant",
+          "qty": 3
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 2
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 5738,
+          "max": 6355
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 20,
+          "max": 20
+        }
+      ],
+      "charges": 3,
+      "duration": "830-836",
+      "hash": "CR-4aoCqCqaoaoawig00",
+      "note": "",
+      "category": "prof",
+      "profKind": "xp",
+      "id": "hp-gxp-3"
+    },
+    {
+      "name": "Str/MD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Earthly Aura",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": 24,
+          "max": 36
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 30,
+          "max": 42
+        }
+      ],
+      "charges": 3,
+      "duration": "290-296",
+      "hash": "CR-4WEWEWEWEWEWEKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "str-md-2"
+    },
+    {
+      "name": "Dex",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Kaian Scroll",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Dexterity",
+          "min": 30,
+          "max": 42
+        }
+      ],
+      "charges": 3,
+      "duration": "230-236",
+      "hash": "CR-4OGOGOGOGOGOGKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "dex-2"
+    },
+    {
+      "name": "Int/SD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Watery Aura",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Intelligence",
+          "min": 18,
+          "max": 30
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 36,
+          "max": 48
+        }
+      ],
+      "charges": 3,
+      "duration": "290-296",
+      "hash": "CR-44N4N4N4N4N4NKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "int-sd-2"
+    },
+    {
+      "name": "Def/HP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Fiery Aura",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Defense",
+          "min": 24,
+          "max": 36
+        },
+        {
+          "stat": "Health Bonus",
+          "min": 2700,
+          "max": 3300
+        }
+      ],
+      "charges": 3,
+      "duration": "290-296",
+      "hash": "CR-4yEyEyEyEyEyEKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "def-hp-2"
+    },
+    {
+      "name": "Agi/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Windy Aura",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Agility",
+          "min": 18,
+          "max": 42
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 42,
+          "max": 48
+        }
+      ],
+      "charges": 3,
+      "duration": "290-296",
+      "hash": "CR-48N8N8N8N8N8NKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "agi-ws-2"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Ancient Spring Water",
+          "qty": 3
+        },
+        {
+          "name": "Plane of Nonexistence",
+          "qty": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Earth Damage %",
+          "min": 68,
+          "max": 82
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 68,
+          "max": 82
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 68,
+          "max": 82
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 68,
+          "max": 82
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 68,
+          "max": 82
+        }
+      ],
+      "charges": 3,
+      "duration": "155-161",
+      "hash": "CR-4CqKdKdCqCqKdKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "scroll-117-119-3"
+    },
+    {
+      "name": "SD Raw/MD Raw",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Dragon Aura",
+          "qty": 5
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Spell Damage Raw",
+          "min": 348,
+          "max": 434
+        },
+        {
+          "stat": "Melee Damage Raw",
+          "min": 434,
+          "max": 522
+        }
+      ],
+      "charges": 3,
+      "duration": "100-106",
+      "hash": "CR-4iPiPiPCqiPiPKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "sd-raw-md-raw"
+    },
+    {
+      "name": "MR",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Ancient Spring Water",
+          "qty": 3
+        },
+        {
+          "name": "Peacock Plume",
+          "qty": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 27,
+          "max": 36
+        },
+        {
+          "stat": "Earth Defense %",
+          "min": 22,
+          "max": 36
+        },
+        {
+          "stat": "Thunder Defense %",
+          "min": 22,
+          "max": 36
+        },
+        {
+          "stat": "Water Defense %",
+          "min": 22,
+          "max": 36
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 22,
+          "max": 36
+        },
+        {
+          "stat": "Air Defense %",
+          "min": 22,
+          "max": 36
+        }
+      ],
+      "charges": 3,
+      "duration": "350-356",
+      "hash": "CR-4Cq4u4uCqCq4uKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "mr-4"
+    },
+    {
+      "name": "HP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Suspicious Mixture",
+          "qty": 5
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 1160,
+          "max": 2320
+        },
+        {
+          "stat": "Elemental Damage %",
+          "min": 10,
+          "max": 20
+        },
+        {
+          "stat": "Reflection %",
+          "min": 10,
+          "max": 20
+        },
+        {
+          "stat": "Thorns %",
+          "min": 10,
+          "max": 20
+        }
+      ],
+      "charges": 3,
+      "duration": "250-256",
+      "hash": "CR-4msmsmsCqmsmsKg00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "hp"
+    },
+    {
+      "name": "Str/Dex/Int",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        },
+        {
+          "name": "Psych Starfruit",
+          "qty": 5
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Dexterity",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Intelligence",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Defense",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Agility",
+          "min": 10,
+          "max": 15
+        },
+        {
+          "stat": "Earth Damage %",
+          "min": 25,
+          "max": 30
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 20,
+          "max": 35
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 25,
+          "max": 30
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 20,
+          "max": 25
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 20,
+          "max": 30
+        }
+      ],
+      "charges": 3,
+      "duration": "680-698",
+      "hash": "CR-4awKnKnKnKnKn4h00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "str-dex-int-2"
+    },
+    {
+      "name": "HP",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Red Mercury",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 3600,
+          "max": 4800
+        },
+        {
+          "stat": "Raw Health Regen",
+          "min": -1008,
+          "max": -756
+        }
+      ],
+      "charges": 3,
+      "duration": "630-648",
+      "hash": "CR-4WKWKWKWKWKWK4h00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "hp-2"
+    },
+    {
+      "name": "HPR/SD",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Throbbing Avos Heart",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 168,
+          "max": 210
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 36,
+          "max": 48
+        }
+      ],
+      "charges": 3,
+      "duration": "750-768",
+      "hash": "CR-4aMaMaMaMaMaM4h00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "hpr-sd"
+    },
+    {
+      "name": "HP/GXP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Undiscovered Plant",
+          "qty": 4
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 7418,
+          "max": 8215
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 26,
+          "max": 26
+        }
+      ],
+      "charges": 3,
+      "duration": "210-216",
+      "hash": "CR-4aoaoaoCqCqaoig00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "hp-gxp-4"
+    },
+    {
+      "name": "SD/MD",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Serpent Tongue",
+          "qty": 5
+        },
+        {
+          "name": "Ancient Spring Water",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Spell Damage %",
+          "min": 78,
+          "max": 121
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 78,
+          "max": 121
+        }
+      ],
+      "charges": 3,
+      "duration": "150-156",
+      "hash": "CR-4mWmWmWCqmWmWig00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "sd-md-2"
+    },
+    {
+      "name": "MR",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Tea Tree Mushroom",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 30,
+          "max": 42
+        },
+        {
+          "stat": "Exploding %",
+          "min": -48,
+          "max": -36
+        }
+      ],
+      "charges": 3,
+      "duration": "416-422",
+      "hash": "CR-4eyeyeyeyeyeyig00",
+      "note": "",
+      "category": "annihilation",
+      "profKind": null,
+      "id": "mr-5"
+    },
+    {
+      "id": "hp-3",
+      "name": "HP",
+      "type": "potion",
+      "category": null,
+      "profKind": null,
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "charges": 3,
+      "duration": "573-580",
+      "hash": "CR-4yPyPyPyPyP8Uiga0",
+      "note": "",
+      "ingredients": [
+        {
+          "name": "Elephant Toenail",
+          "qty": 5
+        },
+        {
+          "name": "Purest Tear",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 5000,
+          "max": 6000
+        },
+        {
+          "stat": "Health Regen %",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    {
+      "name": "HP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Farcor's Trust",
+          "qty": 3
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 2
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 8835,
+          "max": 9996
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 114,
+          "max": 186
+        }
+      ],
+      "charges": 4,
+      "duration": "423-430",
+      "hash": "CR-48b8b8bKaKa8ciga0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "hp-4"
+    },
+    {
+      "name": "HP",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Red Mercury",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 3600,
+          "max": 4800
+        },
+        {
+          "stat": "Raw Health Regen",
+          "min": -1008,
+          "max": -756
+        }
+      ],
+      "charges": 3,
+      "duration": "630-648",
+      "hash": "CR-4WKWKWKWKWKWK4h00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "hp-5"
+    },
+    {
+      "name": "Def/Agi",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Rock-Hard Beak",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Defense",
+          "min": 10,
+          "max": 30
+        },
+        {
+          "stat": "Agility",
+          "min": 10,
+          "max": 30
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4aKaKaKawaKaKig00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "def-agi"
+    },
+    {
+      "name": "Agi",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Unicorn Horn",
+          "qty": 2
+        },
+        {
+          "name": "Seabird Egg",
+          "qty": 4
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Agility",
+          "min": 22,
+          "max": 30
+        },
+        {
+          "stat": "Air Defense %",
+          "min": 44,
+          "max": 74
+        }
+      ],
+      "charges": 3,
+      "duration": "348-370",
+      "hash": "CR-48g8giWiWiWiW4ha0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "agi"
+    },
+    {
+      "name": "MR",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Parasitic Abscission",
+          "qty": 2
+        },
+        {
+          "name": "Pride of the Heights",
+          "qty": 2
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 50,
+          "max": 50
+        }
+      ],
+      "charges": 5,
+      "duration": "419-426",
+      "hash": "CR-4CdWdCdWdKaKaiga0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "mr-6"
+    },
+    {
+      "name": "SD Raw/MD Raw",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Dragon Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Spell Damage Raw",
+          "min": 300,
+          "max": 375
+        },
+        {
+          "stat": "Melee Damage Raw",
+          "min": 375,
+          "max": 450
+        }
+      ],
+      "charges": 3,
+      "duration": "460-466",
+      "hash": "CR-4iPiPiPiPawiPKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "sd-raw-md-raw-2"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Plane of Nonexistence",
+          "qty": 3
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 2
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Earth Damage %",
+          "min": 69,
+          "max": 81
+        },
+        {
+          "stat": "Thunder Damage %",
+          "min": 69,
+          "max": 81
+        },
+        {
+          "stat": "Water Damage %",
+          "min": 69,
+          "max": 81
+        },
+        {
+          "stat": "Fire Damage %",
+          "min": 69,
+          "max": 81
+        },
+        {
+          "stat": "Air Damage %",
+          "min": 69,
+          "max": 81
+        }
+      ],
+      "charges": 4,
+      "duration": "288-295",
+      "hash": "CR-4KdKdKdKaKa8cKga0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "scroll-117-119-4"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Algae Mat",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Reflection %",
+          "min": 30,
+          "max": 48
+        },
+        {
+          "stat": "Thorns %",
+          "min": 36,
+          "max": 60
+        }
+      ],
+      "charges": 3,
+      "duration": "542-548",
+      "hash": "CR-4eCeCeCeCeCeCKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "scroll-117-119-5"
+    },
+    {
+      "name": "Str/MD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Earthly Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Strength",
+          "min": 20,
+          "max": 30
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 25,
+          "max": 35
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4WEWEWEWEawWEKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "str-md-3"
+    },
+    {
+      "name": "Int/SD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Watery Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Intelligence",
+          "min": 15,
+          "max": 25
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 30,
+          "max": 40
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-44N4N4N4Naw4NKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "int-sd-3"
+    },
+    {
+      "name": "Def/HP",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Fiery Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Defense",
+          "min": 20,
+          "max": 30
+        },
+        {
+          "stat": "Health Bonus",
+          "min": 2250,
+          "max": 2750
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4yEyEyEyEawyEKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "def-hp-3"
+    },
+    {
+      "name": "Agi/WS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Windy Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Agility",
+          "min": 15,
+          "max": 35
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 35,
+          "max": 40
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-48N8N8N8Naw8NKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "agi-ws-3"
+    },
+    {
+      "name": "Dex/LS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Energetic Aura",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Dexterity",
+          "min": 15,
+          "max": 35
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 200,
+          "max": 225
+        }
+      ],
+      "charges": 3,
+      "duration": "810-816",
+      "hash": "CR-4mEmEmEmEawmEKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "dex-ls"
+    },
+    {
+      "name": "MR",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Peacock Plume",
+          "qty": 3
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 2
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 27,
+          "max": 36
+        },
+        {
+          "stat": "Earth Defense %",
+          "min": 21,
+          "max": 36
+        },
+        {
+          "stat": "Thunder Defense %",
+          "min": 21,
+          "max": 36
+        },
+        {
+          "stat": "Water Defense %",
+          "min": 21,
+          "max": 36
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 21,
+          "max": 36
+        },
+        {
+          "stat": "Air Defense %",
+          "min": 21,
+          "max": 36
+        }
+      ],
+      "charges": 4,
+      "duration": "483-490",
+      "hash": "CR-44u4u4uKaKa8cKga0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "mr-7"
+    },
+    {
+      "name": "MS/LS",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Nightmare Fuel",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Steal /3s",
+          "min": 24,
+          "max": 24
+        },
+        {
+          "stat": "Life Steal /3s",
+          "min": 72,
+          "max": 96
+        }
+      ],
+      "charges": 3,
+      "duration": "404-410",
+      "hash": "CR-4qHqHqHqHqHqHKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "ms-ls"
+    },
+    {
+      "name": "MD Raw/MD",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Soul Essence",
+          "qty": 5
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Melee Damage Raw",
+          "min": 115,
+          "max": 135
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": 25,
+          "max": 30
+        }
+      ],
+      "charges": 3,
+      "duration": "925-931",
+      "hash": "CR-4i9i9i9i9awi9Kg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "md-raw-md"
+    },
+    {
+      "name": "Scroll 117-119",
+      "type": "scroll",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Crazy Horse Glue",
+          "qty": 3
+        },
+        {
+          "name": "Image of a Loved One",
+          "qty": 1
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 1
+        },
+        {
+          "name": "Golden Avia Feather",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Jump Height",
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "charges": 7,
+      "duration": "107-113",
+      "hash": "CR-4WuirWuKaWRWuKg00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "scroll-117-119-6"
+    },
+    {
+      "name": "Food 117-119",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Cyclone Blue Leaves",
+          "qty": 4
+        },
+        {
+          "name": "Death Whistle Leaf",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": -24,
+          "max": -20
+        },
+        {
+          "stat": "Jump Height",
+          "min": 4,
+          "max": 4
+        }
+      ],
+      "charges": 5,
+      "duration": "1650-1668",
+      "hash": "CR-4KPKPKPKPKaKa4h00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "food-117-119"
+    },
+    {
+      "name": "HPR/SD",
+      "type": "food",
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "ingredients": [
+        {
+          "name": "Throbbing Avos Heart",
+          "qty": 6
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Raw Health Regen",
+          "min": 168,
+          "max": 210
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": 36,
+          "max": 48
+        }
+      ],
+      "charges": 3,
+      "duration": "750-768",
+      "hash": "CR-4aMaMaMaMaMaM4h00",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "hpr-sd-2"
+    },
+    {
+      "name": "HP",
+      "type": "potion",
+      "level": "117-119",
+      "matTiers": [
+        2,
+        2
+      ],
+      "ingredients": [
+        {
+          "name": "Farcor's Trust",
+          "qty": 3
+        },
+        {
+          "name": "Ancient Heart",
+          "qty": 1
+        },
+        {
+          "name": "Golden Avia Feather",
+          "qty": 1
+        },
+        {
+          "name": "Lashing Hellfire",
+          "qty": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 9785,
+          "max": 11072
+        },
+        {
+          "stat": "Spell Damage %",
+          "min": -8,
+          "max": -6
+        },
+        {
+          "stat": "Melee Damage %",
+          "min": -6,
+          "max": -4
+        },
+        {
+          "stat": "Fire Defense %",
+          "min": 128,
+          "max": 206
+        }
+      ],
+      "charges": 3,
+      "duration": "403-410",
+      "hash": "CR-48b8b8buYWR8ciga0",
+      "note": "",
+      "category": null,
+      "profKind": null,
+      "id": "hp-6"
+    },
+    {
+      "id": "mr-ws",
+      "name": "MR/WS",
+      "type": "potion",
+      "category": null,
+      "profKind": null,
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "charges": 3,
+      "duration": "1050-1056",
+      "hash": "CR-4WoWoawawWoWoig00",
+      "note": "",
+      "ingredients": [
+        {
+          "name": "Vista Mist",
+          "qty": 4
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Mana Regen /5s",
+          "min": 24,
+          "max": 32
+        },
+        {
+          "stat": "Walk Speed Bonus %",
+          "min": 32,
+          "max": 40
+        }
+      ]
+    },
+    {
+      "id": "hp-gxp-5",
+      "name": "HP/GXP",
+      "type": "potion",
+      "category": null,
+      "profKind": null,
+      "level": "117-119",
+      "matTiers": [
+        1,
+        1
+      ],
+      "charges": 3,
+      "duration": "930-936",
+      "hash": "CR-4aoaoawawaoaoig00",
+      "note": "",
+      "ingredients": [
+        {
+          "name": "Undiscovered Plant",
+          "qty": 4
+        },
+        {
+          "name": "Oddly Untouched Marshmallow",
+          "qty": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat": "Health Bonus",
+          "min": 5600,
+          "max": 6200
+        },
+        {
+          "stat": "Gathering XP Bonus %",
+          "min": 20,
+          "max": 20
+        }
+      ]
+    }
+  ]
+}

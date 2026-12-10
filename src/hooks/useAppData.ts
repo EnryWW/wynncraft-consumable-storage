@@ -1,5 +1,5 @@
 /*
- * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu,
+ * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu, thêm nhiều consu một lần (từ cơ sở dữ liệu có sẵn),
  * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile,
  * consu giống 100% thì bỏ qua và báo số consu bỏ qua). Tên profile không phân biệt hoa / thường, 2 tên mặc định coi là 1. Mọi thay đổi tự lưu vào localStorage.
  */
@@ -54,6 +54,12 @@ export function useAppData() {
       const id = uniqueId(c.name, p.consumables.map((x) => x.id))
       return { ...p, consumables: [...p.consumables, { ...c, id }] }
     })
+
+  const addConsumables = (list: Consu[]) => {
+    const merged = mergeConsumables(profile.consumables, list)
+    updateProfile((p) => ({ ...p, consumables: merged.list }))
+    return merged
+  }
 
   const deleteConsu = (id: string) =>
     updateProfile((p) => ({
@@ -137,6 +143,7 @@ export function useAppData() {
     renameProfile,
     deleteProfile,
     saveConsu,
+    addConsumables,
     deleteConsu,
     craftAdd,
     craftSet,

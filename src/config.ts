@@ -1,6 +1,6 @@
 /*
  * Thông số dễ chỉnh: khoá lưu dữ liệu, Speed (tỉ lệ giảm, cách làm tròn), cỡ 1 stack, giới hạn an toàn (cỡ ảnh, file nhập, số link),
- * các loại consu và thứ tự loại (trong Craft: Scroll → Potion → Food; trong Prof Consumables: Food → Scroll → Potion), materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
+ * các loại consu và thứ tự loại (khi sắp xếp theo loại: Scroll → Potion → Food; trong Prof Consumables: Food → Scroll → Potion), materials cho 1 lần craft theo loại (số lượng cố định, cấp sao 1-3 chọn theo từng consu), các category và Uncategorized (tên tiếng Anh, không dịch),
  * 2 mục của Prof Consumables (Gathering Speed / Gathering XP, consu đạt cả 2 thì nằm ở cả 2 mục),
  * ngưỡng tự xếp vào Prof (so với số nhỏ nhất của hiệu ứng) và cách đoán mục từ hiệu ứng,
  * icon và màu nguyên tố.
@@ -10,6 +10,7 @@ import type { CategoryId, ConsuType, Effect, Material, ProfKind, ProfSection } f
 export const CONFIG = {
   storageKey: 'wynn-consu-v2',
   craftSortKey: 'wynn-consu-craft-sort',
+  sortKey: 'wynn-consu-sort',
   speedFactor: 0.5,
   round: Math.floor,
   stackSize: 64,
@@ -34,6 +35,9 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 ]
 export const UNCATEGORIZED = { name: 'Uncategorized', icon: '📂' }
 export const categoryOf = (id: CategoryId | null) => CATEGORIES.find((c) => c.id === id) ?? UNCATEGORIZED
+export type CatKey = CategoryId | 'none'
+export const CAT_KEYS: CatKey[] = [...CATEGORIES.map((c) => c.id), 'none']
+export const catKeyOf = (c: { category: CategoryId | null }): CatKey => c.category ?? 'none'
 
 export const PROF_KINDS: { id: ProfSection; name: string; icon: string }[] = [
   { id: 'speed', name: 'Gathering Speed', icon: '⏩' },
@@ -44,7 +48,7 @@ export const PROF_KIND_OPTIONS: { id: ProfKind; name: string; icon: string }[] =
   { id: 'both', name: 'Gathering Speed + XP', icon: '⏩📈' },
 ]
 const PROF_MIN: Record<ProfSection, number> = { speed: 14, xp: 12 }
-export const CRAFT_TYPE_ORDER: ConsuType[] = ['scroll', 'potion', 'food']
+export const SORT_TYPE_ORDER: ConsuType[] = ['scroll', 'potion', 'food']
 export const PROF_TYPE_ORDER: ConsuType[] = ['food', 'scroll', 'potion']
 
 const PROF_STAT: Record<ProfSection, RegExp> = { xp: /gathering xp|gxp|gathering experience/i, speed: /gathering speed|gspd/i }
