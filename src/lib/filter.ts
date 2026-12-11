@@ -1,7 +1,8 @@
 /*
  * Tìm, lọc và sắp xếp consu, dùng chung cho trang chính, Craft và hộp thoại cơ sở dữ liệu.
  * inCatPick(): lọc theo 1 category (ô chọn category trong Craft và cơ sở dữ liệu). matchQuery(): khớp tên, loại, category, level, ghi chú, hash, ingredients và hiệu ứng.
- * Lọc theo hiệu ứng chỉ tính hiệu ứng có lợi (số lớn nhất > 0), chọn nhiều hiệu ứng thì khớp "có tất cả" hoặc "có ít nhất 1".
+ * Lọc theo hiệu ứng chỉ tính hiệu ứng có lợi (số lớn nhất > 0), chọn nhiều hiệu ứng thì khớp "có tất cả" hoặc "có ít nhất 1";
+ * effectStats() đếm số consu có từng hiệu ứng, xếp nhiều → ít (bằng nhau thì theo tên).
  * Sắp xếp: thứ tự thêm vào, tên A → Z, theo loại (2 chiều), duration dài → ngắn, charges nhiều → ít, theo 1 hiệu ứng (cao → thấp);
  * consu bằng nhau giữ nguyên thứ tự thêm vào.
  */
@@ -34,7 +35,7 @@ export function matchEffects(c: Consu, stats: string[], mode: EffectMode): boole
 export function effectStats(list: Consu[]): { stat: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const c of list) for (const s of new Set(c.effects.filter((e) => e.max > 0).map((e) => e.stat))) counts.set(s, (counts.get(s) ?? 0) + 1)
-  return [...counts].map(([stat, count]) => ({ stat, count })).sort((a, b) => a.stat.localeCompare(b.stat))
+  return [...counts].map(([stat, count]) => ({ stat, count })).sort((a, b) => b.count - a.count || a.stat.localeCompare(b.stat))
 }
 
 export function sortConsu<T>(list: T[], sort: Sort, get: (x: T) => Consu, stat = ''): T[] {

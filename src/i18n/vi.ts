@@ -297,4 +297,6 @@ export const vi = {
   'recipe.open': 'Mở trong WynnBuilder ↗',
   'tip.clickRecipe': 'Bấm để xem vị trí ingredient',
   'card.recipe': 'Xem công thức',
+  'filter.searchPh': 'Tìm hiệu ứng…',
+  'filter.noMatch': 'Không có hiệu ứng nào khớp.',
 }

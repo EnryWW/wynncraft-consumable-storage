@@ -258,6 +258,7 @@ img.opt-icon { width: 28px; height: 28px; }
 .filter-row select { flex: 1; min-width: 0; }
 .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
 .filter-head select { width: auto; padding: 4px 8px; font-size: .78rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.effect-search { width: calc(100% - 16px); margin: 0 8px 8px; }
 .effect-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px; max-height: 38vh; overflow: auto; }
 .effect-chip {
   padding: 5px 10px; border-radius: 999px; font-size: .82rem; cursor: pointer;

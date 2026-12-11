@@ -1,6 +1,7 @@
 /*
  * Nút mở khung nổi dùng chung (menu + Thêm, khung Lọc & sắp xếp). Khung vẽ ở lớp riêng (portal) ngay dưới nút, canh phải theo nút;
- * trên điện thoại thành khung trượt lên từ đáy màn hình. Đóng khi bấm ra ngoài, Esc hoặc đổi cỡ cửa sổ.
+ * trên điện thoại thành khung trượt lên từ đáy màn hình. Đóng khi bấm ra ngoài, Esc hoặc đổi bề ngang cửa sổ
+ * (bàn phím điện thoại bật lên chỉ đổi chiều cao nên không đóng, gõ được vào ô tìm trong khung).
  * Kiểu menu thì dùng được mũi tên lên / xuống để chọn mục.
  */
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
@@ -31,7 +32,8 @@ export function Popover({ button, buttonClass, buttonTitle, panelClass, label, r
     const inside = (t: EventTarget | null) => box.current?.contains(t as Node) || pop.current?.contains(t as Node)
     const down = (e: PointerEvent) => !inside(e.target) && setAnchor(null)
     const key = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && setAnchor(null)
-    const resize = () => setAnchor(null)
+    const width = window.innerWidth
+    const resize = () => window.innerWidth !== width && setAnchor(null)
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
     window.addEventListener('resize', resize)

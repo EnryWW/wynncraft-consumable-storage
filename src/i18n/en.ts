@@ -298,4 +298,6 @@ export const en: Record<keyof typeof vi, string> = {
   'recipe.open': 'Open in WynnBuilder ↗',
   'tip.clickRecipe': 'Click to see ingredient positions',
   'card.recipe': 'View recipe',
+  'filter.searchPh': 'Search effects…',
+  'filter.noMatch': 'No effects match.',
 }
