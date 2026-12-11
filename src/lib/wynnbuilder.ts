@@ -3,6 +3,7 @@
  * giải mã ID 6 ingredient, recipe và tier 2 material (cả kiểu hash mới lẫn kiểu cũ bắt đầu bằng "1"),
  * rồi tính hiệu ứng (có hiệu lực theo vị trí ingredient), charges, duration giống trang Crafter.
  * Dữ liệu nằm ở src/data/crafter.json (cập nhật bằng npm run update-crafter) và chỉ tải khi dùng lần đầu.
+ * crafterLink() làm ngược lại: từ hash (CR-…) ra link Crafter để copy / mở.
  * Link Crafter có mã hỏng / thiếu ký tự được báo riêng với chữ không phải link Crafter.
  * Kết quả có slots: tên ingredient ở 6 ô theo đúng vị trí trên trang Crafter ('' là ô trống).
  */
@@ -28,6 +29,9 @@ interface RecipeData {
 }
 type PosKey = 'left' | 'right' | 'above' | 'under' | 'touching' | 'notTouching'
 type Decoded = { ings: number[]; recipe: number; tiers: number[] }
+
+export const crafterLink = (hash: string) => `https://wynnbuilder.github.io/crafter/#${hash.trim().replace(/^CR-/i, '')}`
+
 export type LinkDraft = Draft & { type: ConsuType }
 export type LinkResult = { input: string; draft: LinkDraft } | { input: string; error: Msg }
 

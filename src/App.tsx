@@ -36,6 +36,7 @@ import { useStored } from './hooks/useStored'
 import { differences, findDuplicate, findSimilar } from './lib/duplicate'
 import { effectStats, matchEffects, matchQuery, sortConsu, SORTS, type EffectMode, type Sort } from './lib/filter'
 import { downloadFile, slug } from './lib/format'
+import { crafterLink } from './lib/wynnbuilder'
 import { parseImport, profileLabel } from './lib/storage'
 import type { Consu, ConsuType } from './types'
 
@@ -82,7 +83,12 @@ export default function App() {
     knownNames,
     async ({ draft, text, check, notes }, img) => {
       if (editor || links || craftOpen || library || recipe) {
-        const ok = await dialog.confirm({ title: t('img.replaceTitle'), message: t('img.replaceMsg'), okText: t('img.replaceOk'), icon: '🖼️' })
+        const ok = await dialog.confirm({
+          title: t('img.replaceTitle'),
+          message: t('img.replaceMsg'),
+          okText: t('img.replaceOk'),
+          icon: '🖼️',
+        })
         if (!ok) return
         setLinks(null)
         setCraftOpen(false)
@@ -102,7 +108,12 @@ export default function App() {
   const inCats = (c: Consu) => !cats.length || cats.includes(catKeyOf(c))
   const inTypes = (c: Consu) => !types.length || types.includes(c.type)
   const found = profile.consumables.filter((c) => matchQuery(c, query) && matchEffects(c, effects, effectMode))
-  const shown = sortConsu(found.filter((c) => inCats(c) && inTypes(c)), order.sort, (c) => c, order.stat)
+  const shown = sortConsu(
+    found.filter((c) => inCats(c) && inTypes(c)),
+    order.sort,
+    (c) => c,
+    order.stat,
+  )
   const catCount = (key?: CatKey) => found.filter((c) => inTypes(c) && (!key || catKeyOf(c) === key)).length
   const typeCount = (key?: ConsuType) => found.filter((c) => inCats(c) && (!key || c.type === key)).length
   const allGroups = CAT_KEYS.map((key) => ({ key, ...(key === 'none' ? UNCATEGORIZED : categoryOf(key)) }))
@@ -139,7 +150,7 @@ export default function App() {
             })
             if (ok) app.deleteConsu(c.id)
           }}
-          onCopyHash={() => copyHash(c.hash)}
+          onCopyLink={() => copyLink(c.hash)}
         />
       ))}
     </div>
@@ -172,12 +183,13 @@ export default function App() {
     } else toast(t('toast.saved', { name: c.name }))
   }
 
-  const copyHash = async (hash: string) => {
+  const copyLink = async (hash: string) => {
+    const link = crafterLink(hash)
     try {
-      await navigator.clipboard.writeText(hash)
-      toast(t('toast.hashCopied'))
+      await navigator.clipboard.writeText(link)
+      toast(t('toast.linkCopied'))
     } catch {
-      await dialog.prompt({ title: t('prompt.copyHash'), message: t('dialog.copyManual'), defaultValue: hash, readOnly: true, icon: '📋' })
+      await dialog.prompt({ title: t('prompt.copyLink'), message: t('dialog.copyManual'), defaultValue: link, readOnly: true, icon: '📋' })
     }
   }
 
@@ -230,7 +242,8 @@ export default function App() {
   }
   const importFile = async (file: File | undefined) => {
     if (!file) return
-    if (file.size > CONFIG.maxImportMB * 1e6) return toast(t('toast.importFail', { msg: t('importErr.tooBig', { mb: CONFIG.maxImportMB }) }), { ms: 4500 })
+    if (file.size > CONFIG.maxImportMB * 1e6)
+      return toast(t('toast.importFail', { msg: t('importErr.tooBig', { mb: CONFIG.maxImportMB }) }), { ms: 4500 })
     try {
       const msgs = app.applyImport(parseImport(await file.text()))
       toast(msgs.map((m) => t(m.key, m.params)).join(' · '), { ms: 3500 })
@@ -251,7 +264,13 @@ export default function App() {
           </span>
         </h1>
         <div className="controls">
-          <input type="search" className="search" placeholder={t('search.placeholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            type="search"
+            className="search"
+            placeholder={t('search.placeholder')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <button className="btn accent craft-btn" onClick={() => setCraftOpen(true)}>
             {t('craft.button')} {profile.craft.length > 0 && <span className="count">{profile.craft.length}</span>}
           </button>
@@ -302,9 +321,15 @@ export default function App() {
             ))}
           </select>
         </label>
-        <button className="btn small" onClick={newProfile}>{t('profile.new')}</button>
-        <button className="icon-btn" title={t('profile.rename')} onClick={renameProfile}>✏️</button>
-        <button className="icon-btn" title={t('profile.delete')} onClick={deleteProfile}>🗑️</button>
+        <button className="btn small" onClick={newProfile}>
+          {t('profile.new')}
+        </button>
+        <button className="icon-btn" title={t('profile.rename')} onClick={renameProfile}>
+          ✏️
+        </button>
+        <button className="icon-btn" title={t('profile.delete')} onClick={deleteProfile}>
+          🗑️
+        </button>
       </section>
 
       <nav className="cats" aria-label={t('cat.filterTitle')}>
@@ -396,11 +421,23 @@ export default function App() {
       </main>
 
       <footer className="bottombar">
-        <button className="btn" onClick={exportProfile}>{t('footer.exportProfile')}</button>
-        <button className="btn" onClick={exportAll}>{t('footer.backup')}</button>
+        <button className="btn" onClick={exportProfile}>
+          {t('footer.exportProfile')}
+        </button>
+        <button className="btn" onClick={exportAll}>
+          {t('footer.backup')}
+        </button>
         <label className="btn">
           {t('footer.import')}
-          <input type="file" accept=".json,.js" hidden onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = '' }} />
+          <input
+            type="file"
+            accept=".json,.js"
+            hidden
+            onChange={(e) => {
+              importFile(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
         </label>
         <p className="fan-note">{t('footer.fanMade')}</p>
       </footer>
@@ -436,7 +473,7 @@ export default function App() {
         />
       )}
 
-      {recipe && <RecipeDialog consu={recipe} onCopyHash={copyHash} onClose={() => setRecipeId(null)} />}
+      {recipe && <RecipeDialog consu={recipe} onCopyLink={copyLink} onClose={() => setRecipeId(null)} />}
 
       <ImageGuide open={guide} onClose={() => setGuide(false)} onPaste={image.pasteFromClipboard} />
 
@@ -453,7 +490,7 @@ export default function App() {
         onClear={() => app.craftClear(speed)}
         last={profile.lastCraft ?? null}
         onSnapshot={() => app.craftSnapshot(speed)}
-        onCopyHash={copyHash}
+        onCopyLink={copyLink}
         onRestore={() => {
           if (profile.lastCraft) setSpeed(profile.lastCraft.speed)
           app.craftRestore(speed)

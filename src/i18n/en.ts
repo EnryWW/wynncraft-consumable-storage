@@ -67,8 +67,8 @@ export const en: Record<keyof typeof vi, string> = {
   'footer.fanMade': 'Fan-made tool, not affiliated with Wynncraft.',
 
   'toast.saved': 'Saved "{name}"',
-  'toast.hashCopied': 'Hash copied',
-  'prompt.copyHash': 'Copy hash',
+  'toast.linkCopied': 'WynnBuilder link copied',
+  'prompt.copyLink': 'Copy WynnBuilder link',
   'toast.exportedProfile': 'Exported profile "{name}"',
   'toast.backup': 'Backed up all profiles',
   'toast.importFail': '❌ Invalid file: {msg}',
@@ -94,7 +94,7 @@ export const en: Record<keyof typeof vi, string> = {
   'card.charges_one': '{n} charge',
   'card.chargesTitle': 'Number of uses per consu',
   'card.durationTitle': '{d} seconds',
-  'card.copyHash': 'Click to copy the hash',
+  'card.copyLink': 'Click to copy the WynnBuilder link',
   'ing.source': 'Where to get',
   'ing.wiki': 'Open on Wiki ↗',
 
@@ -277,8 +277,6 @@ export const en: Record<keyof typeof vi, string> = {
   'filter.multiTitle': 'Click to select / deselect, several can be selected at once',
   'lib.title': 'Consu from the built-in database',
   'lib.note': 'Tick the consu you want, then click Add. They are copied into the open profile and saved only in your browser; the site database does not change.',
-  'lib.loading': 'Loading the database…',
-  'lib.loadFail': 'Could not load the database: {msg}',
   'lib.owned': '✓ Already saved',
   'lib.pickShown': 'Select all ({n})',
   'lib.unpickShown': 'Deselect all',

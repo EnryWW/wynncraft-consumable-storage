@@ -1,16 +1,16 @@
 /*
- * Hộp thoại "Consu có sẵn trong cơ sở dữ liệu": đọc danh sách consu soạn sẵn của web (src/data/library.json, chỉ tải khi mở lần đầu),
+ * Hộp thoại "Consu có sẵn trong cơ sở dữ liệu": đọc danh sách consu soạn sẵn của web (src/data/library.json),
  * xếp theo category rồi theo loại; tìm kiếm và chọn category giống Craft. Tick chọn nhiều consu rồi bấm Thêm để chép vào profile đang mở.
  * Consu giống 100% consu đã có trong profile hiện "Đã có" và không chọn được.
  * Cơ sở dữ liệu chỉ để đọc: consu thêm vào chỉ lưu trong trình duyệt của người dùng, sửa / xoá sau đó không ảnh hưởng tới cơ sở dữ liệu.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CAT_KEYS, catKeyOf, categoryOf, materialsOf, PROF_KIND_OPTIONS, SORT_TYPE_ORDER, TYPES } from '../config'
 import { useI18n } from '../i18n/i18nContext'
 import { isSame } from '../lib/duplicate'
 import { inCatPick, matchQuery, type CatPick } from '../lib/filter'
 import { fmtDuration, splitStat } from '../lib/format'
-import { readImport } from '../lib/storage'
+import { libraryConsumables } from '../lib/storage'
 import type { Consu, Effect } from '../types'
 import { Stars } from './Bits'
 import { MatIcon, TypeIcon } from './GameIcon'
@@ -29,28 +29,20 @@ const effectText = (e: Effect) => {
 }
 const rank = (c: Consu) => CAT_KEYS.indexOf(catKeyOf(c)) * 10 + SORT_TYPE_ORDER.indexOf(c.type)
 
-async function loadLibrary(): Promise<Consu[]> {
-  const { default: raw } = await import('../data/library.json')
-  const imp = readImport(raw)
-  const list = imp.kind === 'backup' ? imp.profiles.flatMap((p) => p.consumables) : imp.consumables
-  return list.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c)
-}
+const sortLibrary = (list: Consu[]) =>
+  list
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
+    .map((x) => x.c)
 
 export function LibraryDialog({ existing, onAdd, onClose }: Props) {
   const { t } = useI18n()
-  const [lib, setLib] = useState<Consu[] | null>(null)
-  const [error, setError] = useState('')
+  const [lib] = useState(() => sortLibrary(libraryConsumables()))
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState<CatPick>('all')
   const [picked, setPicked] = useState<number[]>([])
 
-  useEffect(() => {
-    loadLibrary()
-      .then(setLib)
-      .catch((e: Error) => setError(e.message))
-  }, [])
-
-  const rows = (lib ?? []).map((c, i) => ({ c, i, owned: existing.some((x) => isSame(x, c)) }))
+  const rows = lib.map((c, i) => ({ c, i, owned: existing.some((x) => isSame(x, c)) }))
   const visible = rows.filter((r) => inCatPick(r.c, cat) && matchQuery(r.c, query))
   const free = visible.filter((r) => !r.owned).map((r) => r.i)
   const allPicked = free.length > 0 && free.every((i) => picked.includes(i))
@@ -80,15 +72,11 @@ export function LibraryDialog({ existing, onAdd, onClose }: Props) {
             }
           }}
         />
-        <CategorySelect value={cat} onChange={setCat} items={lib ?? []} />
+        <CategorySelect value={cat} onChange={setCat} items={lib} />
       </div>
 
       <ul className="options lib-list">
-        {error ? (
-          <li className="empty small">❌ {t('lib.loadFail', { msg: error })}</li>
-        ) : !lib ? (
-          <li className="empty small">{t('lib.loading')}</li>
-        ) : visible.length ? (
+        {visible.length ? (
           visible.map(({ c, i, owned }) => (
             <li key={i}>
               <label className={`opt t-${c.type} ${owned ? 'owned' : ''}`}>

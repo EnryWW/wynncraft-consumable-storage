@@ -66,8 +66,8 @@ export const vi = {
   'footer.fanMade': 'Công cụ do người chơi tự làm, không liên kết với Wynncraft.',
 
   'toast.saved': 'Đã lưu "{name}"',
-  'toast.hashCopied': 'Đã copy hash',
-  'prompt.copyHash': 'Copy hash',
+  'toast.linkCopied': 'Đã copy link WynnBuilder',
+  'prompt.copyLink': 'Copy link WynnBuilder',
   'toast.exportedProfile': 'Đã xuất profile "{name}"',
   'toast.backup': 'Đã sao lưu tất cả profile',
   'toast.importFail': '❌ File không hợp lệ: {msg}',
@@ -93,7 +93,7 @@ export const vi = {
   'card.charges_one': '{n} charge',
   'card.chargesTitle': 'Số lần dùng của 1 consu',
   'card.durationTitle': '{d} giây',
-  'card.copyHash': 'Bấm để copy hash',
+  'card.copyLink': 'Bấm để copy link WynnBuilder',
   'ing.source': 'Nơi drop',
   'ing.wiki': 'Xem trên Wiki ↗',
 
@@ -276,8 +276,6 @@ export const vi = {
   'filter.multiTitle': 'Bấm để chọn / bỏ chọn, chọn được nhiều cùng lúc',
   'lib.title': 'Consu có sẵn trong cơ sở dữ liệu',
   'lib.note': 'Tick các consu muốn thêm rồi bấm Thêm. Consu được chép vào profile đang mở và chỉ lưu trong trình duyệt của bạn; cơ sở dữ liệu của web không thay đổi.',
-  'lib.loading': 'Đang tải cơ sở dữ liệu…',
-  'lib.loadFail': 'Không tải được cơ sở dữ liệu: {msg}',
   'lib.owned': '✓ Đã có',
   'lib.pickShown': 'Chọn tất cả ({n})',
   'lib.unpickShown': 'Bỏ chọn tất cả',

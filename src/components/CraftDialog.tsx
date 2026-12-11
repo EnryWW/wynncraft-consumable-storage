@@ -41,11 +41,11 @@ interface Props {
   last: LastCraft | null
   onSnapshot: () => void
   onRestore: () => void
-  onCopyHash: (hash: string) => void
+  onCopyLink: (hash: string) => void
 }
 
 export function CraftDialog(props: Props) {
-  const { open, onClose, consumables, craft, speed, onSpeed, onAdd, onSet, onRemove, onClear, last, onSnapshot, onRestore, onCopyHash } =
+  const { open, onClose, consumables, craft, speed, onSpeed, onAdd, onSet, onRemove, onClear, last, onSnapshot, onRestore, onCopyLink } =
     props
   const toast = useToast()
   const dialog = useDialog()
@@ -339,7 +339,7 @@ export function CraftDialog(props: Props) {
       {recipe && (
         <RecipeDialog
           consu={consumables.find((x) => x.id === recipe.id) ?? recipe}
-          onCopyHash={onCopyHash}
+          onCopyLink={onCopyLink}
           onClose={() => setRecipe(null)}
         />
       )}

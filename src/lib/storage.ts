@@ -1,13 +1,14 @@
 /*
  * Lưu / đọc dữ liệu trong localStorage và chuẩn hoá dữ liệu (thiếu trường, sai kiểu, trường unit của bản cũ,
  * consu cũ chưa có cấp material thì mặc định 1 sao, vị trí 6 ô ingredient sai dạng thì coi như chưa biết).
- * Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
+ * Profile "Mặc định" tạo khi mở web lần đầu (trình duyệt chưa có dữ liệu) hoặc khi xoá hết profile có sẵn các consu trong cơ sở dữ liệu
+ * (src/data/library.json, cùng dạng file Xuất profile); người đang dùng giữ nguyên dữ liệu. Chuyển dữ liệu từ bản HTML cũ sang profile "Mặc định". Đọc file JSON nhập vào (bản sao lưu, 1 profile,
  * danh sách consu, data.js cũ) và gộp consu: consu giống 100% consu đã có thì bỏ qua, còn lại luôn thêm mới (id trùng thì đặt id khác, không ghi đè).
- * Lỗi ném ra là mã thông báo để giao diện dịch. readImport() cũng dùng để đọc cơ sở dữ liệu consu có sẵn (src/data/library.json, cùng dạng file Xuất profile).
+ * Lỗi ném ra là mã thông báo để giao diện dịch.
  * Profile mang tên mặc định ("Mặc định" / "Default") được hiện theo ngôn ngữ đang chọn và coi là cùng 1 profile khi nhập file.
  */
 import { CATEGORIES, clampTier, CONFIG, guessProfKind, PROF_KIND_OPTIONS, TYPE_KEYS } from '../config'
-import seed from '../data/seed.json'
+import library from '../data/library.json'
 import type { AppData, CategoryId, Consu, ConsuType, CraftRow, LastCraft, Profile, ProfKind } from '../types'
 import { isSame } from './duplicate'
 import { uniqueId } from './format'
@@ -78,6 +79,7 @@ function normalizeLast(v: unknown): LastCraft | null {
   return r && craft.length ? { craft, speed: r.speed === true, at: num(r.at) } : null
 }
 
+const DEFAULT_NAME = 'Mặc định'
 const DEFAULT_PROFILE_NAMES = ['mặc định', 'default']
 const isDefaultProfileName = (name: string) => DEFAULT_PROFILE_NAMES.includes(name.trim().toLowerCase())
 export const profileLabel = (name: string, defaultName: string) => (isDefaultProfileName(name) ? defaultName : name)
@@ -87,8 +89,11 @@ export function newProfile(name: string, consumables: Consu[] = [], taken: strin
   return { id: uniqueId(name, taken), name, consumables: withIds(consumables), craft: [] }
 }
 
+export const libraryConsumables = (): Consu[] => arr((library as Raw).consumables).map(normalizeConsu)
+export const defaultProfile = (name = DEFAULT_NAME) => newProfile(name, libraryConsumables())
+
 function seedData(): AppData {
-  const p = newProfile(seed.name, seed.consumables.map((c) => normalizeConsu(c as Raw)))
+  const p = defaultProfile()
   return { version: 2, currentId: p.id, profiles: [p] }
 }
 
@@ -129,11 +134,8 @@ function migrateV1(): AppData | null {
   const raw = localStorage.getItem(OLD)
   if (!raw) return null
   try {
-    const old = JSON.parse(raw) as { items?: Record<string, Raw>; deleted?: string[] }
-    const base = seed.consumables.map((c) => normalizeConsu(c as Raw)).filter((c) => !old.deleted?.includes(c.id))
-    const items = Object.values(old.items ?? {}).map(normalizeConsu)
-    const merged = [...base.filter((b) => !items.some((i) => i.id === b.id)), ...items]
-    const p = newProfile(seed.name, merged)
+    const old = JSON.parse(raw) as { items?: Record<string, Raw> }
+    const p = newProfile(DEFAULT_NAME, Object.values(old.items ?? {}).map(normalizeConsu))
     p.craft = normalizeCraft(JSON.parse(localStorage.getItem(OLD + '-craft') || '[]'))
     const data: AppData = { version: 2, currentId: p.id, profiles: [p] }
     saveData(data)

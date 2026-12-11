@@ -1,6 +1,6 @@
 /*
  * Thẻ hiển thị 1 consu: icon loại, level, nút + Craft (nổi bật) / xem công thức (bảng 6 ô ingredient đúng vị trí) / sửa / xoá, tên, hiệu ứng (min – max, màu nguyên tố),
- * materials, ingredients (nhiều nhất xếp trước, rê chuột để xem nơi drop), ghi chú, charges, thời gian và hash bấm để copy.
+ * materials, ingredients (nhiều nhất xếp trước, rê chuột để xem nơi drop), ghi chú, charges, thời gian và hash (bấm để copy link WynnBuilder của công thức).
  */
 import { materialsOf, TYPES } from '../config'
 import { useI18n } from '../i18n/i18nContext'
@@ -16,10 +16,10 @@ interface Props {
   onRecipe: () => void
   onEdit: () => void
   onDelete: () => void
-  onCopyHash: () => void
+  onCopyLink: () => void
 }
 
-export function ConsuCard({ consu: c, onCraft, onRecipe, onEdit, onDelete, onCopyHash }: Props) {
+export function ConsuCard({ consu: c, onCraft, onRecipe, onEdit, onDelete, onCopyLink }: Props) {
   const { t } = useI18n()
   const type = TYPES[c.type]
   return (
@@ -78,7 +78,7 @@ export function ConsuCard({ consu: c, onCraft, onRecipe, onEdit, onDelete, onCop
         <span title={t('card.chargesTitle')}>🔋 {t('card.charges', { n: c.charges ?? '?' })}</span>
         <span title={t('card.durationTitle', { d: c.duration })}>⏱ {fmtDuration(c.duration)}</span>
         {c.hash && (
-          <button className="hash" title={t('card.copyHash')} onClick={onCopyHash}>
+          <button className="hash" title={t('card.copyLink')} onClick={onCopyLink}>
             📋 {c.hash}
           </button>
         )}

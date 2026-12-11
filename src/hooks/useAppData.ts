@@ -1,5 +1,5 @@
 /*
- * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo / đổi tên / xoá profile, lưu / xoá consu, thêm nhiều consu một lần (từ cơ sở dữ liệu có sẵn),
+ * Toàn bộ dữ liệu của web và các thao tác: chọn / tạo (trống) / đổi tên / xoá profile (xoá hết thì tạo lại profile mặc định có sẵn consu của cơ sở dữ liệu), lưu / xoá consu, thêm nhiều consu một lần (từ cơ sở dữ liệu có sẵn),
  * danh sách Craft (kèm 1 lần craft trước: lưu khi Copy / Xoá hết, nạp lại thì đổi chỗ với danh sách đang có), nhập file (gộp theo tên profile,
  * consu giống 100% thì bỏ qua và báo số consu bỏ qua). Consu có hash mà chưa biết vị trí 6 ô ingredient thì tự giải mã hash
  * để điền (chỉ khi ingredients giải ra khớp với ingredients đang lưu; mỗi hash chỉ thử 1 lần). Tên profile không phân biệt hoa / thường, 2 tên mặc định coi là 1. Mọi thay đổi tự lưu vào localStorage.
@@ -10,7 +10,7 @@ import { useI18n, type Msg } from '../i18n/i18nContext'
 import { ingredientsKey } from '../lib/duplicate'
 import { uniqueId } from '../lib/format'
 import { readLinks } from '../lib/wynnbuilder'
-import { loadData, mergeConsumables, newProfile, profileKey, profileLabel, saveData, type Imported } from '../lib/storage'
+import { defaultProfile, loadData, mergeConsumables, newProfile, profileKey, profileLabel, saveData, type Imported } from '../lib/storage'
 import type { AppData, Consu, Profile } from '../types'
 
 const triedSlots = new Set<string>()
@@ -64,7 +64,7 @@ export function useAppData() {
   const deleteProfile = (defaultName: string) =>
     setData((d) => {
       const rest = d.profiles.filter((p) => p.id !== d.currentId)
-      const profiles = rest.length ? rest : [newProfile(defaultName)]
+      const profiles = rest.length ? rest : [defaultProfile(defaultName)]
       return { ...d, currentId: profiles[0].id, profiles }
     })
 

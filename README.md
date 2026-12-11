@@ -68,7 +68,8 @@ Mỗi consu là một thẻ (card), gồm:
 - **Ingredients:** các ingredient cần cho 1 lần craft (tối đa 6 món), món nhiều nhất xếp trước.
   Ingredient có dấu **ⓘ** thì **rê chuột vào** (trên điện thoại: chạm vào) để xem **nơi drop**, toạ độ và link Wiki.
 - **Chân thẻ:** 🔋 số charges (số lần dùng), ⏱ thời gian hiệu lực (phút:giây), và **📋 hash**.
-  Bấm vào hash để copy, rồi dán vào WynnBuilder để xem lại công thức.
+  Bấm vào hash để copy **link WynnBuilder** của công thức (vd `https://wynnbuilder.github.io/crafter/#4WEWEWEWEawWEKg00`),
+  dán vào trình duyệt là mở đúng công thức; dán vào **+ Thêm → Từ link WynnBuilder** cũng đọc được.
 
 Thẻ luôn hiện số materials đầy đủ cho 1 lần craft. Muốn tính với Speed thì bật trong hộp thoại Craft ([mục 7](#speed)).
 
@@ -260,6 +261,10 @@ và **tier của material** (ảnh hưởng duration). Cấp sao của 2 materia
 
 Web có sẵn một **cơ sở dữ liệu** các consu thường dùng (Raid, Prof, Annihilation…), đã kiểm tra khớp với WynnBuilder.
 
+**Mở web lần đầu**, profile **Mặc định** đã có sẵn toàn bộ consu này, dùng được ngay (vị trí ingredient cũng tự điền).
+Xoá hết profile thì profile Mặc định được tạo lại cũng có sẵn như vậy. Profile tạo bằng **＋ Profile mới** thì trống,
+muốn lấy consu có sẵn thì làm như dưới đây. Người đã dùng web từ trước giữ nguyên dữ liệu, web không tự chèn thêm.
+
 1. Bấm **+ Thêm → Consu có sẵn trong cơ sở dữ liệu** (profile đang trống thì có nút này ngay giữa trang).
 2. Tìm theo tên / hiệu ứng / ingredient, hoặc chọn category ở ô bên cạnh.
 3. Tick các consu muốn lấy. **Chọn tất cả** tick hết những consu đang hiện (theo ô tìm và category đang chọn).
@@ -346,7 +351,7 @@ Web nhớ lựa chọn cho những lần mở sau.
   (materials kèm cấp sao, ingredients, hash). Khung này không hiện category; đang bật Speed thì materials trong khung cũng giảm theo.
 - **Bấm vào consu** (trừ nút −, +, ✕ và ô số; điện thoại: chạm; bàn phím: Enter) để mở hộp **Công thức**:
   Crafting Materials kèm cấp sao và **bảng 6 ô ingredient đúng vị trí** như trang Crafter của WynnBuilder
-  (3 hàng × 2 cột: Ing 1 trái, Ing 2 phải…; ô trống ghi —), hiệu ứng, hash (bấm để copy) và nút **Mở trong WynnBuilder**.
+  (3 hàng × 2 cột: Ing 1 trái, Ing 2 phải…; ô trống ghi —), hiệu ứng, hash (bấm để copy link WynnBuilder) và nút **Mở trong WynnBuilder**.
   Một số công thức cần đặt ingredient đúng ô mới ra đúng hiệu ứng, nên hãy làm theo bảng này khi craft trong game.
 - **− / số / +**: chỉnh số lần craft. Bạn cũng có thể gõ số trực tiếp.
 - **Số charges nhận được**, ví dụ:
@@ -412,7 +417,8 @@ Nút **Speed** nằm ở góc trên hộp thoại Craft (viền vàng khi tắt,
 ### Profile
 
 Mỗi **profile** là một bộ consu có tên riêng, ví dụ `Mặc định`, `Build Warrior`, `Build Mage`.
-Profile mặc định (tạo sẵn khi mở web lần đầu) hiện là `Mặc định` hay `Default` tuỳ ngôn ngữ đang chọn.
+Profile mặc định (tạo sẵn khi mở web lần đầu, **có sẵn consu của cơ sở dữ liệu**, xem [mục 5](#5-thêm-consu-có-sẵn-trong-cơ-sở-dữ-liệu))
+hiện là `Mặc định` hay `Default` tuỳ ngôn ngữ đang chọn. Xoá hết profile thì web tạo lại profile mặc định có sẵn consu như lần đầu.
 
 - **Chọn profile:** dùng ô 👤 ở thanh profile.
 - **＋ Profile mới:** nhập tên, profile mới bắt đầu trống. Tên không được trùng với profile đã có (không phân biệt hoa thường).
@@ -518,10 +524,9 @@ public/
 src/
   config.ts              Thông số dễ chỉnh: Speed, stack 64, loại consu, MATERIALS (số lượng cố định), CATEGORIES, giới hạn an toàn, màu nguyên tố
   types.ts               Kiểu dữ liệu: Consu, Profile, …
-  data/seed.json         Profile "Mặc định" (trống) cho người mở web lần đầu
   data/ingredients.json  Nơi drop của ingredient (name, source, wiki) — sửa / thêm trực tiếp ở đây
   data/crafter.json      Ingredient + recipe của Food/Potion/Scroll để đọc link (tạo bằng npm run update-crafter, không sửa tay)
-  data/library.json      Cơ sở dữ liệu consu có sẵn (cùng dạng file ⬇ Xuất profile), chỉ đọc, tải khi mở hộp thoại
+  data/library.json      Cơ sở dữ liệu consu có sẵn (cùng dạng file ⬇ Xuất profile), chỉ đọc; cũng là nội dung profile Mặc định khi mở web lần đầu
   lib/
     format.ts            Định dạng thời gian, stack, id…
     storage.ts           Lưu/đọc localStorage, nhập file JSON, chuyển dữ liệu từ bản cũ
