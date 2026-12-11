@@ -630,6 +630,9 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
   display: flex; flex-direction: column; gap: 8px;
   max-height: 58vh; overflow: auto; padding-right: 4px;
 }
+.picker { display: flex; flex-direction: column; }
+.options-box { position: relative; flex: 1; min-height: 58vh; }
+.options-box > .options { position: absolute; inset: 0; max-height: none; }
 .opt {
   --accent: var(--gold);
   display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center;
@@ -693,7 +696,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; fl
   padding: 6px 10px; background: var(--panel-2); border-radius: 8px;
 }
 .t-qty { display: inline-flex; align-items: center; gap: 4px; font-size: 1.05rem; }
-.t-raw { grid-column: 2; text-align: right; color: var(--muted); font-size: .72rem; margin-top: -2px; }
+.t-raw { grid-column: 2; text-align: right; color: var(--text); font-weight: 700; font-size: .82rem; margin-top: -2px; }
 .tot-sum {
   grid-column: 1 / -1; display: flex; justify-content: center; align-items: baseline; gap: 8px;
   padding-top: 10px; border-top: 1px dashed var(--line); color: var(--muted);

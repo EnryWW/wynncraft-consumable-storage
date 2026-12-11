@@ -1,5 +1,6 @@
 /*
  * Hộp thoại Craft: cột trái tìm và chọn consu (ô chọn category nằm cùng hàng với ô tìm, mỗi lần mở lại về Tất cả;
+ * danh sách consu cao ít nhất 58% màn hình và dài ra theo cột phải khi danh sách đã chọn / bảng tổng dài hơn, phần dư tự cuộn bên trong;
  * ô tìm dùng chung cách tìm với trang chính, Esc trong ô tìm đang có chữ thì chỉ xoá chữ);
  * nút ← ẩn cột trái khi đã chọn xong (cột phải chiếm hết chỗ), nút → hiện lại; web nhớ lựa chọn cho lần sau;
  * cột phải là danh sách đã chọn với nút −/+ và ô số (rê chuột / Tab tới 1 consu để xem hiệu ứng và công thức, không hiện category;
@@ -175,44 +176,46 @@ export function CraftDialog(props: Props) {
               />
               <CategorySelect value={cat} onChange={setCat} items={consumables} />
             </div>
-            <ul className="options">
-              {options.length ? (
-                options.map((c) => {
-                  const chosen = craft.find((r) => r.id === c.id)
-                  return (
-                    <li key={c.id} className={`opt t-${c.type}`} title={t('craft.optTitle')} onClick={() => onAdd(c.id)}>
-                      <TypeIcon type={c.type} className="opt-icon" />
-                      <div className="opt-main">
-                        <div className="opt-name" title={c.name}>
-                          {c.name}{' '}
-                          <small>
-                            {categoryOf(c.category).icon} {TYPES[c.type].label}
-                            {c.profKind && ` · ${PROF_KIND_OPTIONS.find((k) => k.id === c.profKind)?.name}`} · Lv {c.level || '?'}
-                          </small>
+            <div className="options-box">
+              <ul className="options">
+                {options.length ? (
+                  options.map((c) => {
+                    const chosen = craft.find((r) => r.id === c.id)
+                    return (
+                      <li key={c.id} className={`opt t-${c.type}`} title={t('craft.optTitle')} onClick={() => onAdd(c.id)}>
+                        <TypeIcon type={c.type} className="opt-icon" />
+                        <div className="opt-main">
+                          <div className="opt-name" title={c.name}>
+                            {c.name}{' '}
+                            <small>
+                              {categoryOf(c.category).icon} {TYPES[c.type].label}
+                              {c.profKind && ` · ${PROF_KIND_OPTIONS.find((k) => k.id === c.profKind)?.name}`} · Lv {c.level || '?'}
+                            </small>
+                          </div>
+                          <div className="opt-line">🧩 {c.ingredients.map((i) => `${i.qty}x ${i.name}`).join(' · ') || '—'}</div>
+                          <div className="opt-line muted">
+                            📦{' '}
+                            {materialsOf(c.type, c.matTiers).map((m, i) => (
+                              <span key={m.name}>
+                                {i > 0 && ' · '}
+                                <MatIcon name={m.name} /> {matPerCraft(m.qty, speed)}x {m.name} <Stars tier={m.tier} />
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="opt-line">🧩 {c.ingredients.map((i) => `${i.qty}x ${i.name}`).join(' · ') || '—'}</div>
-                        <div className="opt-line muted">
-                          📦{' '}
-                          {materialsOf(c.type, c.matTiers).map((m, i) => (
-                            <span key={m.name}>
-                              {i > 0 && ' · '}
-                              <MatIcon name={m.name} /> {matPerCraft(m.qty, speed)}x {m.name} <Stars tier={m.tier} />
-                            </span>
-                          ))}
+                        <div className="opt-side">
+                          <span title={t('craft.time')}>⏱ {fmtDuration(c.duration)}</span>
+                          <span title={t('craft.chargesEach')}>🔋 {c.charges ?? '?'}</span>
                         </div>
-                      </div>
-                      <div className="opt-side">
-                        <span title={t('craft.time')}>⏱ {fmtDuration(c.duration)}</span>
-                        <span title={t('craft.chargesEach')}>🔋 {c.charges ?? '?'}</span>
-                      </div>
-                      <span className="opt-add">{chosen ? `×${chosen.count}` : '＋'}</span>
-                    </li>
-                  )
-                })
-              ) : (
-                <li className="empty small">{t('craft.noResult')}</li>
-              )}
-            </ul>
+                        <span className="opt-add">{chosen ? `×${chosen.count}` : '＋'}</span>
+                      </li>
+                    )
+                  })
+                ) : (
+                  <li className="empty small">{t('craft.noResult')}</li>
+                )}
+              </ul>
+            </div>
           </section>
         )}
 
